@@ -45,6 +45,12 @@ cd ~/volumio-plugins-openfm
 volumio plugin install
 ```
 
+## Wymagania
+- Volumio 4 (Bookworm), `amd64` lub `armhf`.
+- `ffmpeg` obecny w systemie — używany do odczytu metadanych
+  (tytuł/wykonawca) z timed_id3 w strumieniu HLS. Bez niego odtwarzanie
+  działa, ale brakuje informacji o utworze.
+
 ## Struktura
 ```
 openfm/
@@ -53,6 +59,7 @@ openfm/
 ├── config.json       # cache_ttl_minutes
 ├── UIConfig.json     # strona ustawień
 ├── i18n/             # tłumaczenia (en, pl)
+├── LICENSE           # MIT
 └── icon.png          # ikona źródła
 ```
 
