@@ -1987,7 +1987,7 @@ ControllerSpotify.prototype.spotifyCheckAccessToken = function () {
                 self.spotifyAccessToken = data.body.accessToken;
                 self.spotifyApi.setAccessToken(data.body.accessToken);
                 self.spotifyAccessTokenExpiration = data.body.expiresInSeconds * 1000 + now;
-                self.logger.info('New access token = ' + self.spotifyAccessToken);
+                self.logger.info('New access token = ' + self.spotifyAccessToken.substring(0, 10) + '...');
                 defer.resolve();
             }, function (err) {
                 defer.reject(err);
@@ -2022,7 +2022,7 @@ ControllerSpotify.prototype.getUserInformations = function () {
     self.spotifyApi.getMe()
         .then(function(data) {
             if (data && data.body) {
-                self.debugLog('User informations: ' + JSON.stringify(data.body));
+                self.debugLog('User informations retrieved');
                 self.loggedInUserId = data.body.id;
                 self.userCountry = data.body.country || 'US';
                 self.config.set('logged_user_id', self.loggedInUserId);
