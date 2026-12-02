@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Radio internetowe"
+	},
+	"SAVE": "Zapisz",
+	"COVERS": {
+		"LABEL": "Okładka albumu utworu",
+		"DOC": "Wyświetla okładkę albumu odtwarzanego utworu zamiast logo stacji. Do iTunes lub Deezera wysyłane są tylko wykonawca i tytuł."
+	},
+	"SPLIT": {
+		"LABEL": "Uporządkowany tytuł",
+		"DOC": "Wyświetla tytuł strumienia jako \"Tytuł - Wykonawca\" we właściwej kolejności i pisowni (także dla stacji, które wysyłają \"Tytuł - WYKONAWCA\"), z nazwą stacji."
+	},
+	"CLEAR": {
+		"LABEL": "Wyszukaj okładki ponownie",
+		"DOC": "Zapomina dotychczas znalezione okładki."
+	},
+	"STATION": {
+		"LABEL": "Nazwa stacji",
+		"DOC": "\"Pod utworem\": \"Tytuł - Wykonawca\" ze stacją w wierszu poniżej, tam gdzie Volumio pokazuje nazwę stacji. \"Tytuł i wykonawca osobno\": stacja jako album. Podczas reklam tytuł to \"Ad break\", tak jak w Volumio.",
+		"BELOW": "Pod utworem",
+		"SPLIT": "Tytuł i wykonawca osobno"
+	}
+}

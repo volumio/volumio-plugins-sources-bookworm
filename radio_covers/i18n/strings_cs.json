@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Internetové rádio"
+	},
+	"SAVE": "Uložit",
+	"COVERS": {
+		"LABEL": "Obal alba skladby",
+		"DOC": "Zobrazí obal alba právě hrající skladby místo loga stanice. Do iTunes nebo Deezeru se odesílá jen interpret a název."
+	},
+	"SPLIT": {
+		"LABEL": "Upravený název",
+		"DOC": "Zobrazí název streamu jako \"Název - Interpret\" ve správném pořadí a pravopisu (i u stanic, které posílají \"Název - INTERPRET\"), s názvem stanice."
+	},
+	"CLEAR": {
+		"LABEL": "Znovu vyhledat obaly",
+		"DOC": "Zapomene dosud nalezené obaly."
+	},
+	"STATION": {
+		"LABEL": "Název stanice",
+		"DOC": "\"Pod skladbou\": \"Název - Interpret\" se stanicí na řádku pod ním, kde Volumio zobrazuje název stanice. \"Název a interpret zvlášť\": stanice jako album. Během reklamy je název \"Ad break\", stejně jako ve Volumiu.",
+		"BELOW": "Pod skladbou",
+		"SPLIT": "Název a interpret zvlášť"
+	}
+}

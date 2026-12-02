@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Rádio web"
+	},
+	"SAVE": "Guardar",
+	"COVERS": {
+		"LABEL": "Capa do álbum da música",
+		"DOC": "Mostra a capa do álbum da música em reprodução em vez do logótipo da estação. Apenas o artista e o título são enviados ao iTunes ou ao Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Título arrumado",
+		"DOC": "Mostra o título da transmissão como \"Título - Artista\" na ordem e grafia corretas (também para estações que enviam \"Título - ARTISTA\"), com o nome da estação."
+	},
+	"CLEAR": {
+		"LABEL": "Procurar capas novamente",
+		"DOC": "Esquece as capas encontradas até agora."
+	},
+	"STATION": {
+		"LABEL": "Nome da estação",
+		"DOC": "\"Abaixo da música\": \"Título - Artista\" com a estação na linha abaixo, onde o Volumio mostra o nome de uma estação. \"Título e artista separados\": a estação como álbum. Durante os anúncios o título é \"Ad break\", como no Volumio.",
+		"BELOW": "Abaixo da música",
+		"SPLIT": "Título e artista separados"
+	}
+}

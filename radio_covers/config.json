@@ -1,0 +1,14 @@
+{
+	"covers": {
+		"type": "boolean",
+		"value": true
+	},
+	"split_title": {
+		"type": "boolean",
+		"value": true
+	},
+	"station_place": {
+		"type": "string",
+		"value": "below"
+	}
+}

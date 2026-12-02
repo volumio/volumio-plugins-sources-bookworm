@@ -1,0 +1,62 @@
+# Radio Covers for Volumio
+
+The album cover of the song a web radio station plays, instead of the station logo, and the
+stream title as artist and title.
+
+Volumio shows a web radio stream with the station logo and the stream title as it comes
+("Artist - Title"). With this plugin, for web radio only:
+
+- the stream title becomes **"Title - Artist"** in the right order and spelling, with the
+  **station's name** on the line below: Volumio's artist line, where Volumio itself puts the
+  name a stream sends (icy-name). The name comes from Volumio's queue, so it is there for every
+  station, also when the stream sends none. Alternatively title and artist apart, with the
+  station as album. The station stays in its place during ads, news and jingles. Stations that
+  send **"Title - ARTIST"** (e.g. Qmusic) are recognised: the part in capitals is the artist,
+  and the lookup corrects the order when that guess was wrong;
+- the **album cover** is looked up at iTunes (the labels' full artwork, the song's own album before live versions, remixes and compilations), then Deezer, and shown once found. A result
+  counts only when its artist and title both match the song, so an unrelated album is never
+  shown. Covers are remembered while Volumio runs;
+- **ads, news, jingles and cue names** of the stations' automation ("dynamic_break_1",
+  "commercial-in", "Reclame", ...) keep the station logo and are not looked up. During ads the
+  title is "Ad break", as Volumio itself shows it; news and jingles keep the title the station sends. The rules
+  follow moOde's Radio Cover+ noise filter, with these cue names added.
+
+Only the artist and title of the song leave the player, to iTunes and Deezer; no account or
+key is needed. Both can be switched off in the plugin's settings (*Album cover of the song*,
+*Tidy title*, *Station name*), and *Look covers up again* forgets the covers found.
+
+## How it works
+
+The plugin wraps the two functions through which Volumio hands the player state to its
+interfaces and clients, `commandRouter.volumioPushState` and `volumioGetState`, and changes a
+copy of the state for web radio. Nothing in Volumio's interfaces or files is changed. Volumio's state machine and queue are not changed, other
+sources are passed on untouched, and stopping the plugin puts Volumio's own functions back.
+When a cover is found while the song still plays, the plugin asks the state machine to push the
+state again.
+
+## Install
+
+From Volumio's plugin store, once it is accepted (Plugins > Search plugins > Radio Covers).
+
+By hand, on the player (SSH, user `volumio`):
+
+```
+git clone https://github.com/Perjan-smul/volumio-radio-covers.git radio_covers
+cd radio_covers
+volumio plugin install        # or: volumio plugin update, for a newer version
+```
+
+Then enable *Radio Covers* under Plugins > Installed plugins, and restart Volumio after an
+update (`sudo systemctl restart volumio`).
+
+## Tests
+
+```
+npm install
+npm test               # title rules, lookup and plugin against stand-ins for Volumio and the services
+node test/test.js --live   # also asks the real iTunes / Deezer
+```
+
+## License
+
+GPL-3.0-or-later.

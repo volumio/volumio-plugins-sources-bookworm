@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Webrádió"
+	},
+	"SAVE": "Mentés",
+	"COVERS": {
+		"LABEL": "A dal albumborítója",
+		"DOC": "Az állomás logója helyett a szóló dal albumborítóját mutatja. Csak az előadó és a cím kerül elküldésre az iTunes vagy a Deezer felé."
+	},
+	"SPLIT": {
+		"LABEL": "Rendezett cím",
+		"DOC": "A stream címét \"Cím - Előadó\" formában mutatja, helyes sorrendben és írásmóddal (azoknál az állomásoknál is, amelyek \"Cím - ELŐADÓ\" formát küldenek), az állomás nevével."
+	},
+	"CLEAR": {
+		"LABEL": "Borítók újrakeresése",
+		"DOC": "Elfelejti az eddig talált borítókat."
+	},
+	"STATION": {
+		"LABEL": "Állomás neve",
+		"DOC": "\"A dal alatt\": \"Cím - Előadó\", alatta az állomás, ott, ahol a Volumio is az állomás nevét mutatja. \"Cím és előadó külön\": az állomás albumként. Reklám alatt a cím \"Ad break\", ahogy a Volumio is mutatja.",
+		"BELOW": "A dal alatt",
+		"SPLIT": "Cím és előadó külön"
+	}
+}

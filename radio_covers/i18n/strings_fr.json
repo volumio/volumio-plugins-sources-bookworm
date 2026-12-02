@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Radio web"
+	},
+	"SAVE": "Enregistrer",
+	"COVERS": {
+		"LABEL": "Pochette de l'album du morceau",
+		"DOC": "Affiche la pochette de l'album du morceau en cours au lieu du logo de la station. Seuls l'artiste et le titre sont envoyés à iTunes ou Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Titre soigné",
+		"DOC": "Affiche le titre du flux sous la forme \"Titre - Artiste\" dans le bon ordre et la bonne orthographe (aussi pour les stations qui envoient \"Titre - ARTISTE\"), avec le nom de la station."
+	},
+	"CLEAR": {
+		"LABEL": "Rechercher à nouveau les pochettes",
+		"DOC": "Oublie les pochettes trouvées jusqu'ici."
+	},
+	"STATION": {
+		"LABEL": "Nom de la station",
+		"DOC": "\"Sous le morceau\" : \"Titre - Artiste\" avec la station sur la ligne en dessous, là où Volumio affiche le nom d'une station. \"Titre et artiste séparés\" : la station comme album. Pendant les publicités, le titre est \"Ad break\", comme dans Volumio.",
+		"BELOW": "Sous le morceau",
+		"SPLIT": "Titre et artiste séparés"
+	}
+}

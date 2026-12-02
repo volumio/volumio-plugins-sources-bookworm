@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Webbradio"
+	},
+	"SAVE": "Spara",
+	"COVERS": {
+		"LABEL": "Albumomslag för låten",
+		"DOC": "Visa albumomslaget för låten som spelas i stället för stationens logotyp. Endast artist och titel skickas till iTunes eller Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Snygg titel",
+		"DOC": "Visa strömmens titel som \"Titel - Artist\" i rätt ordning och stavning (även för stationer som skickar \"Titel - ARTIST\"), med stationens namn."
+	},
+	"CLEAR": {
+		"LABEL": "Sök omslag igen",
+		"DOC": "Glöm de omslag som hittats hittills."
+	},
+	"STATION": {
+		"LABEL": "Stationsnamn",
+		"DOC": "\"Under låten\": \"Titel - Artist\" med stationen på raden under, där Volumio själv visar en stations namn. \"Titel och artist var för sig\": stationen som album. Under reklam är titeln \"Ad break\", som Volumio själv visar.",
+		"BELOW": "Under låten",
+		"SPLIT": "Titel och artist var för sig"
+	}
+}

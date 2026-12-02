@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Web radio"
+	},
+	"SAVE": "Spremi",
+	"COVERS": {
+		"LABEL": "Omot albuma pjesme",
+		"DOC": "Prikazuje omot albuma pjesme koja svira umjesto logotipa postaje. Na iTunes ili Deezer šalju se samo izvođač i naslov."
+	},
+	"SPLIT": {
+		"LABEL": "Uredan naslov",
+		"DOC": "Prikazuje naslov streama kao \"Naslov - Izvođač\" ispravnim redoslijedom i pravopisom (i za postaje koje šalju \"Naslov - IZVOĐAČ\"), s nazivom postaje."
+	},
+	"CLEAR": {
+		"LABEL": "Ponovno potraži omote",
+		"DOC": "Zaboravlja dosad pronađene omote."
+	},
+	"STATION": {
+		"LABEL": "Naziv postaje",
+		"DOC": "\"Ispod pjesme\": \"Naslov - Izvođač\" s postajom u retku ispod, gdje Volumio prikazuje naziv postaje. \"Naslov i izvođač odvojeno\": postaja kao album. Tijekom reklama naslov je \"Ad break\", kao u Volumiju.",
+		"BELOW": "Ispod pjesme",
+		"SPLIT": "Naslov i izvođač odvojeno"
+	}
+}
