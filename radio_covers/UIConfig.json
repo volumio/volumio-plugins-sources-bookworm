@@ -10,7 +10,7 @@
 			"icon": "fa-picture-o",
 			"onSave": {
 				"type": "controller",
-				"endpoint": "miscellanea/radio_covers",
+				"endpoint": "user_interface/radio_covers",
 				"method": "saveSettings"
 			},
 			"saveButton": {
@@ -67,7 +67,7 @@
 					"doc": "TRANSLATE.CLEAR.DOC",
 					"onClick": {
 						"type": "plugin",
-						"endpoint": "miscellanea/radio_covers",
+						"endpoint": "user_interface/radio_covers",
 						"method": "clearCache",
 						"data": []
 					}
