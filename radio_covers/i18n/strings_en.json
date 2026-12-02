@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Web radio"
+	},
+	"SAVE": "Save",
+	"COVERS": {
+		"LABEL": "Album cover of the song",
+		"DOC": "Show the album cover of the song that plays instead of the station logo. Only the artist and title are sent to iTunes or Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Tidy title",
+		"DOC": "Show the stream title as \"Title - Artist\" in the right order and spelling (also for stations that send \"Title - ARTIST\"), with the station's name."
+	},
+	"CLEAR": {
+		"LABEL": "Look covers up again",
+		"DOC": "Forget the covers found so far."
+	},
+	"STATION": {
+		"LABEL": "Station name",
+		"DOC": "\"Below the song\": \"Title - Artist\" with the station on the line below, where Volumio itself shows a station's name. \"Title and artist apart\": the station as album. During ads the title is \"Ad break\", as Volumio itself shows.",
+		"BELOW": "Below the song",
+		"SPLIT": "Title and artist apart"
+	}
+}
