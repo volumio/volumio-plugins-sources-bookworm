@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Nettradio"
+	},
+	"SAVE": "Lagre",
+	"COVERS": {
+		"LABEL": "Albumcover for sangen",
+		"DOC": "Vis albumcoveret for sangen som spilles i stedet for stasjonens logo. Bare artist og tittel sendes til iTunes eller Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Ryddig tittel",
+		"DOC": "Vis strømmetittelen som \"Tittel - Artist\" i riktig rekkefølge og stavemåte (også for stasjoner som sender \"Tittel - ARTIST\"), med stasjonens navn."
+	},
+	"CLEAR": {
+		"LABEL": "Søk etter covere på nytt",
+		"DOC": "Glem coverne som er funnet så langt."
+	},
+	"STATION": {
+		"LABEL": "Stasjonsnavn",
+		"DOC": "\"Under sangen\": \"Tittel - Artist\" med stasjonen på linjen under, der Volumio selv viser et stasjonsnavn. \"Tittel og artist hver for seg\": stasjonen som album. Under reklame er tittelen \"Ad break\", som Volumio selv viser.",
+		"BELOW": "Under sangen",
+		"SPLIT": "Tittel og artist hver for seg"
+	}
+}

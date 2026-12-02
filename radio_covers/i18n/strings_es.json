@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Radio web"
+	},
+	"SAVE": "Guardar",
+	"COVERS": {
+		"LABEL": "Portada del álbum de la canción",
+		"DOC": "Muestra la portada del álbum de la canción que suena en lugar del logotipo de la emisora. Solo se envían el artista y el título a iTunes o Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Título ordenado",
+		"DOC": "Muestra el título de la emisión como \"Título - Artista\" en el orden y la ortografía correctos (también para emisoras que envían \"Título - ARTISTA\"), con el nombre de la emisora."
+	},
+	"CLEAR": {
+		"LABEL": "Volver a buscar portadas",
+		"DOC": "Olvida las portadas encontradas hasta ahora."
+	},
+	"STATION": {
+		"LABEL": "Nombre de la emisora",
+		"DOC": "\"Debajo de la canción\": \"Título - Artista\" con la emisora en la línea de abajo, donde Volumio muestra el nombre de una emisora. \"Título y artista por separado\": la emisora como álbum. Durante los anuncios el título es \"Ad break\", como muestra Volumio.",
+		"BELOW": "Debajo de la canción",
+		"SPLIT": "Título y artista por separado"
+	}
+}

@@ -1,6 +1,6 @@
 {
 	"name": "radio_covers",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Album covers and artist / title for web radio songs",
 	"main": "index.js",
 	"scripts": {
@@ -21,7 +21,7 @@
 			"bookworm"
 		],
 		"details": "Shows the album cover of the song a web radio station plays instead of the station logo, and splits the stream title into artist and title (also for stations that send \"Title - ARTIST\"). Ads, news, jingles and the stations' cue names keep the station logo. Covers come from Deezer or iTunes; only the artist and title of the song are sent.",
-		"changelog": "First version: album covers (iTunes, Deezer), title and artist in order, the station name, ad breaks"
+		"changelog": "1.0.1: settings in all of Volumio's 30 languages. 1.0.0: first version"
 	},
 	"engines": {
 		"node": ">=20",

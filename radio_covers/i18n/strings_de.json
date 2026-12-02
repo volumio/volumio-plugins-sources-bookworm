@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Webradio"
+	},
+	"SAVE": "Speichern",
+	"COVERS": {
+		"LABEL": "Albumcover des Titels",
+		"DOC": "Zeigt das Albumcover des laufenden Titels statt des Senderlogos. Nur Interpret und Titel werden an iTunes oder Deezer gesendet."
+	},
+	"SPLIT": {
+		"LABEL": "Titel aufräumen",
+		"DOC": "Zeigt den Stream-Titel als \"Titel - Interpret\" in richtiger Reihenfolge und Schreibweise (auch bei Sendern, die \"Titel - INTERPRET\" senden), mit dem Sendernamen."
+	},
+	"CLEAR": {
+		"LABEL": "Cover neu suchen",
+		"DOC": "Vergisst die bisher gefundenen Cover."
+	},
+	"STATION": {
+		"LABEL": "Sendername",
+		"DOC": "\"Unter dem Titel\": \"Titel - Interpret\" mit dem Sender in der Zeile darunter, wo Volumio selbst einen Sendernamen zeigt. \"Titel und Interpret getrennt\": der Sender als Album. Während Werbung lautet der Titel \"Ad break\", wie bei Volumio selbst.",
+		"BELOW": "Unter dem Titel",
+		"SPLIT": "Titel und Interpret getrennt"
+	}
+}
