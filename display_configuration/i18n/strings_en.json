@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "This player runs under {{hypervisor}}. A fixed resolution makes the guest boot with a usable screen instead of the hypervisor's default.",
         "VIRTUAL_NOT_DETECTED": "No hypervisor detected. These settings are for players running in VirtualBox, VMware, QEMU, Hyper-V and the like.",
         "VIRTUAL_ENABLED": "Fixed resolution",
-        "VIRTUAL_ENABLED_DOC": "Writes the resolution into the display server's configuration and the kernel line. Takes effect after a restart of the display or a reboot.",
+        "VIRTUAL_ENABLED_DOC": "Writes the resolution into the display server's configuration and into the boot settings. On a UEFI boot the boot screens start at this size too, when the virtual machine's firmware offers it. Takes effect after a restart of the display or a reboot.",
         "VIRTUAL_RESOLUTION": "Resolution",
         "VIRTUAL_RESOLUTION_DOC": "The resolution the guest's screen should have.",
         "BACKUP_SECTION": "Backup and reset",

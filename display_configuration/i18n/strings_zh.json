@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "此播放器运行于 {{hypervisor}}。固定分辨率可让客户机以可用的屏幕启动，而不是使用虚拟机管理程序的默认值。",
         "VIRTUAL_NOT_DETECTED": "未检测到虚拟机管理程序。这些设置适用于运行在 VirtualBox、VMware、QEMU、Hyper-V 等环境中的播放器。",
         "VIRTUAL_ENABLED": "固定分辨率",
-        "VIRTUAL_ENABLED_DOC": "将分辨率写入显示服务器配置和内核命令行。重启显示或重启系统后生效。",
+        "VIRTUAL_ENABLED_DOC": "将分辨率写入显示服务器配置和启动设置。通过 UEFI 启动时，如果虚拟机固件提供该分辨率，启动画面也会以此大小显示。重启显示或重启系统后生效。",
         "VIRTUAL_RESOLUTION": "分辨率",
         "VIRTUAL_RESOLUTION_DOC": "客户机屏幕应使用的分辨率。",
         "BACKUP_SECTION": "备份与重置",

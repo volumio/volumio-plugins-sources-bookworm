@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Questo lettore gira sotto {{hypervisor}}. Una risoluzione fissa fa avviare l'ospite con uno schermo utilizzabile invece del valore predefinito dell'hypervisor.",
         "VIRTUAL_NOT_DETECTED": "Nessun hypervisor rilevato. Queste impostazioni sono per lettori in esecuzione in VirtualBox, VMware, QEMU, Hyper-V e simili.",
         "VIRTUAL_ENABLED": "Risoluzione fissa",
-        "VIRTUAL_ENABLED_DOC": "Scrive la risoluzione nella configurazione del server grafico e nella riga del kernel. Ha effetto dopo un riavvio del display o del dispositivo.",
+        "VIRTUAL_ENABLED_DOC": "Scrive la risoluzione nella configurazione del server grafico e nelle impostazioni di avvio. Con un avvio UEFI anche le schermate di avvio partono a questa dimensione, se il firmware della macchina virtuale la offre. Ha effetto dopo un riavvio del display o del dispositivo.",
         "VIRTUAL_RESOLUTION": "Risoluzione",
         "VIRTUAL_RESOLUTION_DOC": "La risoluzione che deve avere lo schermo dell'ospite.",
         "BACKUP_SECTION": "Backup e ripristino",

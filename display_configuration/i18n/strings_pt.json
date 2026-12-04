@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Este leitor corre sob {{hypervisor}}. Uma resolução fixa faz o convidado arrancar com um ecrã utilizável em vez da predefinição do hipervisor.",
         "VIRTUAL_NOT_DETECTED": "Nenhum hipervisor detetado. Estas definições destinam-se a leitores a correr em VirtualBox, VMware, QEMU, Hyper-V e semelhantes.",
         "VIRTUAL_ENABLED": "Resolução fixa",
-        "VIRTUAL_ENABLED_DOC": "Escreve a resolução na configuração do servidor gráfico e na linha do kernel. Tem efeito após reiniciar o visor ou o dispositivo.",
+        "VIRTUAL_ENABLED_DOC": "Escreve a resolução na configuração do servidor gráfico e nas definições de arranque. Num arranque UEFI os ecrãs de arranque também começam com este tamanho, se o firmware da máquina virtual o oferecer. Tem efeito após reiniciar o visor ou o dispositivo.",
         "VIRTUAL_RESOLUTION": "Resolução",
         "VIRTUAL_RESOLUTION_DOC": "A resolução que o ecrã do convidado deve ter.",
         "BACKUP_SECTION": "Cópia de segurança e reposição",

@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Este reproductor funciona bajo {{hypervisor}}. Una resolución fija hace que el invitado arranque con una pantalla utilizable en lugar de la predeterminada del hipervisor.",
         "VIRTUAL_NOT_DETECTED": "No se detectó ningún hipervisor. Estos ajustes son para reproductores que funcionan en VirtualBox, VMware, QEMU, Hyper-V y similares.",
         "VIRTUAL_ENABLED": "Resolución fija",
-        "VIRTUAL_ENABLED_DOC": "Escribe la resolución en la configuración del servidor gráfico y en la línea del kernel. Tiene efecto tras reiniciar la pantalla o el dispositivo.",
+        "VIRTUAL_ENABLED_DOC": "Escribe la resolución en la configuración del servidor gráfico y en los ajustes de arranque. En un arranque UEFI las pantallas de arranque también empiezan con este tamaño, si el firmware de la máquina virtual lo ofrece. Tiene efecto tras reiniciar la pantalla o el dispositivo.",
         "VIRTUAL_RESOLUTION": "Resolución",
         "VIRTUAL_RESOLUTION_DOC": "La resolución que debe tener la pantalla del invitado.",
         "BACKUP_SECTION": "Copia de seguridad y restablecimiento",
