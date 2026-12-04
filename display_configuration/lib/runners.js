@@ -90,7 +90,7 @@ function createRunners({ run = defaultRun, display = ':0', log = () => { }, read
             cmdline: (readFile('/proc/cmdline') || '').trim(), rotationCfg: G.parse(readFile(G.PATH) || ''),
             bootloader: S.detect({ efi: listDir(S.EFI_DIR).length > 0, syslinuxCfg: syslinuxCfg !== null }),
             syslinuxCfg: S.parse(syslinuxCfg),
-            backlight: null, fbconRotate: null, tools: {}, errors: [],
+            backlight: null, fbconRotate: null, bootFramebuffer: null, tools: {}, errors: [],
         };
         const dv = await run('systemd-detect-virt', [], { timeout: 4000 });
         result.virt = V.classify(Object.assign({ detectVirt: dv.code === 0 ? dv.stdout.trim() : (dv.stdout.trim() || 'none') }, result.dmi));
@@ -108,6 +108,11 @@ function createRunners({ run = defaultRun, display = ':0', log = () => { }, read
         }
         const fb = readFile('/sys/class/graphics/fbcon/rotate');
         result.fbconRotate = fb === null ? null : parseInt(fb, 10);
+        // The framebuffer the bootloader handed over: efifb names itself "EFI VGA" and
+        // its size is the mode GRUB left (efifb.c). Once a KMS driver has taken fb0
+        // the size is the driver's and says nothing about the hand-over.
+        const fbSize = /^(\d+),(\d+)$/.exec((readFile('/sys/class/graphics/fb0/virtual_size') || '').trim());
+        if (fbSize && (readFile('/sys/class/graphics/fb0/name') || '').trim() === 'EFI VGA') result.bootFramebuffer = fbSize[1] + 'x' + fbSize[2];
 
         result.xAvailable = await ensureXAccess();
         if (!result.xAvailable) { result.errors.push('X server not reachable on ' + display); return result; }
@@ -251,6 +256,12 @@ function createRunners({ run = defaultRun, display = ':0', log = () => { }, read
         }
         report.boot = { loader: probeResult.bootloader, inEffect: S.inEffect(probeResult.cmdline, turn) };
         if (!report.boot.inEffect && probeResult.bootloader !== 'none') report.rebootNeeded = true;
+        // GRUB sets a fixed resolution at hand-over and keeps its own mode without a
+        // word when the firmware does not list that size. When this apply wrote the
+        // size, the restart it asks for comes first; otherwise the difference is said.
+        if (s.gfxpayload && before === text && probeResult.bootloader === 'grub' && probeResult.bootFramebuffer && probeResult.bootFramebuffer !== s.gfxpayload) {
+            report.warnings.push('the boot screens came up at ' + probeResult.bootFramebuffer + ', not the fixed ' + s.gfxpayload + '; if a restart does not change that, the virtual machine\'s firmware does not offer this size');
+        }
         if (probeResult.fbconRotate !== null && probeResult.fbconRotate !== s.fbcon) {
             const r = await root('fbcon', [String(s.fbcon)]);
             if (r.code !== 0) report.warnings.push('console turn applies at the next boot: ' + (r.stderr || r.error || '').trim());

@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Ce lecteur tourne sous {{hypervisor}}. Une résolution fixe fait démarrer l'invité avec un écran utilisable plutôt qu'avec la valeur par défaut de l'hyperviseur.",
         "VIRTUAL_NOT_DETECTED": "Aucun hyperviseur détecté. Ces réglages sont destinés aux lecteurs qui tournent dans VirtualBox, VMware, QEMU, Hyper-V et similaires.",
         "VIRTUAL_ENABLED": "Résolution fixe",
-        "VIRTUAL_ENABLED_DOC": "Écrit la résolution dans la configuration du serveur d'affichage et dans la ligne du noyau. Prend effet après un redémarrage de l'affichage ou de l'appareil.",
+        "VIRTUAL_ENABLED_DOC": "Écrit la résolution dans la configuration du serveur d'affichage et dans les réglages de démarrage. Lors d'un démarrage UEFI, les écrans de démarrage s'affichent eux aussi à cette taille, si le micrologiciel de la machine virtuelle la propose. Prend effet après un redémarrage de l'affichage ou de l'appareil.",
         "VIRTUAL_RESOLUTION": "Résolution",
         "VIRTUAL_RESOLUTION_DOC": "La résolution que doit avoir l'écran de l'invité.",
         "BACKUP_SECTION": "Sauvegarde et réinitialisation",

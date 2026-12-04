@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Deze speler draait onder {{hypervisor}}. Een vaste resolutie laat de gast opstarten met een bruikbaar scherm in plaats van de standaard van de hypervisor.",
         "VIRTUAL_NOT_DETECTED": "Geen hypervisor gevonden. Deze instellingen zijn voor spelers die in VirtualBox, VMware, QEMU, Hyper-V en dergelijke draaien.",
         "VIRTUAL_ENABLED": "Vaste resolutie",
-        "VIRTUAL_ENABLED_DOC": "Schrijft de resolutie in de configuratie van de weergaveserver en in de kernelregel. Werkt na een herstart van de weergave of van het apparaat.",
+        "VIRTUAL_ENABLED_DOC": "Schrijft de resolutie in de configuratie van de weergaveserver en in de opstartinstellingen. Bij een UEFI-start beginnen ook de opstartschermen op deze grootte, als de firmware van de virtuele machine die aanbiedt. Werkt na een herstart van de weergave of van het apparaat.",
         "VIRTUAL_RESOLUTION": "Resolutie",
         "VIRTUAL_RESOLUTION_DOC": "De resolutie die het scherm van de gast moet hebben.",
         "BACKUP_SECTION": "Back-up en terugzetten",

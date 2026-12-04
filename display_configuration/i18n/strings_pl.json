@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Ten odtwarzacz działa pod {{hypervisor}}. Stała rozdzielczość sprawia, że gość uruchamia się z użytecznym ekranem zamiast domyślnego ustawienia hipernadzorcy.",
         "VIRTUAL_NOT_DETECTED": "Nie wykryto hipernadzorcy. Te ustawienia są dla odtwarzaczy działających w VirtualBox, VMware, QEMU, Hyper-V i podobnych.",
         "VIRTUAL_ENABLED": "Stała rozdzielczość",
-        "VIRTUAL_ENABLED_DOC": "Zapisuje rozdzielczość w konfiguracji serwera wyświetlania i w linii jądra. Działa po ponownym uruchomieniu wyświetlacza lub urządzenia.",
+        "VIRTUAL_ENABLED_DOC": "Zapisuje rozdzielczość w konfiguracji serwera wyświetlania i w ustawieniach rozruchu. Przy rozruchu UEFI ekrany rozruchowe również startują w tym rozmiarze, o ile firmware maszyny wirtualnej go oferuje. Działa po ponownym uruchomieniu wyświetlacza lub urządzenia.",
         "VIRTUAL_RESOLUTION": "Rozdzielczość",
         "VIRTUAL_RESOLUTION_DOC": "Rozdzielczość, jaką ma mieć ekran gościa.",
         "BACKUP_SECTION": "Kopia zapasowa i przywracanie",

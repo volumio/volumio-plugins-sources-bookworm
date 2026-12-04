@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "このプレーヤーは {{hypervisor}} 上で動作しています。固定解像度にすると、ハイパーバイザーの既定値ではなく使える画面でゲストが起動します。",
         "VIRTUAL_NOT_DETECTED": "ハイパーバイザーは検出されませんでした。これらの設定は VirtualBox、VMware、QEMU、Hyper-V などで動作するプレーヤー向けです。",
         "VIRTUAL_ENABLED": "固定解像度",
-        "VIRTUAL_ENABLED_DOC": "解像度をディスプレイサーバーの設定とカーネル行に書き込みます。ディスプレイの再起動または再起動後に有効になります。",
+        "VIRTUAL_ENABLED_DOC": "解像度をディスプレイサーバーの設定と起動設定に書き込みます。UEFI 起動では、仮想マシンのファームウェアがその解像度に対応していれば、起動画面もこの大きさで始まります。ディスプレイの再起動または再起動後に有効になります。",
         "VIRTUAL_RESOLUTION": "解像度",
         "VIRTUAL_RESOLUTION_DOC": "ゲストの画面に設定する解像度。",
         "BACKUP_SECTION": "バックアップとリセット",

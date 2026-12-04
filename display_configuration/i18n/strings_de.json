@@ -112,7 +112,7 @@
         "VIRTUAL_DETECTED": "Dieser Player läuft unter {{hypervisor}}. Eine feste Auflösung lässt den Gast mit einem brauchbaren Bildschirm starten statt mit der Vorgabe des Hypervisors.",
         "VIRTUAL_NOT_DETECTED": "Kein Hypervisor erkannt. Diese Einstellungen sind für Player in VirtualBox, VMware, QEMU, Hyper-V und ähnlichen.",
         "VIRTUAL_ENABLED": "Feste Auflösung",
-        "VIRTUAL_ENABLED_DOC": "Schreibt die Auflösung in die Konfiguration des Anzeigeservers und in die Kernel-Zeile. Wirkt nach einem Neustart der Anzeige oder des Geräts.",
+        "VIRTUAL_ENABLED_DOC": "Schreibt die Auflösung in die Konfiguration des Anzeigeservers und in die Boot-Einstellungen. Bei einem UEFI-Start beginnen auch die Boot-Bildschirme in dieser Größe, sofern die Firmware der virtuellen Maschine sie anbietet. Wirkt nach einem Neustart der Anzeige oder des Geräts.",
         "VIRTUAL_RESOLUTION": "Auflösung",
         "VIRTUAL_RESOLUTION_DOC": "Die Auflösung, die der Bildschirm des Gasts haben soll.",
         "BACKUP_SECTION": "Sicherung und Zurücksetzen",

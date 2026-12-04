@@ -261,7 +261,10 @@ function plan(cfg, probe) {
         video: primaryOut && modeForKernel
             ? { connector: primaryOut.name !== 'default' ? primaryOut.name : null, mode: modeForKernel, rotate: O.toCmdline(bootBase).rotate }
             : null,
-        gfxpayload: p.virtual.enabled ? 'keep' : null,
+        // The size itself, not "keep": keep hands the kernel whatever mode GRUB's menu
+        // runs in (the image's gfxmode), while a size is set by the linux loader at
+        // hand-over and falls back to the current mode when the firmware lacks it.
+        gfxpayload: p.virtual.enabled ? p.virtual.resolution : null,
     });
     if (steps[steps.length - 1].video && !steps[steps.length - 1].video.connector) {
         steps[steps.length - 1].video = null;
