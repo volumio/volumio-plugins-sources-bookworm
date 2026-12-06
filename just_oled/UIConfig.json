@@ -496,7 +496,9 @@
                     "gpio_dc",
                     "gpio_reset",
                     "gpio_bl",
-                    "rotate"
+                    "rotate",
+                    "tft_invert",
+                    "tft_swap"
                 ]
             },
             "content": [
@@ -810,6 +812,20 @@
                             "label": "TRANSLATE.JUSTOLED.ROTATE_270"
                         }
                     ]
+                },
+                {
+                    "id": "tft_invert",
+                    "element": "switch",
+                    "label": "TRANSLATE.JUSTOLED.TFT_INVERT",
+                    "doc": "TRANSLATE.JUSTOLED.TFT_INVERT_DOC",
+                    "value": false
+                },
+                {
+                    "id": "tft_swap",
+                    "element": "switch",
+                    "label": "TRANSLATE.JUSTOLED.TFT_SWAP",
+                    "doc": "TRANSLATE.JUSTOLED.TFT_SWAP_DOC",
+                    "value": false
                 },
                 {
                     "id": "detect",
