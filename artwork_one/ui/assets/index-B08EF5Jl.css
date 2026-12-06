@@ -690,6 +690,13 @@ button, input, optgroup, select, textarea {
   margin: 0;
 }
 
+/* a select's list is drawn by the browser: on Windows, Linux and Android it takes the option's own colours, and a dark
+   text alone was unreadable on the dark list a dark page gets. The pair is the theme's, so the list is dark or light with it */
+body#artwork select option, body#artwork select optgroup {
+  color: var(--ink-1);
+  background-color: var(--ground);
+}
+
 img {
   border: 0;
   vertical-align: middle;
@@ -1808,7 +1815,8 @@ body#artwork .aw-mm__item.active .aw-src-mark {
    One grid: the cover | the face switch, the text, the seek and the transport never move between
    Cover and Info. The block sits centred in what the top bar and the bottom bar leave; taller than
    that (Info or Lyrics under it on a compact screen) the stage scrolls. A roomy screen (≥1700 wide
-   and ≥1000 high) keeps Info and Lyrics inside the column, scrolling in their own box. The phone
+   and ≥1000 high) keeps Info and Lyrics inside the column, scrolling in their own box. The words
+   follow the current line and offer a way back to it (volumio-nowplaying.html). The phone
    (phone.scss) and a phone on its side (landscape.scss) keep their own layouts. */
 #np {
   --np-s: clamp(200px, min(36vw, 60vh), 720px); /* the cover */
@@ -2170,9 +2178,9 @@ body#artwork .aw-mm__item.active .aw-src-mark {
 #np .np-lyrics-host {
   display: flex;
   flex-direction: column;
-  height: clamp(320px, 56vh, 720px);
+  position: relative;
 }
-#np {
+#np { /* the button's box on a roomy screen */
   --lyr-near: var(--ink-muted);
   --lyr-mid: var(--ink-dim);
   --lyr-far: var(--ink-faint);
@@ -2441,6 +2449,78 @@ body#artwork .aw-mm__item.active .aw-src-mark {
 #np .np-lyrics__eyebrow--synced {
   flex: none;
   margin-bottom: 12px;
+}
+#np {
+  /* the desk's words (volumio-nowplaying.html): the text scrolls for real and follows the current line. Here (compact) it
+     lies in the page whole and the stage scrolls it; a roomy screen (below) scrolls the column. The phone's sheet keeps
+     the moving stack above. */
+}
+#np .np-lyrics--free {
+  flex: none;
+}
+#np .np-lyrics--free .np-lyrics__col {
+  flex: none;
+  overflow: visible;
+}
+#np .np-lyrics--free .np-lyrics__col--synced {
+  padding: 12px 0 8px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#np .np-lyrics--free .np-lyrics__stack {
+  will-change: auto;
+  transition: none;
+}
+#np .np-lyrics--free .np-lyrics__eyebrow--synced {
+  margin-bottom: 0;
+}
+#np {
+  /* back to the current line: shown only after the listener scrolled the line out of sight; the arrow points to it */
+}
+#np .np-lyrics__back {
+  position: sticky;
+  bottom: 14px;
+  align-self: flex-end;
+  margin-top: -44px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 22px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(18, 18, 20, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--fill-20);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  animation: aw-lyr-back-in 0.18s ease-out;
+}
+#np .np-lyrics__back[hidden] {
+  display: none;
+}
+#np .np-lyrics__back svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+#np .np-lyrics__back[data-dir=up] svg {
+  transform: rotate(180deg);
+}
+#np .np-lyrics__back:focus-visible {
+  outline: 2px solid var(--ink-1);
+  outline-offset: 2px;
 }
 #np {
   /* ---- the bottom bar: the seek row the whole width, then up next | the transport | volume · output · queue ---- */
@@ -2745,6 +2825,36 @@ body#artwork .aw-mm__item.active .aw-src-mark {
     mask-image: none;
     padding-bottom: 0;
   }
+  /* the words scroll in the column, the button in the panel's corner */
+  body#artwork #np .np-lyrics--free {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  body#artwork #np .np-lyrics--free .np-lyrics__col {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body#artwork #np .np-lyrics--free .np-lyrics__col--synced {
+    overflow-y: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    padding: 20px 0 40px;
+    -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 44px), transparent);
+  }
+  body#artwork #np .np-lyrics--free .np-lyrics__col--synced::-webkit-scrollbar {
+    display: none;
+  }
+  body#artwork #np .np-lyrics--free .np-lyrics__col--plain {
+    overflow-y: auto;
+  }
+  body#artwork #np .np-lyrics__back {
+    position: absolute;
+    right: 20px;
+    bottom: 14px;
+    margin-top: 0;
+  }
 }
 /* the phone's Info rows (the phone layout itself: phone.scss) */
 @media (max-width: 700px) {
@@ -2778,6 +2888,17 @@ body#artwork .aw-mm__item.active .aw-src-mark {
     opacity: 1;
   }
 }
+@keyframes aw-lyr-back-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body#artwork #np .np-lyrics__back {
+    animation: none;
+  }
+}
 html.aw-is-light body#artwork #np {
   --lyr-near: #5e646c;
   --lyr-mid: #676d74;
@@ -2797,6 +2918,11 @@ html.aw-is-light body#artwork #np .np-about__rule {
   background: rgba(20, 22, 26, 0.09);
 }
 
+/* daylight: the same pill as white glass over the paper, its hairline (--fill-20) and its shadow turned with the theme */
+html.aw-is-light body#artwork #np .np-lyrics__back {
+  background: var(--glass-2-fill);
+  box-shadow: 0 4px 14px -4px var(--shadow-soft);
+} /* on a light ground a cut shadow shows: this one ends in the 14px under the button */
 /* below this the seg control has no room to earn its keep: Cover is the only face on offer
    (Lyrics stays reachable through the phone's own tile once that layout kicks in) */
 @media (max-width: 700px) {
@@ -3593,10 +3719,39 @@ body#artwork {
 @media (hover: none) {
   body#artwork .music-card__overlay {
     opacity: 1;
-    background: rgba(6, 9, 12, 0.28);
+    background: transparent;
   }
   body#artwork .music-card .meta__play {
     display: none;
+  }
+  body#artwork {
+    /* the tile's ⋮ there: the one quiet button every cover carries (the file card's, browse.scss) — the cover is not dimmed to carry bare dots */
+  }
+  body#artwork .music-card .meta__actions {
+    width: auto;
+  }
+  body#artwork .music-card .meta__actions .action-btn {
+    position: static;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--fill-10);
+    color: #fff;
+    text-shadow: none;
+    opacity: 1;
+  }
+  body#artwork .music-card .meta__actions .action-btn .material-symbols-rounded {
+    position: static;
+    width: auto;
+    height: auto;
+    line-height: 1;
+    font-size: 19px;
+    color: #fff;
   }
 }
 body#artwork .music-card.is-artist .music-card__header, body#artwork .music-card.is-artist .music-card__img, body#artwork .music-card.is-artist .music-card__overlay {
@@ -3904,6 +4059,15 @@ body#artwork #artwork-home .home-pin__more .material-symbols-rounded {
 }
 body#artwork #artwork-home .home-pin__menu.open .home-pin__more, body#artwork #artwork-home .is-editing .home-pin__more {
   opacity: 1;
+}
+body#artwork #artwork-home {
+  /* a touch screen has no hover to bring it up (a tablet's pins had a button nobody saw): always there, the quiet button of every cover */
+}
+@media (hover: none) {
+  body#artwork #artwork-home .home-pin__more {
+    opacity: 1;
+    background: var(--fill-10);
+  }
 }
 body#artwork #artwork-home .home-pin__menu .dropdown-menu {
   right: 0;
@@ -4350,9 +4514,9 @@ img.music-card__extension.tagrow {
 .item__actions .action-btn .material-symbols-rounded {
   display: inline-block;
   width: 3.2px;
-  height: 15px;
-  line-height: 15px;
-  font-size: 15px;
+  height: 20px;
+  line-height: 20px;
+  font-size: 20px;
   text-align: center;
   overflow: visible;
   vertical-align: top;
@@ -4460,6 +4624,9 @@ body#artwork .music-item .item__favorite .material-symbols-rounded, body#artwork
   font-size: 15px;
 }
 
+body#artwork .music-item .item__actions .material-symbols-rounded {
+  font-size: 20px;
+} /* the ⋮ is 20px in every list, as in the album's rows and the queue's */
 body#artwork .music-item .item__favorite .material-symbols-rounded:hover, body#artwork .music-item .item__actions .material-symbols-rounded:hover {
   color: var(--ink-1);
 }
@@ -5618,15 +5785,6 @@ body#artwork #browse.browsing-artists .main__list {
   border-radius: 4px;
 }
 
-/* the artists' rows show horizontal dots (the theme swapped the glyph): 12px wide in a 20px line */
-body#artwork #browse.browsing-artists .music-item .item__actions .action-btn .material-symbols-rounded {
-  font-size: 15px;
-  width: 12px;
-  height: 20px;
-  line-height: 20px;
-  vertical-align: top;
-}
-
 /* ============ album page track rows (mockup 2c) ============ */
 @keyframes aw-eq {
   0%, 100% {
@@ -5885,7 +6043,7 @@ body#artwork #browse.browsing-list:not(.browsing-artists) .music-item .item__act
 body#artwork #browse.browsing-artists .music-item .item__actions .material-symbols-rounded,
 body#artwork #browse.browsing-search .music-item .item__actions .material-symbols-rounded {
   color: var(--ink-faint);
-  font-size: 15px;
+  font-size: 20px;
 }
 body#artwork #browse.browsing-album .music-item.aw-fav .item__favorite .item__favorite-heart .material-symbols-rounded,
 body#artwork #browse.browsing-playlist .music-item.aw-fav .item__favorite .item__favorite-heart .material-symbols-rounded,
@@ -6266,13 +6424,19 @@ body#artwork .hamburgerMenu ul.dropdown-menu.buttonsGroup .aw-menu__head img {
 body#artwork .hamburgerMenu ul.dropdown-menu.buttonsGroup .aw-menu__head .aw-menu__head-text {
   min-width: 0;
 }
+body#artwork .hamburgerMenu ul.dropdown-menu.buttonsGroup .aw-menu__head {
+  /* a long name (a folder's "Artist - Year - Album") is read here in full: up to three lines, the list itself keeps its rows */
+}
 body#artwork .hamburgerMenu ul.dropdown-menu.buttonsGroup .aw-menu__head .aw-menu__title {
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--ink-1);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 body#artwork .hamburgerMenu ul.dropdown-menu.buttonsGroup .aw-menu__head .aw-menu__sub {
   font-size: 10px;
@@ -6786,6 +6950,17 @@ body#artwork #browse.browsing-artist .music-item:hover .item__play, body#artwork
 body#artwork #browse.browsing-artist .music-item:hover .item__number, body#artwork #browse.browsing-artist .music-item.aw-active .item__number {
   visibility: hidden;
 }
+body#artwork #browse.browsing-artist .music-item {
+  /* a touch screen has no hover: the unseen button took the taps of the number's place — a tap on the row plays there */
+}
+@media (hover: none) {
+  body#artwork #browse.browsing-artist .music-item .item__play {
+    display: none;
+  }
+  body#artwork #browse.browsing-artist .music-item:hover .item__number, body#artwork #browse.browsing-artist .music-item.aw-active .item__number {
+    visibility: visible;
+  }
+}
 body#artwork #browse.browsing-artist .music-item .item__info {
   display: flex;
   align-items: center;
@@ -7048,7 +7223,9 @@ body#artwork .aw-listhead {
   row-gap: 10px;
 }
 
-@media (max-width: 640px) {
+/* the row's words on the phone: the name, and artist • album on one line under it. Up to 700px, the width the phone's rows
+   below start at — between 640 and 700 a plain list's row had the phone's columns and the desk's words, four lines of them */
+@media (max-width: 700px) {
   body#artwork #browse:not(.browsing-album):not(.browsing-artist) .music-item .item__info {
     display: flex !important;
     flex-wrap: wrap;
@@ -7064,6 +7241,16 @@ body#artwork .aw-listhead {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* a row with nothing under its name (a folder, a genre, an untagged file) has the room for a second line of it: a long
+     folder name is cut at its end, the part that tells one album from the next. The row keeps its height */
+  body#artwork #browse:not(.browsing-album):not(.browsing-artist):not(.browsing-artists) .music-item .item__title.item__title__full {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    margin-block: -4px;
+  } /* two lines inside the shortest row (56px); a single line sits where it sat */
   body#artwork #browse:not(.browsing-album):not(.browsing-artist) .music-item .item__artist {
     order: 1;
   }
@@ -7086,6 +7273,8 @@ body#artwork .aw-listhead {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
+@media (max-width: 640px) {
   body#artwork .aw-filter {
     flex-basis: 100%;
     margin-left: 0;
@@ -7429,6 +7618,24 @@ body#artwork #browse.browsing-album .aw-albumhead .aw-iconbtn:hover {
   body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__title {
     font-size: 15px;
   }
+  /* the Artists list's round portrait is 52px, not a cover's 44: in the cover's column it ended 4px before the name */
+  body#artwork #browse.boxTable.browsing-artists.browsing-list:not(.aw-tracklist) .music-item:has(.item__image:not(.hidden)) {
+    grid-template-columns: 22px 52px minmax(0, 1fr) 24px;
+  }
+  /* artist • album under the name stays one line here too, as on the track rows above (a service's home as a list:
+     the • ended the line and the album took a third) */
+  body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__artist {
+    max-width: 60%;
+    padding: 0;
+  }
+  body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__info__separator {
+    flex: none;
+    padding: 0;
+  }
+  body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__album {
+    flex: 1 1 0;
+    padding: 0;
+  }
   body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__favorite, body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__duration {
     display: none;
   }
@@ -7441,6 +7648,25 @@ body#artwork #browse.browsing-album .aw-albumhead .aw-iconbtn:hover {
   }
   body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item .item__play .play-btn .play-btn__icon {
     width: 22px;
+  }
+  /* a folder's row (the Music Library as a list) has no number cell: cover or glyph · name · ⋯. The columns above count the
+     number in, and without it the cover took the number's 22px, the name the cover's 44px and the ⋯ the name's room */
+  body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item.aw-dir {
+    grid-template-columns: minmax(0, 1fr) 24px;
+  }
+  body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item.aw-dir:has(.item__image:not(.hidden)) {
+    grid-template-columns: 44px minmax(0, 1fr) 24px;
+  }
+  body#artwork #browse.boxTable.browsing-list:not(.aw-tracklist) .music-item.aw-dir:has(.item__albumart.hidden + .item__albumart-icon:not(.hidden)) {
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+  }
+  /* a folder among track rows (a folder holding songs and folders): the track rows' columns without the number — the heart's
+     column stays, empty, as on every track row without a heart, so the ⋯ sits under the songs' */
+  body#artwork #browse.boxTable.aw-tracklist .music-item.aw-dir {
+    grid-template-columns: minmax(0, 1fr) 28px 24px;
+  }
+  body#artwork #browse.boxTable.aw-tracklist .music-item.aw-dir:has(.item__image:not(.hidden)) {
+    grid-template-columns: 44px minmax(0, 1fr) 28px 24px;
   }
 }
 body#artwork .aw-artist__hero {
@@ -7833,6 +8059,18 @@ body#artwork .aw-artist__img--glyph .material-symbols-rounded {
   font-size: 48px;
 }
 
+/* a touch screen has no hover: the tile's ⋯ is always there, in the file card's quiet dress on a cover. The play button sat
+   unseen in the cover's corner and played the album on a tap meant to open it: there, playing is in the menu and on the
+   album's page (as on the grid's tiles, head.scss) */
+@media (hover: none) {
+  body#artwork .aw-artist-album .aw-artist-album__more, body#artwork .aw-artist-album .hamburgerMenu .action-btn {
+    opacity: 1;
+    background: var(--fill-10);
+  }
+  body#artwork .aw-artist-album .aw-artist-album__play {
+    display: none;
+  }
+}
 body#artwork .aw-artist-album--artist .aw-artist-album__cover, body#artwork .aw-artist-album--artist .aw-artist-album__cover img {
   border-radius: 50%;
 }
@@ -8256,6 +8494,60 @@ body#artwork .aw-fcard__sub {
   text-overflow: ellipsis;
 }
 
+/* the card's ⋯ (the row's menu: play next, add to a playlist, pin…) at its right end, the words kept clear of it. It comes
+   with the pointer, the keyboard or its open menu; a touch screen has no hover, so there it is always */
+body#artwork .aw-fcard {
+  position: relative;
+}
+body#artwork .aw-fcard:has(.aw-fcard__menu) {
+  padding-right: 46px;
+}
+body#artwork .aw-fcard.is-menu-open, body#artwork .aw-fcard:has(.dropdown.open) {
+  z-index: 6;
+}
+body#artwork .aw-fcard__menu {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 8px;
+  display: grid;
+  align-items: center;
+}
+body#artwork .aw-fcard__menu .action-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+body#artwork .aw-fcard__menu .action-btn:hover {
+  background: var(--fill-10);
+  color: var(--ink-1);
+}
+body#artwork .aw-fcard__menu .action-btn:focus-visible {
+  outline: 2px solid var(--ink-1);
+  outline-offset: 1px;
+}
+body#artwork .aw-fcard__menu .action-btn .material-symbols-rounded {
+  font-size: 19px;
+}
+body#artwork .aw-fcard:hover .aw-fcard__menu .action-btn, body#artwork .aw-fcard:focus-within .aw-fcard__menu .action-btn, body#artwork .aw-fcard .hamburgerMenu.open .action-btn {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  body#artwork .aw-fcard__menu .action-btn {
+    opacity: 1;
+  }
+}
 @media (max-width: 1499px) {
   body#artwork .aw-fcards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -9084,9 +9376,6 @@ body#artwork .aw-zones .aw-zone__group {
   -webkit-appearance: none;
   padding-right: 15px;
 }
-body#artwork .aw-zones .aw-zone__group option {
-  color: var(--on-ink);
-}
 
 /* a narrower window (a tablet upright, a phone on its side): the columns share the width instead of overflowing it */
 @media (max-width: 1100px) and (min-width: 701px), (max-width: 1100px) and (orientation: landscape) {
@@ -9867,9 +10156,6 @@ body#artwork .aw-select:has(select:focus-visible) {
   outline: 2px solid var(--ink-1);
   outline-offset: 2px;
 }
-body#artwork .aw-select select option {
-  color: #14161a;
-}
 body#artwork .aw-select .material-symbols-rounded {
   position: absolute;
   right: 8px;
@@ -10179,9 +10465,6 @@ body#artwork .modal-content .ui-select-container.ui-select-bootstrap select {
   outline: 0;
   cursor: pointer;
 }
-body#artwork .modal-content .ui-select-container.ui-select-bootstrap select option {
-  color: #14161a;
-}
 body#artwork .modal-content .ui-select-container.ui-select-bootstrap .caret {
   border: 0;
   width: auto;
@@ -10471,9 +10754,6 @@ body#artwork .outputs__menu .aw-dsp .ui-select-container.ui-select-bootstrap sel
   -webkit-appearance: none;
   outline: 0;
   cursor: pointer;
-}
-body#artwork .outputs__menu .aw-dsp .ui-select-container.ui-select-bootstrap select option {
-  color: #14161a;
 }
 body#artwork .outputs__menu .aw-dsp .ui-select-container.ui-select-bootstrap .caret {
   border: 0;
@@ -10765,9 +11045,6 @@ body#artwork #pluginWrapper .ui-select-container.ui-select-bootstrap select {
   -webkit-appearance: none;
   outline: 0;
   cursor: pointer;
-}
-body#artwork #pluginWrapper .ui-select-container.ui-select-bootstrap select option {
-  color: #14161a;
 }
 body#artwork #pluginWrapper .ui-select-container.ui-select-bootstrap .caret {
   border: 0;
@@ -11512,9 +11789,6 @@ body#artwork .aw-state-volumio-plugin-manager #content .ui-select-container.ui-s
   -webkit-appearance: none;
   outline: 0;
   cursor: pointer;
-}
-body#artwork .aw-state-volumio-plugin-manager #content .ui-select-container.ui-select-bootstrap select option {
-  color: #14161a;
 }
 body#artwork .aw-state-volumio-plugin-manager #content .ui-select-container.ui-select-bootstrap .caret {
   border: 0;
@@ -19124,10 +19398,6 @@ body#artwork .modal-content .ui-select-container.ui-select-bootstrap select {
   outline: 0;
   cursor: pointer;
 }
-body#artwork .modal-content .ui-select-container.ui-select-bootstrap select option {
-  color: var(--on-ink);
-  background: var(--ink);
-}
 body#artwork .modal-content .ui-select-container.ui-select-bootstrap .caret {
   border: 0;
   width: auto;
@@ -20266,6 +20536,12 @@ body#artwork .aw-amb--cover .aw-amb__sleep {
   top: clamp(16px, 4.8vh, 52px);
   right: calc(var(--amb-x) + 12vh);
 }
+body#artwork .aw-amb--cover {
+  /* without the clock the sleep note takes its corner */
+}
+body#artwork .aw-amb--cover.aw-amb--noclock .aw-amb__sleep {
+  right: var(--amb-x);
+}
 body#artwork .aw-amb--cover .aw-amb__seek {
   left: var(--amb-x);
   right: var(--amb-x);
@@ -20537,74 +20813,165 @@ body#artwork .aw-amb.is-night .aw-amb__sleep {
   display: none;
 }
 
-/* --- the aurora: three soft colours from the cover, drifting behind it ----------------------
-   Radial gradients moved by transform only (no blur filter to redraw): a Raspberry Pi keeps up.
-   They rest with the music (is-paused), and stay away where motion is reduced. */
+/* --- the aurora: the cover's own three colours (palette.ts), drifting over the veil --------
+   Over the veil, not under it: under 44–84 % of black the colours were four steps of 255 from no
+   aurora at all. Three long ovals of light, each on its own path of four turns and its own period
+   (23, 31 and 41 s: the three meet again after eight hours), each breathing at its own pace — the
+   picture never repeats while anyone watches, and nothing in it hurries. Transform and opacity
+   only (no blur filter to redraw): a Raspberry Pi keeps up. The colours melt into the next cover's
+   over three seconds where the browser can animate a registered colour, and change at once where
+   it cannot. They rest with the music (is-paused), and stay away where motion is reduced.
+   The words keep their ground: every colour comes at one luminance (palette.ts) and a soft shade
+   lies over the light where the text stands. Measured on six covers at four moments: the title is
+   never under 6.3:1 against the brightest of what is behind it (it was 4.6:1 over a yellow cover
+   before, with an aurora nobody could see). */
+@property --au-c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(210, 78%, 56%);
+}
+@property --au-c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(250, 78%, 56%);
+}
+@property --au-c3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(175, 78%, 56%);
+}
 body#artwork .aw-amb__aurora {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  --au-c1: var(--au-1, hsl(210 78% 56%));
+  --au-c2: var(--au-2, hsl(250 78% 56%));
+  --au-c3: var(--au-3, hsl(175 78% 56%));
+  transition: --au-c1 3s ease, --au-c2 3s ease, --au-c3 3s ease;
 }
 body#artwork .aw-amb__aurora i {
   position: absolute;
-  width: 70vmax;
-  height: 70vmax;
   border-radius: 50%;
-  will-change: transform;
+  will-change: transform, opacity;
   mix-blend-mode: screen;
-  opacity: 0.6;
-  background: radial-gradient(closest-side, hsl(var(--art-h, 210), 70%, 52%, 0.9), hsl(var(--art-h, 210), 70%, 52%, 0) 70%);
 }
 body#artwork .aw-amb__aurora i:nth-child(1) {
-  left: -20vmax;
-  top: -25vmax;
-  animation: aw-aurora-a 52s ease-in-out infinite alternate;
+  width: 78vmax;
+  height: 52vmax;
+  left: -22vmax;
+  top: -24vmax;
+  background: radial-gradient(closest-side, var(--au-c1), transparent 72%);
+  animation: aw-aurora-a 41s ease-in-out infinite, aw-aurora-breath 13s ease-in-out infinite alternate;
 }
 body#artwork .aw-amb__aurora i:nth-child(2) {
-  right: -25vmax;
-  top: -10vmax;
-  animation: aw-aurora-b 67s ease-in-out infinite alternate;
-  background: radial-gradient(closest-side, hsl(calc(var(--art-h, 210) + 40), 70%, 50%, 0.9), hsl(calc(var(--art-h, 210) + 40), 70%, 50%, 0) 70%);
+  width: 60vmax;
+  height: 84vmax;
+  right: -24vmax;
+  top: -6vmax;
+  background: radial-gradient(closest-side, var(--au-c2), transparent 72%);
+  animation: aw-aurora-b 31s ease-in-out infinite, aw-aurora-breath 17s ease-in-out -6s infinite alternate;
 }
 body#artwork .aw-amb__aurora i:nth-child(3) {
-  left: 10vmax;
-  bottom: -35vmax;
-  animation: aw-aurora-c 81s ease-in-out infinite alternate;
-  background: radial-gradient(closest-side, hsl(calc(var(--art-h, 210) - 35), 65%, 48%, 0.9), hsl(calc(var(--art-h, 210) - 35), 65%, 48%, 0) 70%);
+  width: 92vmax;
+  height: 50vmax;
+  left: 6vmax;
+  bottom: -30vmax;
+  background: radial-gradient(closest-side, var(--au-c3), transparent 72%);
+  animation: aw-aurora-c 23s ease-in-out infinite, aw-aurora-breath 11s ease-in-out -3s infinite alternate;
+}
+body#artwork .aw-amb__aurora {
+  /* the words keep their ground: a soft shade over the light where the text stands (the right half beside the cover; the clock's column) */
+}
+body#artwork .aw-amb__aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 44% 50% at 72% 46%, var(--amb-au-shade) 0%, transparent 100%);
 }
 body#artwork .aw-amb__aurora.is-paused i {
   animation-play-state: paused;
 }
 
+body#artwork .aw-amb {
+  --amb-au-shade: rgba(6, 8, 10, .5);
+}
+
+:root[data-aw-theme=light] body#artwork .aw-amb, html.aw-is-light body#artwork .aw-amb {
+  --amb-au-shade: rgba(250, 248, 245, .55);
+}
+
 /* the light theme: paper takes the colours by multiplying, lighter and fainter */
 :root[data-aw-theme=light] body#artwork .aw-amb__aurora i, html.aw-is-light body#artwork .aw-amb__aurora i {
   mix-blend-mode: multiply;
-  opacity: 0.35;
+  animation-name: aw-aurora-a, aw-aurora-breath-light;
 }
 
+:root[data-aw-theme=light] body#artwork .aw-amb__aurora i:nth-child(2), html.aw-is-light body#artwork .aw-amb__aurora i:nth-child(2) {
+  animation-name: aw-aurora-b, aw-aurora-breath-light;
+}
+
+:root[data-aw-theme=light] body#artwork .aw-amb__aurora i:nth-child(3), html.aw-is-light body#artwork .aw-amb__aurora i:nth-child(3) {
+  animation-name: aw-aurora-c, aw-aurora-breath-light;
+}
+
+/* each path closes on itself: four turns, a slow roll and a swell on the way */
 @keyframes aw-aurora-a {
-  from {
-    transform: translate(0, 0) scale(1);
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
   }
-  to {
-    transform: translate(30vmax, 18vmax) scale(1.15);
+  27% {
+    transform: translate(26vmax, 8vmax) rotate(24deg) scale(1.18);
+  }
+  55% {
+    transform: translate(14vmax, 26vmax) rotate(-14deg) scale(0.92);
+  }
+  80% {
+    transform: translate(-6vmax, 12vmax) rotate(10deg) scale(1.1);
   }
 }
 @keyframes aw-aurora-b {
-  from {
-    transform: translate(0, 0) scale(1.1);
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg) scale(1.05);
   }
-  to {
-    transform: translate(-28vmax, 22vmax) scale(0.9);
+  24% {
+    transform: translate(-18vmax, 14vmax) rotate(-22deg) scale(0.9);
+  }
+  52% {
+    transform: translate(-30vmax, -2vmax) rotate(16deg) scale(1.16);
+  }
+  78% {
+    transform: translate(-8vmax, -12vmax) rotate(-8deg) scale(1);
   }
 }
 @keyframes aw-aurora-c {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg) scale(0.96);
+  }
+  30% {
+    transform: translate(20vmax, -14vmax) rotate(14deg) scale(1.14);
+  }
+  58% {
+    transform: translate(-16vmax, -22vmax) rotate(-18deg) scale(1.04);
+  }
+  82% {
+    transform: translate(-24vmax, -4vmax) rotate(6deg) scale(0.9);
+  }
+}
+@keyframes aw-aurora-breath {
   from {
-    transform: translate(0, 0) scale(0.95);
+    opacity: 0.3;
   }
   to {
-    transform: translate(22vmax, -26vmax) scale(1.2);
+    opacity: 0.5;
+  }
+}
+@keyframes aw-aurora-breath-light {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0.38;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -21347,8 +21714,7 @@ body#artwork .aw-amb__aurora.is-paused i {
   }
   body#artwork #artwork-home .home-pin__more {
     opacity: 1;
-    width: 28px;
-    height: 28px;
+    background: var(--fill-10);
   }
   body#artwork #artwork-home .aw-search {
     flex: 1;
@@ -21754,6 +22120,32 @@ body#artwork .aw-amb__aurora.is-paused i {
   }
   body#artwork .aw-fcards .aw-fcard.aw-playing .aw-fcard__glyph {
     background: var(--fill-12);
+  }
+  /* the tile's ⋯ in its corner, always there — a phone has no hover. On a tile without a cover it is the three dots alone;
+     the card's quiet fill (browse.scss) comes under a finger and while the menu is open, and stays on a cover, where bare dots would be lost */
+  body#artwork .aw-fcards .aw-fcard:has(.aw-fcard__menu) {
+    padding: 0;
+  }
+  body#artwork .aw-fcards .aw-fcard__menu {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    display: block;
+  }
+  body#artwork .aw-fcards .aw-fcard__menu .action-btn {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    opacity: 1;
+  }
+  body#artwork .aw-fcards .aw-fcard__menu .action-btn:active {
+    background: var(--fill-10);
+  }
+  body#artwork .aw-fcards .aw-fcard__menu .hamburgerMenu.open .action-btn {
+    background: var(--fill-10);
+  }
+  body#artwork .aw-fcards .aw-fcard--art .aw-fcard__menu .action-btn {
+    background: var(--fill-10);
   }
   body#artwork .aw-browse .aw-card-sub {
     font-family: var(--font-mono);
