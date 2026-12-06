@@ -51,6 +51,14 @@
         "type": "string",
         "value": "0"
     },
+    "tft_invert": {
+        "type": "boolean",
+        "value": false
+    },
+    "tft_swap": {
+        "type": "boolean",
+        "value": false
+    },
     "face": {
         "type": "string",
         "value": "spectrum"

@@ -40,7 +40,7 @@ var HEARTBEAT_MS = 15000;
 // saved by the code of the version before.
 var SELECTS = ['connection', 'panel', 'i2c_address', 'i2c_speed', 'rotate', 'face', 'track_text', 'time_display', 'theme', 'idle_screen', 'clock_format', 'date_format'];
 var NUMBERS = ['i2c_bus', 'i2c_sda', 'i2c_scl', 'spi_bus', 'spi_cs', 'gpio_dc', 'gpio_reset', 'gpio_bl', 'meter_gain', 'pause_timeout', 'idle_timeout'];
-var SWITCHES = ['show_lifecycle', 'show_format', 'peaks', 'meter_wide', 'pause_standby', 'show_ip'];
+var SWITCHES = ['show_lifecycle', 'show_format', 'peaks', 'meter_wide', 'pause_standby', 'show_ip', 'tft_invert', 'tft_swap'];
 var UI_CONFIG = path.join(__dirname, 'UIConfig.json');
 
 module.exports = JustOled;
