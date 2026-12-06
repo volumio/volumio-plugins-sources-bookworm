@@ -1,40 +1,14 @@
 {
-  "name": "fusiondsp",
-  "version": "3.1.12",
-  "description": "A complete Dsp centre for Volumio",
   "main": "index.js",
-  "repository": "https://github.com/balbuze/volumio-plugins/tree/alsa_modular/plugins/audio_interface/FusionDsp",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "author": "Balbuze",
-  "license": "GPL-3.0",
-  "volumio_info": {
-    "prettyName": "FusionDsp",
-    "icon": "fa-sliders fa-rotate-90",
-    "plugin_type": "audio_interface",
-    "os": [
-      "bookworm"
-    ],
-    "changelog": "3.1.12: Auto preamp button visible in the UI",
-    "details": "Multimode Dsp, with graphic equalizer, parametric equalizer, FIR filters, Loudness, AutoEq profile for headphone and more",
-    "architectures": [
-      "armhf",
-      "amd64"
-    ],
-    "has_alsa_contribution": true
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "child_process": "*",
-    "fs-extra": "^8.1.0",
-    "kew": "^0.7.0",
-    "socket.io": "^2.3.0",
-    "socket.io-client": "^1.7.4",
-    "v-conf": "^1.4.3",
-    "ws": "*"
+    "fs-extra": "11.4.1",
+    "kew": "0.7.0",
+    "ws": "8.23.1"
   },
-  "engines": {
-    "node": ">=20",
-    "volumio": ">=4"
+  "devDependencies": {
+    "v-conf": "1.4.3"
   }
 }

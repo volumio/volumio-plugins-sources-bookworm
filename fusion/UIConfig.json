@@ -27,7 +27,7 @@
           "label": "TRANSLATE.CHOOSEDSPTYPE",
           "value": {
             "value": "EQ15",
-            "label": "15 bands graphic EQ"
+            "label": "TRANSLATE.EQ15_LABEL"
           },
           "options": []
         },
@@ -35,7 +35,7 @@
           "id": "help",
           "element": "button",
           "label": "TRANSLATE.HELP_LABEL",
-          "doc": "Help",
+          "doc": "TRANSLATE.HELP_LABEL",
           "onClick": {
             "type": "openUrl",
             "url": "https://docs.google.com/document/d/e/2PACX-1vRhU4i830YaaUlB6-FiDAdvl69T3Iej_9oSbNTeSpiW0DlsyuTLSv5IsVSYMmkwbFvNbdAT0Tj6Yjjh/pub"
@@ -78,7 +78,7 @@
           "element": "select",
           "label": "TRANSLATE.L_ATTENUATION",
           "doc": "TRANSLATE.DOC_LATT",
-          "description": "dB",
+          "description": "TRANSLATE.DECIBELS",
           "value": {
             "value": "0",
             "label": "0"
@@ -96,7 +96,7 @@
           "label": "TRANSLATE.RIGHT_FILTER",
           "value": {
             "value": "None",
-            "label": "None"
+            "label": "TRANSLATE.NONE"
           },
           "options": [],
           "visibleIf": {
@@ -109,7 +109,7 @@
           "element": "select",
           "label": "TRANSLATE.R_ATTENUATION",
           "doc": "TRANSLATE.DOC_LATT",
-          "description": "dB",
+          "description": "TRANSLATE.DECIBELS",
           "value": {
             "value": "0",
             "label": "0"
@@ -156,7 +156,7 @@
           "doc": "TRANSLATE.USETHISPRESET_DOC",
           "label": "TRANSLATE.USETHISPRESET",
           "attributes": [
-            { "placeholder": "Choose a preset" }
+            { "placeholder": "TRANSLATE.CHOOSE_PRESET" }
           ],
           "value": {
             "value": "",
@@ -339,7 +339,7 @@
           "label": "TRANSLATE.EQSCOPE",
           "value": {
             "value": "L+R",
-            "label": "L+R"
+            "label": "TRANSLATE.LANDRCHAN"
           },
           "options": []
         },
@@ -567,7 +567,7 @@
     {
       "id": "advanced",
       "element": "section",
-      "label": "Tools",
+      "label": "TRANSLATE.TOOLS",
       "icon": "fa-wrench",
       "onSave": {
         "type": "plugin",
@@ -622,7 +622,7 @@
     {
       "id": "purecaillagui",
       "element": "section",
-      "label": "Purecamillagui",
+      "label": "TRANSLATE.PURECAMILLAGUI",
       "icon": "fa-wrench",
       "content": []
     },

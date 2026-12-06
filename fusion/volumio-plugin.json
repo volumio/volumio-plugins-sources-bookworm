@@ -1,0 +1,23 @@
+{
+  "id": "fusiondsp",
+  "version": "3.2.0",
+  "type": "audio_interface",
+  "function": "dsp",
+  "title": "FusionDsp",
+  "description": "A complete DSP centre for Volumio",
+  "changelog": "3.2.0: Correct the ALSA DSP contribution name and retry pending sample-rate setup after startup.",
+  "icon": "fa-sliders fa-rotate-90",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0",
+    "api": "1"
+  },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["aampp", "ui:toast"],
+  "system": {
+    "apt": ["python3-venv", "drc"],
+    "services": ["fusiondsp.service"],
+    "writes": ["/etc/systemd/system/fusiondsp.service"]
+  },
+  "network": ["github.com", "raw.githubusercontent.com"],
+  "license": "GPL-3.0"
+}

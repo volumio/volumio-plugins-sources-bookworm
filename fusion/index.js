@@ -9,7 +9,6 @@ Based on CamillaDsp
 
 'use strict';
 
-const io = require('socket.io-client');
 const fs = require('fs-extra');
 const execFile = require('child_process').execFile;
 const spawn = require('child_process').spawn;
@@ -173,7 +172,13 @@ function FusionDsp(context) {
 FusionDsp.prototype.onVolumioStart = function () {
   const self = this;
   let configFile = this.commandRouter.pluginManager.getConfigurationFile(this.context, 'config.json');
-  this.config = new (require('v-conf'))();
+  let VConf;
+  try {
+    VConf = require('/volumio/node_modules/v-conf');
+  } catch (error) {
+    VConf = require('v-conf');
+  }
+  this.config = new VConf();
   this.config.loadFile(configFile);
   return libQ.resolve();
 };
@@ -187,13 +192,9 @@ FusionDsp.prototype.onStart = function () {
   try {
     self._isStopping = false;
     self.isStopping = false;
-    self.socket = io.connect('http://localhost:3000');
-
     if (!self.checkCamillaBinary()) {
       const error = new Error(logPrefix + " CamillaDSP binary check failed. Plugin startup aborted.");
       self.logger.error(logPrefix + error.message);
-      self.socket.disconnect();
-      self.socket = null;
       return libQ.reject(error);
     }
     self.config.set('testclipping', false);
@@ -213,19 +214,11 @@ FusionDsp.prototype.onStart = function () {
       self.config.set('showloudness', true)
     }
   } catch (error) {
-    if (self.socket) {
-      self.socket.disconnect();
-      self.socket = null;
-    }
     return libQ.reject(error);
   }
 
   const startupPromise = (async function () {
     try {
-      if (!(await waitForStartupDelay(self, startupDelayMs)) || self._isStopping) {
-        return;
-      }
-
       await self.loadalsastuff();
       if (self._isStopping) return;
 
@@ -258,7 +251,8 @@ FusionDsp.prototype.onStart = function () {
       self.reportFusionEnabled();
       self.checksamplerate();
       // A player may already be streaming, e.g. when Volumio restarts mid-track.
-      if (self.camillaProcess.streamIsOpen()) {
+      if (self._pendingStreamParams ||
+        (self.camillaProcess && self.camillaProcess.streamIsOpen())) {
         self.readStreamParams();
       }
 
@@ -280,11 +274,6 @@ FusionDsp.prototype.onStart = function () {
       } catch (stopError) {
         self.logger.error(logPrefix + ' Failed to stop FusionDsp service after startup error: ' + stopError.message);
       }
-      if (self.socket) {
-        self.socket.off();
-        self.socket.disconnect();
-        self.socket = null;
-      }
       throw error;
     }
   })();
@@ -302,6 +291,9 @@ FusionDsp.prototype.onStop = function () {
 
   return libQ.resolve((async function () {
     self._isStopping = true;
+    if (self._stopSampleRateWatcher) {
+      self._stopSampleRateWatcher();
+    }
     if (self._configReloadDebounceTimeout) {
       clearTimeout(self._configReloadDebounceTimeout);
       self._configReloadDebounceTimeout = null;
@@ -321,26 +313,15 @@ FusionDsp.prototype.onStop = function () {
       }
     }
 
-    if (self.socket) {
-      self.socket.emit('pause');
-    }
+    self.commandRouter.executeOnPlugin('music_service', 'mpd', 'pause');
     // Stop WebSocket monitoring and clear intervals
     if (self.stopClippedSamplesMonitor) {
       self.logger.info(logPrefix + ' Stopping clipped samples monitor');
       self.stopClippedSamplesMonitor();
     }
 
-    if (self.socket && self._volumioStateHandler) {
-      self.socket.off('pushState', self._volumioStateHandler);
-      self._volumioStateHandler = null;
-    }
+    self._volumioStateHandler = null;
     self._lastVolumioState = null;
-
-    if (self.socket) {
-      self.socket.off();
-      self.socket.disconnect();
-      self.socket = null;
-    }
 
     self.logger.info(logPrefix + ' Stopping FusionDsp service');
     if (self.camillaProcess) {
@@ -519,13 +500,6 @@ FusionDsp.prototype.stopClippedSamplesMonitor = function () {
 
 FusionDsp.prototype.volumioState = function () {
   const self = this;
-  //self.logger.info(logPrefix + 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx volumioState xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
-
-  if (!self.socket || !self.socket.connected) {
-    self.logger.error(logPrefix + ' Socket connection not established');
-    return;
-  }
-
   if (self._volumioStateHandler) {
     return;
   }
@@ -550,8 +524,9 @@ FusionDsp.prototype.volumioState = function () {
     }
   };
 
-  // Emit a request to get the current state
-  self.socket.on('pushState', self._volumioStateHandler);
+  self.commandRouter.addCallback('volumioPushState', self._volumioStateHandler);
+  const state = self.commandRouter.volumioGetState();
+  if (state) self._volumioStateHandler(state);
 };
 
 // Configuration methods------------------------------------------------------------------------
@@ -3187,7 +3162,7 @@ FusionDsp.prototype.testclipping = function () {
 
   const setState = function () {
     return new Promise((resolve, reject) => {
-      self.socket.emit('pause');
+      self.commandRouter.executeOnPlugin('music_service', 'mpd', 'pause');
 
       self.config.set('loudness', false);
       self.config.set('monooutput', false);
@@ -3437,9 +3412,32 @@ FusionDsp.prototype.checksamplerate = function () {
 
   const self = this;
 
+  if (self._stopSampleRateWatcher) {
+    self._stopSampleRateWatcher();
+  }
   self.pushstateSamplerate = null;
+  self._pendingStreamParams = false;
 
   let debounceTimeout = null;
+  let watcher = null;
+  let watcherActive = true;
+
+  self._stopSampleRateWatcher = function () {
+    watcherActive = false;
+    if (debounceTimeout) {
+      clearTimeout(debounceTimeout);
+      debounceTimeout = null;
+    }
+    if (watcher) {
+      watcher.close();
+      watcher = null;
+    }
+    if (self.readStreamParams === debouncedCallbackRead) {
+      self.readStreamParams = null;
+    }
+    self._pendingStreamParams = false;
+    isSamplerateUpdating = false;
+  };
 
   /**
    * Callback invoked when fileStreamParams changes. In this callback
@@ -3479,26 +3477,59 @@ FusionDsp.prototype.checksamplerate = function () {
         (self.camillaProcess && !self.camillaProcess.isRunning()))
         needRestart = true;
 
-      self.pushstateSamplerate = hcurrentsamplerate;
-
-      self.logger.info(logPrefix + " ---- read samplerate from file: " + self.pushstateSamplerate);
+      if (!self.camillaProcess) {
+        self.logger.warn(logPrefix + ' CamillaDSP instance is not ready while reading sample rate');
+        self._pendingStreamParams = true;
+        isSamplerateUpdating = false;
+        return;
+      }
 
       if (needRestart === true) {
+        self.logger.info(logPrefix + " ---- read samplerate from file: " + hcurrentsamplerate);
+        self.pushstateSamplerate = hcurrentsamplerate;
 
         // Synchronous stop, the function will return only when the process has been
         // really terminated
         self.camillaProcess.stop();
 
-        self.createCamilladspfile(function () {
+        const configPromise = self.createCamilladspfile(function () {
+          if (self._isStopping || !self.camillaProcess) {
+            self._pendingStreamParams = !self._isStopping;
+            isSamplerateUpdating = false;
+            return;
+          }
           self.camillaProcess.start();
+          self._pendingStreamParams = false;
           isSamplerateUpdating = false;
         });
-
+        configPromise.then(
+          () => {},
+          (error) => {
+            self._pendingStreamParams = !self._isStopping;
+            isSamplerateUpdating = false;
+            if (!self._isStopping) {
+              self.logger.error(logPrefix + ' Failed to apply stream sample rate: ' + error.message);
+            }
+          }
+        );
 
       } else {
 
-        self.createCamilladspfile();
-        isSamplerateUpdating = false;
+        self.logger.info(logPrefix + " ---- read samplerate from file: " + hcurrentsamplerate);
+        self.pushstateSamplerate = hcurrentsamplerate;
+        self._pendingStreamParams = false;
+        self.createCamilladspfile().then(
+          () => {
+            isSamplerateUpdating = false;
+          },
+          (error) => {
+            self._pendingStreamParams = !self._isStopping;
+            isSamplerateUpdating = false;
+            if (!self._isStopping) {
+              self.logger.error(logPrefix + ' Failed to reload stream sample rate: ' + error.message);
+            }
+          }
+        );
 
       }
 
@@ -3515,10 +3546,11 @@ FusionDsp.prototype.checksamplerate = function () {
   };
 
   let debouncedCallbackRead = function () {
+    if (!watcherActive) return;
     if (debounceTimeout) clearTimeout(debounceTimeout);
     debounceTimeout = setTimeout(function () {
       debounceTimeout = null;
-      callbackRead();
+      if (watcherActive) callbackRead();
     }, streamWatcherDebounceMs);
   };
 
@@ -3528,7 +3560,7 @@ FusionDsp.prototype.checksamplerate = function () {
   // Install a file watcher over fileStreamParams
   // when the file changes, read the content and update the samplerate (debounced)
   try {
-    let watcher = fs.watch(fileStreamParams);
+    watcher = fs.watch(fileStreamParams);
     watcher.on("change", debouncedCallbackRead);
     self.logger.info(logPrefix + " ---- installed callbackRead (debounced " + streamWatcherDebounceMs + "ms)");
   } catch (e) {
@@ -5422,15 +5454,14 @@ FusionDsp.prototype.saveparameq = function (data, obj) {
       self.config.set('loudnessstrength', [0, 1, 2].includes(loudnessstrength) ? loudnessstrength : 2)
       */
       self.config.set('loudnessstrength', data.loudnessstrength)
-      self.socket.emit('volume', '+')
+      self.commandRouter.executeOnPlugin('music_service', 'mpd', 'volumeUp');
       setTimeout(function () {
 
         self.sendvolumelevel()
       }, 900);
 
-      self.socket.emit('volume', '-')
+      self.commandRouter.executeOnPlugin('music_service', 'mpd', 'volumeDown');
     } else {
-      //self.socket.off()
     }
     if (selectedsp === 'PEQ' || selectedsp === 'EQ15' || selectedsp === '2XEQ15') {
       let llevel = data.leftlevel
@@ -6298,41 +6329,42 @@ FusionDsp.prototype.fileconvert = function (data) {
 };
 
 //here we convert file using sox and generate filter with DRC-FIR
-FusionDsp.prototype.convert = async function (data) {
+FusionDsp.prototype.convert = function (data) {
   const self = this;
-  const drcconfig = self.config.get('drcconfig');
-  const infile = self.config.get('filetoconvert');
-  const outSampleRate = Number(self.config.get('drc_sample_rate'));
-  const tc = self.config.get('tc');
+  const defer = libQ.defer();
+  (async function () {
+    const drcconfig = self.config.get('drcconfig');
+    const infile = self.config.get('filetoconvert');
+    const outSampleRate = Number(self.config.get('drc_sample_rate'));
+    const tc = self.config.get('tc');
 
-  if (!infile || infile === 'choose a file') {
-    self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL_FILE'));
-    return;
-  }
-  if (!tc || tc === 'choose a file') {
-    self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL_TC'));
-    return;
-  }
-
-  const sampleRateConfig = {
-    44100: { curve: '44.1', directory: '44.1 kHz' },
-    48000: { curve: '48.0', directory: '48.0 kHz' },
-    88200: { curve: '88.2', directory: '88.2 kHz' },
-    96000: { curve: '96.0', directory: '96.0 kHz' }
-  }[outSampleRate];
-  if (!sampleRateConfig) {
-    self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL_RATE'));
-    return;
-  }
-
-  const safePath = (root, filename) => {
-    if (typeof filename !== 'string' || !filename || path.basename(filename) !== filename || filename === '.' || filename === '..') {
-      throw new Error('Invalid filename');
+    if (!infile || infile === 'choose a file') {
+      self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL_FILE'));
+      return;
     }
-    return path.join(root, filename);
-  };
+    if (!tc || tc === 'choose a file') {
+      self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL_TC'));
+      return;
+    }
 
-  try {
+    const sampleRateConfig = {
+      44100: { curve: '44.1', directory: '44.1 kHz' },
+      48000: { curve: '48.0', directory: '48.0 kHz' },
+      88200: { curve: '88.2', directory: '88.2 kHz' },
+      96000: { curve: '96.0', directory: '96.0 kHz' }
+    }[outSampleRate];
+    if (!sampleRateConfig) {
+      self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL_RATE'));
+      return;
+    }
+
+    const safePath = (root, filename) => {
+      if (typeof filename !== 'string' || !filename || path.basename(filename) !== filename || filename === '.' || filename === '..') {
+        throw new Error('Invalid filename');
+      }
+      return path.join(root, filename);
+    };
+
     const inputPath = safePath(filtersource, infile);
     const targetCurvePath = safePath(tccurvepath, tc);
     const configuredOutput = self.config.get('outputfilename');
@@ -6370,20 +6402,27 @@ FusionDsp.prototype.convert = async function (data) {
     });
     self.commandRouter.pushToastMessage('success', 'Filter ' + outputPath + ' generated, Refresh the page to see it');
     self.refreshUI();
-  } catch (error) {
-    self.logger.error(logPrefix + ' Filter conversion failed: ' + error.message);
-    self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL') + error.message);
-  }
+  })().then(
+    () => defer.resolve(),
+    (error) => {
+      self.logger.error(logPrefix + ' Filter conversion failed: ' + error.message);
+      self.commandRouter.pushToastMessage('error', self.commandRouter.getI18nString('FILTER_GENE_FAIL') + error.message);
+      defer.reject(error);
+    }
+  );
+  return defer.promise;
 };
 
 //--------------Tools Section----------------
 
 //here we download and install tools
-FusionDsp.prototype.installtools = async function (data) {
+FusionDsp.prototype.installtools = function (data) {
   const self = this;
   const archivePath = '/tmp/tools.tar.xz';
   const toolsDirectory = path.resolve('/data', toolspath);
-  const downloadUrl = 'https://github.com/balbuze/volumio-plugins/raw/alsa_modular/plugins/audio_interface/FusionDsp/tools/tools.tar.xz';
+  const downloadUrl = 'https://raw.githubusercontent.com/balbuze/volumio-plugins/97a80ad8ae225c1b721a2cce6739fd755791f559/plugins/audio_interface/FusionDsp/tools/tools.tar.xz';
+  const archiveSha256 = 'b5b69fdce5d84c30ae8445c0f655ad8e3b16b7ad067084a169e0787d11aa44f7';
+  const defer = libQ.defer();
   const modalData = {
     title: self.commandRouter.getI18nString('TOOLS_INSTALL_TITLE'),
     message: self.commandRouter.getI18nString('TOOLS_INSTALL_WAIT'),
@@ -6391,8 +6430,12 @@ FusionDsp.prototype.installtools = async function (data) {
   };
   self.commandRouter.broadcastMessage('openModal', modalData);
 
-  try {
+  (async function () {
     await runFile('/usr/bin/wget', ['-O', archivePath, downloadUrl]);
+    const checksum = await runFile('/usr/bin/sha256sum', [archivePath]);
+    if (checksum.stdout.trim().split(/\s+/)[0] !== archiveSha256) {
+      throw new Error('Tools archive checksum mismatch');
+    }
     await runFile('/bin/tar', ['-xf', archivePath, '-C', toolsDirectory]);
     self.config.set('toolsfiletoplay', self.commandRouter.getI18nString('TOOLS_CHOOSE_FILE'));
     self.config.set('toolsinstalled', true);
@@ -6401,38 +6444,44 @@ FusionDsp.prototype.installtools = async function (data) {
       self.commandRouter.executeOnPlugin('music_service', 'mpd', 'updateMpdDB');
       self.logger.info(logPrefix + ' Updating database for tools');
     }, 1500);
-  } catch (err) {
+  })().then(
+    () => defer.resolve(),
+    (err) => {
     self.logger.error(logPrefix + ' An error occurred while downloading or installing tools: ' + err.message);
     self.commandRouter.pushToastMessage('error', 'An error occurred while downloading or installing tools');
-    throw err;
-  } finally {
-    try {
-      await fs.remove(archivePath);
-    } catch (cleanupError) {
-      self.logger.warn(logPrefix + ' Could not remove temporary tools archive: ' + cleanupError.message);
+      defer.reject(err);
     }
+  ).fin(() => {
+    fs.remove(archivePath).catch((cleanupError) => {
+      self.logger.warn(logPrefix + ' Could not remove temporary tools archive: ' + cleanupError.message);
+    });
     self.commandRouter.broadcastMessage('closeModal');
-  }
+  });
+  return defer.promise;
 };
 
 //here we remove tools
-FusionDsp.prototype.removetools = async function (data) {
+FusionDsp.prototype.removetools = function (data) {
   const self = this;
-
+  const defer = libQ.defer();
   self.commandRouter.pushToastMessage('info', self.commandRouter.getI18nString('TOOLS_REMOVE'));
   const toolsDirectory = path.resolve('/data', toolspath);
-  try {
+  (async function () {
     const entries = await fs.readdir(toolsDirectory);
     await Promise.all(entries.map((entry) => fs.remove(path.join(toolsDirectory, entry))));
     self.config.set('toolsinstalled', false);
     self.config.set('toolsfiletoplay', self.commandRouter.getI18nString('TOOLS_NO_FILE'));
     self.refreshUI();
     self.commandRouter.executeOnPlugin('music_service', 'mpd', 'updateMpdDB');
-  } catch (err) {
-    self.logger.error(logPrefix + ' An error occurs while removing tools: ' + err.message);
-    self.commandRouter.pushToastMessage('error', 'An error occurs while removing tools');
-    throw err;
-  }
+  })().then(
+    () => defer.resolve(),
+    (err) => {
+      self.logger.error(logPrefix + ' An error occurs while removing tools: ' + err.message);
+      self.commandRouter.pushToastMessage('error', 'An error occurs while removing tools');
+      defer.reject(err);
+    }
+  );
+  return defer.promise;
 };
 //------ actions tools------------
 
@@ -6447,9 +6496,7 @@ FusionDsp.prototype.playToolsFile = function (data) {
 
 FusionDsp.prototype.sendvolumelevel = function () {
   const self = this;
-  //let data = self.commandRouter.volumioGetState();
-
-  self.socket.on('pushState', function (data) {
+  const handler = function (data) {
     let loudnessVolumeThreshold = self.config.get('loudnessthreshold')
     let loudnessMaxGain = 23 //15
     let loudnessLowThreshold = 5 //10
@@ -6473,8 +6520,11 @@ FusionDsp.prototype.sendvolumelevel = function () {
 
     self.logger.info(logPrefix + ' volume level for loudness ' + data.volume + ' gain applied ' + Number.parseFloat(loudnessGain).toFixed(2) * profile)
     self.config.set('loudnessGain', Number.parseFloat(loudnessGain).toFixed(2) * profile)
-    self.createCamilladspfile()
-  })
+    self.createCamilladspfile();
+  };
+  self.commandRouter.addCallback('volumioPushState', handler);
+  const state = self.commandRouter.volumioGetState();
+  if (state) handler(state);
 }
 
 FusionDsp.prototype.reportFusionEnabled = function () {

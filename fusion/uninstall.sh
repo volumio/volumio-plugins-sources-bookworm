@@ -1,16 +1,12 @@
-#!/bin/bash
+#!/bin/sh
+set -eu
 
-echo "Unistalling Brutefir dependencies"
+if systemctl is-active --quiet fusiondsp.service; then
+  systemctl stop fusiondsp.service
+fi
+rm -f /etc/systemd/system/fusiondsp.service
+systemctl daemon-reload
 
-echo "Removing CamillaDsp"
-rm -Rf /data/INTERNAL/FusionDsp
+rm -rf /data/INTERNAL/FusionDsp
 
-systemctl stop fusiondsp
-
-sudo rm /etc/systemd/system/fusiondsp.service
-
-sudo systemctl daemon-reload
-
-
-echo "Done"
 echo "pluginuninstallend"
