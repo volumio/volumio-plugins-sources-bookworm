@@ -257,12 +257,13 @@ function isStation(it) {
   return STATION_TYPES.indexOf(it.type) !== -1;
 }
 
+// a native promise on purpose: kew promises have no .catch()
 function withTimeout(promise, ms) {
-  const d = libQ.defer();
-  const timer = setTimeout(() => d.reject(new Error('timeout after ' + ms + ' ms')), ms);
-  if (timer.unref) timer.unref();
-  Promise.resolve(promise).then(v => { clearTimeout(timer); d.resolve(v); }, e => { clearTimeout(timer); d.reject(e); });
-  return d.promise;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout after ' + ms + ' ms')), ms);
+    if (timer.unref) timer.unref();
+    Promise.resolve(promise).then(v => { clearTimeout(timer); resolve(v); }, e => { clearTimeout(timer); reject(e); });
+  });
 }
 
 // browse through the original method: our own wrapper would hide the blocked stations
@@ -297,13 +298,13 @@ TrackCleaner.prototype.scanRadio = function () {
   let opened = 0;
   let stations = 0;
 
-  const openFolder = top => self.browseRaw(top.uri).then(x => {
+  const openFolder = top => Promise.resolve(self.browseRaw(top.uri)).then(x => {
     stations += self.noteStations(browseItems(x));
   }).catch(e => {
     self.logger.warn('[track_cleaner] scan: cannot open ' + top.uri + ': ' + (e && e.message ? e.message : e));
-  }).then(() => sleep(SCAN_PAUSE_MS));
+  }).then(() => sleep(SCAN_PAUSE_MS)).then(() => null);
 
-  const run = self.browseRaw('radio').then(root => {
+  const run = Promise.resolve(self.browseRaw('radio')).then(root => {
     const tops = browseItems(root).filter(it => !isStation(it)).slice(0, MAX_SCAN_FOLDERS);
     folders = tops.length;
     let chain = libQ.resolve();
@@ -339,7 +340,9 @@ TrackCleaner.prototype.scheduleScan = function () {
   const self = this;
   clearTimeout(self.scanTimer);
   if (self.stopped) return;
-  self.scanTimer = setTimeout(() => { self.scanRadio(); }, SCAN_DELAY_MS);
+  self.scanTimer = setTimeout(() => {
+    try { self.scanRadio(); } catch (e) { self.logger.error('[track_cleaner] scan crashed: ' + e); }
+  }, SCAN_DELAY_MS);
   if (self.scanTimer.unref) self.scanTimer.unref();
 };
 
@@ -587,7 +590,9 @@ TrackCleaner.prototype.scheduleCheck = function () {
   next.setHours(hour, Math.floor(Math.random() * 20), 0, 0);
   if (next <= now) next.setDate(next.getDate() + 1);
   self.checkTimer = setTimeout(() => {
-    self.scanRadio().then(() => self.runCheck(false)).then(() => self.scheduleCheck());
+    let p;
+    try { p = Promise.resolve(self.scanRadio()); } catch (e) { self.logger.error('[track_cleaner] scan crashed: ' + e); p = Promise.resolve(); }
+    p.then(() => self.runCheck(false)).catch(e => self.logger.error('[track_cleaner] daily check crashed: ' + e)).then(() => self.scheduleCheck());
   }, next - now);
   if (self.checkTimer.unref) self.checkTimer.unref();
 };
