@@ -1,6 +1,6 @@
 {
   "name": "outcast",
-  "version": "0.1.32",
+  "version": "0.1.34",
   "description": "Casts whatever the player plays out to any uplink: Icecast, SHOUTcast, RTMP, SRT, HLS, the LAN or a file. An evo framework plugin built on evotap.",
   "main": "index.js",
   "scripts": {
@@ -21,7 +21,7 @@
     "os": ["bookworm"],
     "architectures": ["armhf", "amd64"],
     "details": "Streams whatever the player plays, from any service, to Icecast, SHOUTcast, RTMP, SRT, HLS, the LAN or a file, with the screen's title. Built on evotap.",
-    "changelog": "0.1.32 A trim for the level of everything sent out, 0 to -12 dB, gives lossy encoders the headroom that music mastered to full scale leaves them none of; the dashboard's Level shows the programme as sent and moves with the sound."
+    "changelog": "0.1.34 The audio tap reads a measurement only once it is whole, meters one-bit audio (DSD, native or over PCM) evenly and each channel by itself, and keeps room for its stream's buffer in the player's memory; a player with Glass beside Outcast works whichever is updated first."
   },
   "dependencies": {
     "kew": "^0.7.0",
