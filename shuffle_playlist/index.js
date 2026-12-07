@@ -306,7 +306,7 @@ ControllerShufflePlaylist.prototype.shufflePlaylist = function (data) {
 ControllerShufflePlaylist.prototype.refreshUI = function () {
   var self = this;
   try {
-    self.commandRouter.getUIConfigOnPlugin('music_service', 'shuffle_playlist', {})
+    self.commandRouter.getUIConfigOnPlugin('user_interface', 'shuffle_playlist', {})
       .then(function (conf) {
         self.commandRouter.broadcastMessage('pushUiConfig', conf);
       })
