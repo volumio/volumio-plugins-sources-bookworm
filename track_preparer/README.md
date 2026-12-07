@@ -134,13 +134,13 @@ The plugin serves its own page at **`http://<volumio-address>:8765/`** (the next
 - `log/errors.log` — cumulative log; `[PROBLEM]` lines are counted in the final notification, `[ADVICE]` lines are recommendations.
 
 ```bash
-tail -f /data/plugins/music_service/track_preparer/log/errors.log
+tail -f /data/plugins/system_controller/track_preparer/log/errors.log
 ```
 
 Manual run for debugging:
 
 ```bash
-cd /data/plugins/music_service/track_preparer/bin
+cd /data/plugins/system_controller/track_preparer/bin
 export TP_IN_MUSIC=/mnt/HDD/in/music TP_OUT_MUSIC=/mnt/HDD/out/music   # optional
 python3 run_pipeline.py
 ```
@@ -148,7 +148,7 @@ python3 run_pipeline.py
 Self-check (send the output when reporting a problem):
 
 ```bash
-cd /data/plugins/music_service/track_preparer/bin
+cd /data/plugins/system_controller/track_preparer/bin
 python3 diagnose.py /mnt/HDD/in/music /mnt/HDD/out/music
 ```
 
@@ -319,13 +319,13 @@ volumio plugin install
 - `log/errors.log` — накопительный журнал; строки `[PROBLEM]` учитываются в итоговом уведомлении, строки `[ADVICE]` — рекомендации.
 
 ```bash
-tail -f /data/plugins/music_service/track_preparer/log/errors.log
+tail -f /data/plugins/system_controller/track_preparer/log/errors.log
 ```
 
 Ручной запуск (отладка):
 
 ```bash
-cd /data/plugins/music_service/track_preparer/bin
+cd /data/plugins/system_controller/track_preparer/bin
 export TP_IN_MUSIC=/mnt/HDD/in/music TP_OUT_MUSIC=/mnt/HDD/out/music   # при необходимости
 python3 run_pipeline.py
 ```
@@ -333,7 +333,7 @@ python3 run_pipeline.py
 Самопроверка (присылайте её вывод, если что-то не работает):
 
 ```bash
-cd /data/plugins/music_service/track_preparer/bin
+cd /data/plugins/system_controller/track_preparer/bin
 python3 diagnose.py /mnt/HDD/in/music /mnt/HDD/out/music
 ```
 

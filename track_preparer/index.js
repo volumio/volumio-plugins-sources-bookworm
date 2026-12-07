@@ -552,7 +552,7 @@ ControllerTrackPreparer.prototype.handleHttp = function (req, res) {
 // restartMpd(), so no root rights and no template edits are involved.
 
 var MPD_CONF = process.env.TP_MPD_CONF || '/etc/mpd.conf';
-var MPD_HOOK = { type: 'music_service', plugin: 'track_preparer', data: 'getMpdConfig' };
+var MPD_HOOK = { type: 'system_controller', plugin: 'track_preparer', data: 'getMpdConfig' };
 var RG_MARKER = '# track_preparer plugin: ReplayGain (managed by the plugin, do not edit)';
 
 ControllerTrackPreparer.prototype.rgEnabled = function () {
@@ -668,7 +668,7 @@ ControllerTrackPreparer.prototype.ensureMpdConf = function () {
     tick();
 };
 
-// Called from UIConfig (onSave -> controller/music_service/track_preparer/updateReplayGain)
+// Called from UIConfig (onSave -> controller/system_controller/track_preparer/updateReplayGain)
 ControllerTrackPreparer.prototype.updateReplayGain = function (data) {
     var self = this;
     var enable = !!(data && (data.rg_enabled === true || data.rg_enabled === 'true' || data.rg_enabled === 1));

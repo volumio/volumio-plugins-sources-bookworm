@@ -12,7 +12,7 @@
       "description": "TRANSLATE.REPLAYGAIN_DESC",
       "onSave": {
         "type": "controller",
-        "endpoint": "music_service/track_preparer",
+        "endpoint": "system_controller/track_preparer",
         "method": "updateReplayGain"
       },
       "saveButton": {
