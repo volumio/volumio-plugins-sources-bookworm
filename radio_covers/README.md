@@ -32,7 +32,8 @@ interfaces and clients, `commandRouter.volumioPushState` and `volumioGetState`, 
 copy of the state for web radio. Nothing in Volumio's interfaces or files is changed. Volumio's state machine and queue are not changed, other
 sources are passed on untouched, and stopping the plugin puts Volumio's own functions back.
 When a cover is found while the song still plays, the plugin asks the state machine to push the
-state again.
+state again. `index.js` only starts and stops the plugin and keeps its settings; the logic is in
+`lib/core.js`, which it loads afresh, with the rest of `lib/`, each time the plugin starts.
 
 ## Install
 
@@ -46,8 +47,11 @@ cd radio_covers
 volumio plugin install        # or: volumio plugin update, for a newer version
 ```
 
-Then enable *Radio Covers* under Plugins > Installed plugins, and restart Volumio after an
-update (`sudo systemctl restart volumio`).
+Then enable *Radio Covers* under Plugins > Installed plugins. After an update, switch the
+plugin off and on under Plugins > Installed plugins: it loads its logic (`lib/`) afresh each
+time it is switched on, so the radio keeps playing. Only a change to `index.js` itself needs
+Volumio to restart; the changelog says so when that happens. (Updating to 1.0.2 from an earlier
+version needs one restart, as those versions cannot reload yet.)
 
 ## Tests
 
