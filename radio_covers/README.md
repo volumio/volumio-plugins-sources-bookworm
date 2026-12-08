@@ -35,6 +35,11 @@ When a cover is found while the song still plays, the plugin asks the state mach
 state again. `index.js` only starts and stops the plugin and keeps its settings; the logic is in
 `lib/core.js`, which it loads afresh, with the rest of `lib/`, each time the plugin starts.
 
+## Tested on
+
+- Volumio 4, x86_64: Lenovo ThinkPad R500, Manifest UI, in the browser
+- Volumio 4, Raspberry Pi with a 5" touchscreen: on the local display and in the browser
+
 ## Install
 
 From Volumio's plugin store, once it is accepted (Plugins > Search plugins > Radio Covers).
