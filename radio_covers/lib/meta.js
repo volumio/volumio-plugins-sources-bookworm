@@ -57,7 +57,10 @@ const isUpper = (s) => /[A-Z]{2}/.test(s) && s === s.toUpperCase();
 // "ED SHEERAN" -> "Ed Sheeran"; text not in capitals stays as it is
 function niceCase(s) {
 	if (!isUpper(s)) { return s; }
-	return s.toLowerCase().replace(/(^|[\s(&/-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase());
+	return s.toLowerCase().replace(/(^|[\s(&/-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
+		// Scottish and Irish names: McCartney, O'Connor (not "Mac": Macklemore, Fleetwood Mac)
+		.replace(/\b(Mc)(\p{L})/gu, (m, a, c) => a + c.toUpperCase())
+		.replace(/\b([OD]')(\p{L})/gu, (m, a, c) => a + c.toUpperCase());
 }
 
 // { artist, title, guessed }: guessed when "Title - ARTIST" was assumed (the lookup tries both orders)

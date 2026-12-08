@@ -31,7 +31,7 @@ async function getJson(url, fetchFn) {
 // other way round (the order of a stream title is sometimes a guess)
 function best(results, artist, title) {
 	const match = (list, a, t) => list.find((x) => like(norm(x.artist), norm(a)) && like(norm(x.title), norm(t)));
-	return match(ranked(results, title), artist, title) || match(ranked(results, artist), title, artist) || null;
+	return match(ranked(results, title, artist), artist, title) || match(ranked(results, artist, title), title, artist) || null;
 }
 
 async function deezer(artist, title, fetchFn) {
@@ -50,17 +50,27 @@ async function deezer(artist, title, fetchFn) {
 	return null;
 }
 
-// Lower is better: the song itself (not a live version or remix) on its own album (not a
-// singles collection, best-of or compilation; a plain album before a deluxe edition)
-function rank(r, title) {
+// Lower is better: the song itself (not a live version or remix) by the artist alone (not a
+// duet or a cover with others), on its own album (not a singles collection, best-of or
+// compilation; a plain album before a deluxe edition)
+function rank(r, title, artist) {
 	let n = 0;
-	if (norm(withoutFeat(r.title)) !== norm(withoutFeat(title))) { n += 4; }
+	if (norm(plainTitle(r.title)) !== norm(plainTitle(title))) { n += 4; }
+	if (artist && norm(r.artist) !== norm(artist)) { n += 3; }
 	if (/\b(singles|best of|greatest|hits|collection|anthology|essentials?|top \d+|live)\b/i.test(r.album || '') || r.compilation) { n += 2; }
 	if (/\b(deluxe|anniversary|remaster(ed)?|expanded|edition)\b/i.test(r.album || '')) { n += 1; }
 	return n;
 }
 // Equal ranks: the catalogue's own order (its relevance, i.e. the best-known version)
-const ranked = (results, title) => results.map((r, i) => [rank(r, title), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+const ranked = (results, title, artist) => results.map((r, i) => [rank(r, title, artist), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+
+// The title without a featured artist or a neutral version note: "(Full Length Version)",
+// "(Edited Version)", "(Single Version)", "(Radio Edit)", "(Remastered 2009)", "- 2011 Remaster".
+// Live versions, remixes and acoustic versions stay different songs.
+const plainTitle = (t) => withoutFeat(t)
+	.replace(/\s*[([]([^)\]]*\b(version|edit|remaster(ed)?|mono|stereo)\b[^)\]]*)[)\]]/ig, (m, inner) => (/\b(live|remix|acoustic|demo|instrumental|mix)\b/i.test(inner) ? m : ''))
+	.replace(/\s+-\s+[^-]*\b(remaster(ed)?|version|edit|mono|stereo)\b[^-]*$/i, (m) => (/\b(live|remix|acoustic|demo|instrumental|mix)\b/i.test(m) ? m : ''))
+	.trim();
 
 // A title without a featured artist: "Mas Que Nada (feat. The Black Eyed Peas)" -> "Mas Que Nada"
 const withoutFeat = (t) => String(t || '').replace(/\s*[([](feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]/ig, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim();
