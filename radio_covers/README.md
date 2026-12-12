@@ -21,6 +21,12 @@ Volumio shows a web radio stream with the station logo and the stream title as i
   title is "Ad break", as Volumio itself shows it; news and jingles keep the title the station sends. The rules
   follow moOde's Radio Cover+ noise filter, with these cue names added.
 
+**AirPlay too** — from an iPhone, a Mac or Music Assistant: the cover is looked up by artist
+and title (Volumio itself looks one up by artist and album, which a radio stream sent over
+AirPlay usually lacks), names in capitals are tidied, and a "Title - ARTIST" radio title that
+the sender split the wrong way round (Music Assistant does with Qmusic) is swapped back.
+Volumio's own cover stays when none is found.
+
 Only the artist and title of the song leave the player, to iTunes and Deezer; no account or
 key is needed. Both can be switched off in the plugin's settings (*Album cover of the song*,
 *Tidy title*, *Station name*), and *Look covers up again* forgets the covers found.

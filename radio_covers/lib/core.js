@@ -9,7 +9,7 @@
  */
 'use strict';
 
-const { isSong, isAdBreak, splitStreamTitle, cleanForSearch } = require('./meta');
+const { isSong, isAdBreak, splitStreamTitle, cleanForSearch, niceCase, isUpper } = require('./meta');
 const { lookupCover, norm } = require('./lookup');
 
 // The title during ads, as Volumio itself shows it
@@ -25,6 +25,12 @@ function isWebRadio(state) {
 	if (!state || state.volatile) { return false; }
 	if (state.service === 'webradio' || state.trackType === 'webradio') { return true; }
 	return state.service === 'mpd' && /^https?:\/\//i.test(state.uri || '') && !Number(state.duration);
+}
+
+// AirPlay as Volumio reports it (from an iPhone, a Mac, or Music Assistant): artist and title
+// arrive apart; Volumio looks a cover up by artist and album, which a radio stream usually lacks
+function isAirPlay(state) {
+	return !!state && (state.service === 'airplay_emulation' || state.trackType === 'airplay');
 }
 
 // Artist and title as shown: the stream's words, in the catalogue's order and spelling where they
@@ -84,6 +90,7 @@ methods.queueName = function (uri) {
 // A copy of the state with the song's artist, title and cover; anything else unchanged
 methods.transform = function (state) {
 	try {
+		if (isAirPlay(state)) { return this.airplay(state); }
 		if (!isWebRadio(state) || !state.title) { return state; }
 		const raw = String(state.title);
 		const station = this.station(state, raw);
@@ -114,6 +121,35 @@ methods.transform = function (state) {
 		this.logger.error('[RadioCovers] ' + e.message);
 		return state;
 	}
+};
+
+// AirPlay: the cover of the song by artist and title, and names in capitals tidied
+// ("MARTIN GARRIX"); Volumio's own cover stays until one is found, and when none is.
+// A sender that split a "Title - ARTIST" radio title the wrong way round (Music Assistant does
+// with Qmusic) gives the artist in capitals as title: then the two are swapped, and the lookup
+// confirms or corrects the order, as for web radio.
+methods.airplay = function (state) {
+	const artist = String(state.artist || '').trim();
+	const title = String(state.title || '').trim();
+	if (!artist || !title || isAdBreak(title) || isAdBreak(artist)) { return state; }
+	const swapped = isUpper(title) && !isUpper(artist);
+	const song = swapped
+		? { artist: niceCase(title), title: artist, guessed: true }
+		: { artist: niceCase(artist), title: niceCase(title), guessed: false };
+	const key = (cleanForSearch(song.artist) + '|' + cleanForSearch(song.title)).toLowerCase();
+	const found = this.cache.get(key);
+	const out = Object.assign({}, state);
+	if (this.setting('split_title', true)) {
+		const names = shownNames(song, found);
+		out.title = names.title;
+		out.artist = names.artist;
+	}
+	if (found && found.url && this.setting('covers', true)) {
+		out.albumart = found.url;
+	} else if (!this.cache.has(key) && this.setting('covers', true)) {
+		this.find(key, song, state.title);
+	}
+	return out;
 };
 
 // Title, artist and station where the setting wants them
@@ -155,4 +191,4 @@ methods.remember = function (key, hit) {
 	this.cache.set(key, hit || null);
 };
 
-module.exports = { methods, isWebRadio, isCueName, shownNames, looksLikeStation };
+module.exports = { methods, isWebRadio, isAirPlay, isCueName, shownNames, looksLikeStation };
