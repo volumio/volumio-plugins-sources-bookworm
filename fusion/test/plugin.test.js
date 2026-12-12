@@ -3,6 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
+const http = require('node:http');
 const fs = require('fs-extra');
 const Plugin = require('..');
 const { fakeVolumio, isKew } = require('./volumio');
@@ -81,5 +82,50 @@ test('sample-rate update is replayed when CamillaDSP becomes ready', async () =>
     plugin._stopSampleRateWatcher?.();
     fs.watch = originalWatch;
     fs.readFileSync = originalReadFileSync;
+  }
+});
+
+test('adding a PEQ filter returns its assigned index and scope', async () => {
+  const plugin = new Plugin(fakeVolumio().context);
+  plugin.onVolumioStart();
+  plugin.config.set('selectedsp', 'PEQ');
+  plugin.config.set('address', '127.0.0.1');
+  plugin.config.set('nbreq', 2);
+  plugin.config.set('mergedeq', 'Eq1|Peaking|L+R|1000,0,1|Eq4|None|L+R|1000,0,1|');
+  plugin.createCamilladspfile = () => {};
+  plugin.refreshUI = () => {};
+  plugin.startPeqGraphServer();
+
+  try {
+    await new Promise((resolve, reject) => {
+      if (plugin.peqGraphServer.listening) return resolve();
+      plugin.peqGraphServer.once('listening', resolve);
+      plugin.peqGraphServer.once('error', reject);
+    });
+
+    const response = await new Promise((resolve, reject) => {
+      const request = http.request({
+        hostname: '127.0.0.1',
+        port: 10015,
+        path: '/api/peq/add',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'http://127.0.0.1:10015'
+        }
+      }, (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => { body += chunk; });
+        res.on('end', () => resolve({ status: res.statusCode, body }));
+      });
+      request.on('error', reject);
+      request.end('{}');
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(JSON.parse(response.body), { ok: true, index: 5, scope: 'L+R' });
+  } finally {
+    plugin.stopPeqGraphServer();
   }
 });

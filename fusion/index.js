@@ -102,7 +102,15 @@ function isSameOriginRequest(req, configuredAddress, port) {
     const requestUrl = new URL(`http://${req.headers.host}`);
     const configuredHost = new URL(`http://${configuredAddress}`).hostname.toLowerCase();
     const requestHost = requestUrl.hostname.toLowerCase();
+    const socketAddress = req.socket && req.socket.localAddress;
+    const normalizedSocketAddress = socketAddress
+      ? socketAddress.toLowerCase().replace(/^::ffff:/, '')
+      : '';
+    const socketHost = normalizedSocketAddress.indexOf(':') !== -1
+      ? `[${normalizedSocketAddress}]`
+      : normalizedSocketAddress;
     const isTrustedHost = requestHost === configuredHost ||
+      requestHost === socketHost ||
       requestHost === 'localhost' ||
       requestHost === '127.0.0.1' ||
       requestHost === '[::1]';
@@ -1972,7 +1980,7 @@ FusionDsp.prototype.startPeqGraphServer = function () {
         }, 100);
 
         res.writeHead(200, corsHeaders);
-        res.end(JSON.stringify({ ok: true }));
+        res.end(JSON.stringify({ ok: true, index: newIndex, scope: scope }));
       });
 
     } else if (req.method === 'POST' && req.url === '/api/peq/remove') {

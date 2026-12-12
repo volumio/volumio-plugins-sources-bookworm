@@ -1,11 +1,11 @@
 {
   "id": "fusiondsp",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "type": "audio_interface",
   "function": "dsp",
   "title": "FusionDsp",
   "description": "A complete DSP centre for Volumio",
-  "changelog": "3.2.0: Correct the ALSA DSP contribution name and retry pending sample-rate setup after startup.",
+  "changelog": "3.2.1: Update metadata for legacy Volumio plugin submission.",
   "icon": "fa-sliders fa-rotate-90",
   "engines": {
     "volumio": ">=4.0.0 <5.0.0",

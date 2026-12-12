@@ -45,46 +45,75 @@
       --olive-800: #252b2b;
       --olive-700: #2b3232;
       --olive-600: #3a4343;
-      --olive-500: #4d5d5d;
-      --olive-400: #98a0a0;
-      --olive-300: #c1c7c7;
+      --olive-500: #494952;
+      --olive-400: #94969c;
+      --olive-300: #c4c4cc;
       --olive-200: #dfe4e4;
-      --olive-100: #f4f5f5;
-      --olive-50: #f8f9f9;
+      --olive-100: #f5f5f6;
+      --olive-50: #fafafa;
       --white: #ffffff;
       --black: #07070a;
       --brand-green: #51b289;
-      --volumio-green: #51b289;
+      --volumio-green-rgb: 81, 178, 137;
+      --volumio-green-300: #9ed6bc;
+      --volumio-green-400: #7ac6a4;
+      --volumio-green-500: #51b289;
+      --volumio-green: var(--volumio-green-500);
       --volumio-green-700: #3a8a68;
       --volumio-green-600: #459b76;
+      --volumio-green-800: #358261;
+      --volumio-green-900: #276b4e;
       --error-500: #f97066;
+      --error-700: #d9453b;
+      --error-800: #c23a31;
       --warning-500: #fbbf24;
+      --warning-700: #b4791a;
+      --warning-800: #8a5c10;
       --info-500: #66b3ff;
-      --bg-primary: #1b1f1f;
-      --bg-secondary: #1f2626;
-      --bg-tertiary: #272e2e;
-      --bg-input: #2b3131;
-      --bg-overlay: rgba(11, 14, 14, 0.72);
-      --bg-scrim-strong: rgba(9, 12, 12, 0.9);
-      --content-primary: #f3f5f5;
-      --content-secondary: #b4bdbe;
-      --content-tertiary: #8e9aa0;
-      --content-disabled: #698082;
-      --content-highlight: var(--volumio-green);
+      --info-700: #1559b0;
+      --success-800: #1f7a52;
+      --bg-primary: #151514;
+      --bg-secondary: #1d1d1c;
+      --bg-tertiary: #252523;
+      --bg-input: #222220;
+      --bg-overlay: rgba(8, 8, 7, 0.8);
+      --bg-scrim-strong: rgba(8, 8, 7, 0.94);
+      --content-primary: var(--olive-50);
+      --content-secondary: var(--olive-300);
+      --content-tertiary: var(--olive-400);
+      --content-disabled: #77777d;
+      --accent: var(--volumio-green-500);
+      --accent-rgb: var(--volumio-green-rgb);
+      --accent-text: var(--volumio-green-400);
+      --accent-strong: var(--volumio-green-700);
+      --accent-action: var(--volumio-green-800);
+      --accent-deep: var(--volumio-green-900);
+      --info-rgb: 102, 179, 255;
+      --content-highlight: var(--accent);
+      --content-on-tint: var(--accent-text);
       --content-success: #47cd89;
       --content-error: var(--error-500);
       --content-warning: var(--warning-500);
       --content-hires: var(--info-500);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --border-control: rgba(255, 255, 255, 0.22);
-      --border-default: rgba(255, 255, 255, 0.16);
-      --fill-hover: rgba(255, 255, 255, 0.05);
-      --fill-press: rgba(255, 255, 255, 0.08);
-      --fill-selected: rgba(81, 178, 137, 0.18);
-      --fill-hires: rgba(102, 179, 255, 0.12);
-      --fill-track: rgba(255, 255, 255, 0.08);
+      --border-error: var(--error-500);
+      --fill-error: rgba(249, 112, 102, 0.12);
+      --fill-warning: rgba(251, 191, 36, 0.1);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-control: rgba(255, 255, 255, 0.36);
+      --border-default: #494952;
+      --border-strong: #6b6b73;
+      --border-hires: rgba(102, 179, 255, 0.32);
+      --fill-hover: rgba(255, 255, 255, 0.06);
+      --fill-press: rgba(255, 255, 255, 0.12);
+      --fill-selected: rgba(var(--accent-rgb), 0.14);
+      --fill-hires: rgba(var(--info-rgb), 0.12);
+      --fill-track: #343432;
+      --tonal-fill: rgba(var(--accent-rgb), 0.16);
+      --tonal-hover: var(--fill-hover);
+      --tonal-press: var(--fill-press);
       --radius-button: 9999px;
-      --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 6px 14px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
+      --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
       --font-sans: 'General Sans', 'Segoe UI', sans-serif;
     }
 
@@ -120,6 +149,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
+      flex-shrink: 0;
       min-height: 76px;
       padding: 16px 20px 14px;
       background: var(--bg-secondary);
@@ -150,7 +180,7 @@
       padding: 8px 10px;
       border: 1px solid var(--border-default);
       border-radius: var(--radius-button);
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--bg-tertiary);
       color: var(--content-primary);
       text-decoration: none;
       font-size: 12px;
@@ -186,12 +216,17 @@
       white-space: nowrap;
     }
 
+    :focus-visible {
+      outline: 2px solid var(--content-highlight);
+      outline-offset: 3px;
+    }
+
     #unsaved-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--warning-500);
-      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.15);
+      box-shadow: 0 0 0 4px var(--fill-warning);
       display: none;
       flex-shrink: 0;
     }
@@ -204,7 +239,7 @@
       padding: 8px 12px;
       border-radius: var(--radius-button);
       border: 1px solid var(--border-default);
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--bg-tertiary);
       color: var(--content-primary);
       font: 500 12px/1 var(--font-sans);
       letter-spacing: 0.01em;
@@ -222,17 +257,17 @@
     }
 
     .header-btn.active {
-      background: rgba(81, 178, 137, 0.18);
-      border-color: rgba(81, 178, 137, 0.5);
-      color: var(--content-primary);
-      box-shadow: inset 0 0 0 1px rgba(81, 178, 137, 0.15);
+      background: var(--fill-selected);
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: var(--content-on-tint);
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.14);
     }
 
     .header-btn.autoatt-off,
     .header-btn.autoatt-off:hover,
     .header-btn.autoatt-off:active {
-      background: rgba(217, 69, 59, 0.12);
-      border-color: var(--content-error);
+      background: var(--fill-error);
+      border-color: var(--border-error);
       color: var(--content-error);
     }
 
@@ -244,19 +279,20 @@
     }
 
     .header-btn.save-btn {
-      background: rgba(81, 178, 137, 0.12);
-      border-color: rgba(81, 178, 137, 0.36);
+      background: var(--tonal-fill);
+      border-color: rgba(var(--accent-rgb), 0.36);
+      color: var(--content-on-tint);
     }
 
     .header-btn.save-btn:hover,
     .header-btn.save-btn:active {
-      background: rgba(81, 178, 137, 0.2);
-      border-color: rgba(81, 178, 137, 0.52);
+      background: var(--tonal-hover);
+      border-color: rgba(var(--accent-rgb), 0.52);
     }
 
     .header-btn.bypass-btn.active {
-      background: rgba(251, 191, 36, 0.18);
-      border-color: rgba(251, 191, 36, 0.46);
+      background: var(--fill-warning);
+      border-color: var(--content-warning);
     }
 
     #info {
@@ -295,13 +331,13 @@
       z-index: 5;
       display: inline-block;
       background: var(--bg-secondary);
-      border: 1px solid rgba(81, 178, 137, 0.6);
+      border: 1px solid var(--content-highlight);
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 11px;
       line-height: 1.3;
       color: var(--content-primary);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+      box-shadow: var(--shadow-md);
       white-space: nowrap;
     }
 
@@ -384,31 +420,227 @@
     }
 
     #legend {
+      position: relative;
       display: none;
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      flex-shrink: 0;
-      padding: 12px 20px 18px;
+      flex: 0 0 33vh;
+      min-height: 0;
+      max-height: 80vh;
+      flex-direction: column;
+      gap: 0;
+      padding: 18px 20px 12px;
+      overflow: hidden;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      box-shadow: var(--shadow-modal);
       color: var(--content-secondary);
       font-size: 12px;
     }
 
-    .legend-item {
-      display: inline-flex;
+    #legend::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 14px;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    #legend::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      width: 38px;
+      height: 3px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: var(--border-default);
+      pointer-events: none;
+    }
+
+    #legend.resizing {
+      cursor: ns-resize;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .legend-header,
+    .legend-row {
+      display: grid;
+      grid-template-columns: 38px 14px 42px minmax(130px, 1.4fr) repeat(3, minmax(82px, 1fr)) 58px 48px;
+      align-items: center;
+      column-gap: 8px;
+      min-width: 680px;
+    }
+
+    .legend-header {
+      flex: 0 0 auto;
+      padding: 0 4px 6px;
+      color: var(--content-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+
+    .legend-row {
+      min-height: 34px;
+      padding: 3px 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .legend-primary,
+    .legend-details {
+      display: contents;
+    }
+
+    .legend-row.graph-selected {
+      background: var(--fill-selected);
+      box-shadow: inset 3px 0 0 var(--content-highlight);
+    }
+
+    .legend-row.graph-selected .legend-color {
+      outline: 2px solid rgba(var(--accent-rgb), 0.45);
+      outline-offset: 3px;
+      filter: brightness(1.35);
+    }
+
+    .legend-row select,
+    .legend-row input {
+      width: 100%;
+      min-width: 0;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-default);
+      border-radius: 7px;
+      background: var(--bg-input);
+      color: var(--content-primary);
+      font: 500 12px/1.2 var(--font-sans);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .legend-row select:focus,
+    .legend-row input:focus {
+      outline: none;
+      border-color: var(--content-highlight);
+      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.16);
+    }
+
+    .legend-row input[type="checkbox"] {
+      width: 16px;
+      min-height: 16px;
+      margin: 0 auto;
+      accent-color: var(--content-highlight);
+    }
+
+    .legend-delete-btn {
+      min-height: 28px;
+      padding: 4px 6px;
+      border: 1px solid var(--border-error);
+      border-radius: 7px;
+      background: var(--fill-error);
+      color: var(--content-error);
+      font: 600 11px/1.1 var(--font-sans);
+      cursor: pointer;
+    }
+
+    .legend-delete-btn:hover,
+    .legend-delete-btn:active {
+      filter: brightness(1.12);
+    }
+
+    .legend-delete-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .legend-delete-cell {
+      min-width: 0;
+    }
+
+    .legend-filter-cell {
+      display: flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .legend-filter-cell select {
+      flex: 1 1 auto;
     }
 
     .legend-color {
       display: inline-block;
-      width: 18px;
-      height: 3px;
-      border-radius: 2px;
-      background: var(--content-highlight);
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+      justify-self: center;
+      border-radius: 50%;
+    }
+
+    .legend-filter-name {
+      color: var(--content-primary);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .legend-scope-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--content-primary);
+      font-size: 11px;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .legend-param-group {
+      display: flex;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .legend-param {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .legend-param-label {
+      flex: 0 0 auto;
+      color: var(--content-tertiary);
+      font-size: 10px;
+    }
+
+    .legend-param-unit {
+      flex: 0 0 auto;
+      color: var(--content-tertiary);
+      font-size: 10px;
+    }
+
+    .legend-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 8px 4px 2px;
+      color: var(--content-secondary);
+      font-size: 11px;
+    }
+
+    .legend-summary-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     #filter-popup {
@@ -420,10 +652,10 @@
       max-height: 30vh;
       overflow-y: auto;
       padding: 12px;
-      border: 1px solid rgba(81, 178, 137, 0.48);
+      border: 1px solid var(--content-highlight);
       border-radius: 18px;
       background: var(--bg-secondary);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+      box-shadow: var(--shadow-modal);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -457,7 +689,7 @@
       padding: 6px 10px;
       border: 1px solid var(--border-default);
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--bg-input);
       color: var(--content-primary);
       font: 500 12px/1.2 var(--font-sans);
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
@@ -466,9 +698,9 @@
     #filter-popup .popup-row input:focus,
     #filter-popup .popup-row select:focus {
       outline: none;
-      border-color: rgba(81, 178, 137, 0.7);
-      box-shadow: 0 0 0 3px rgba(81, 178, 137, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--content-highlight);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+      background: var(--bg-input);
     }
 
     #filter-popup .popup-row select {
@@ -498,7 +730,7 @@
       min-height: 32px;
       border: 1px solid var(--border-default);
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--bg-tertiary);
       color: var(--content-primary);
       font: 600 11px/1.1 var(--font-sans);
       cursor: pointer;
@@ -512,18 +744,19 @@
     }
 
     #filter-popup .popup-buttons button.apply-btn {
-      background: rgba(81, 178, 137, 0.18);
-      border-color: rgba(81, 178, 137, 0.5);
+      background: var(--fill-selected);
+      border-color: var(--content-highlight);
+      color: var(--content-on-tint);
     }
 
     #filter-popup .popup-buttons button.delete-btn {
-      background: rgba(249, 112, 102, 0.12);
-      border-color: rgba(249, 112, 102, 0.38);
+      background: var(--fill-error);
+      border-color: var(--border-error);
     }
 
     #filter-popup .popup-buttons button.mute-btn {
-      background: rgba(251, 191, 36, 0.1);
-      border-color: rgba(251, 191, 36, 0.38);
+      background: var(--fill-warning);
+      border-color: var(--content-warning);
     }
 
     #filter-popup .popup-buttons button:disabled {
@@ -561,9 +794,9 @@
     .knob-value-input {
       width: 56px;
       padding: 3px 4px;
-      border: 1px solid rgba(81, 178, 137, 0.5);
+      border: 1px solid var(--content-highlight);
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--bg-input);
       color: var(--content-primary);
       font: 600 11px/1.3 var(--font-sans);
       text-align: center;
@@ -579,26 +812,34 @@
     }
 
     .channel-toggle.active[id="btn-toggle-left"] {
-      background: rgba(92, 224, 169, 0.18);
-      border-color: rgba(92, 224, 169, 0.5);
+      background: var(--fill-selected);
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: var(--content-on-tint);
     }
 
     .channel-toggle.active[id="btn-toggle-right"] {
-      background: rgba(81, 143, 255, 0.16);
-      border-color: rgba(81, 143, 255, 0.44);
+      background: var(--fill-hires);
+      border-color: var(--border-hires);
+      color: var(--content-hires);
     }
 
     @media (max-width: 768px) {
       #header {
+        flex-wrap: wrap;
         padding: 12px 14px 10px;
       }
 
       #header h1 {
+        flex: 1 1 180px;
         font-size: 14px;
       }
 
       #header-controls {
+        width: 100%;
         gap: 6px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin-left: 0;
       }
 
       .header-btn {
@@ -617,11 +858,98 @@
       }
 
       #legend {
-        padding: 10px 14px 14px;
+        padding: 18px 14px 14px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .legend-header {
+        display: none;
+      }
+
+      .legend-row {
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 0;
+        min-width: 0;
+        padding: 6px 2px;
+      }
+
+      .legend-primary {
+        display: grid;
+        grid-template-columns: 24px 14px 42px minmax(0, 1fr);
+        align-items: center;
+        column-gap: 6px;
+        min-width: 0;
+        grid-column: 1 / -1;
+      }
+
+      .legend-filter-cell {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+      }
+
+      .legend-filter-cell::before {
+        content: attr(data-label);
+        color: var(--content-tertiary);
+        font-size: 10px;
+      }
+
+      .legend-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 8px 6px;
+        min-width: 0;
+        grid-column: 1 / -1;
+      }
+
+      .legend-param-group:empty {
+        display: none;
+      }
+
+      .legend-param {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+      }
+
+      .legend-param::before {
+        content: attr(data-label);
+        color: var(--content-tertiary);
+        font-size: 10px;
+      }
+
+      .legend-param-label {
+        display: none;
+      }
+
+      .legend-scope-cell {
+        flex-direction: column;
+        align-items: stretch;
+        color: var(--content-primary);
+      }
+
+      .legend-scope-cell::before {
+        content: attr(data-label);
+        color: var(--content-tertiary);
+        font-size: 10px;
+      }
+
+      .legend-delete-cell {
+        grid-column: 1 / -1;
+        justify-self: end;
       }
     }
 
     @media (max-width: 480px) {
+      body {
+        height: 100%;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
       #header {
         flex-wrap: wrap;
         align-items: center;
@@ -636,10 +964,14 @@
         order: -1;
       }
 
-      #header-controls {
-        width: 100%;
-        justify-content: flex-start;
-        flex-wrap: wrap;
+      #canvas-container {
+        flex: 0 0 55vh;
+        min-height: 260px;
+      }
+
+      body.filters-open #canvas-container {
+        flex: 1 1 0;
+        min-height: 160px;
       }
 
       #info {
@@ -654,40 +986,41 @@
       }
     }
 
-    .theme-mode {
-      min-height: 36px;
-      max-width: 116px;
-      padding: 6px 8px;
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-button);
-      background: var(--bg-input);
-      color: var(--content-primary);
-      font: 500 12px/1 var(--font-sans);
-    }
-
     :root[data-theme=light] {
       color-scheme: light;
       --bg-primary: #fafafa;
-      --bg-secondary: #ffffff;
-      --bg-tertiary: #eef0ee;
-      --bg-input: #e9ebe8;
+      --bg-secondary: #f4f4f3;
+      --bg-tertiary: #eeeeed;
+      --bg-input: #ececeb;
       --bg-overlay: rgba(28, 29, 26, 0.45);
       --content-primary: #1c1d1a;
-      --content-secondary: #485555;
-      --content-tertiary: #6e6f75;
-      --content-disabled: #a6a7ac;
-      --content-highlight: var(--volumio-green-700);
-      --content-success: #2f9e6b;
-      --content-error: #d9453b;
-      --content-warning: #b4791a;
-      --content-hires: #1559b0;
-      --border-subtle: rgba(18, 23, 23, 0.08);
-      --border-control: rgba(18, 23, 23, 0.18);
-      --border-default: rgba(18, 23, 23, 0.12);
-      --fill-hover: rgba(18, 23, 23, 0.04);
-      --fill-press: rgba(18, 23, 23, 0.07);
-      --fill-selected: rgba(81, 178, 137, 0.12);
-      --shadow-md: 0 10px 24px rgba(18, 23, 23, 0.12);
+      --content-secondary: #4a4b50;
+      --content-tertiary: #68696f;
+      --content-disabled: #8e8e8a;
+      --content-highlight: var(--accent-deep);
+      --content-on-tint: var(--accent-deep);
+      --content-success: var(--success-800);
+      --content-error: var(--error-800);
+      --content-warning: var(--warning-800);
+      --content-hires: var(--info-700);
+      --border-error: var(--error-700);
+      --fill-error: rgba(194, 58, 49, 0.12);
+      --fill-warning: rgba(138, 92, 16, 0.1);
+      --info-rgb: 21, 89, 176;
+      --border-subtle: rgba(28, 29, 26, 0.16);
+      --border-control: rgba(28, 29, 26, 0.48);
+      --border-default: rgba(28, 29, 26, 0.18);
+      --border-strong: rgba(28, 29, 26, 0.32);
+      --border-hires: rgba(21, 89, 176, 0.28);
+      --fill-hover: rgba(28, 29, 26, 0.05);
+      --fill-press: rgba(28, 29, 26, 0.1);
+      --fill-selected: rgba(var(--accent-rgb), 0.16);
+      --fill-hires: rgba(var(--info-rgb), 0.1);
+      --fill-track: #cfd1cc;
+      --tonal-fill: rgba(var(--accent-rgb), 0.18);
+      --tonal-hover: rgba(28, 29, 26, 0.03);
+      --shadow-md: 0 6px 14px -2px rgba(28, 29, 26, 0.14), 0 2px 6px -2px rgba(28, 29, 26, 0.1);
+      --shadow-modal: 0 24px 48px -12px rgba(28, 29, 26, 0.28);
     }
 
     :root[data-theme=light] body { background: var(--bg-primary); }
@@ -714,19 +1047,16 @@
       Back to Volumio</a>
     <h1>FusionDSP - PEQ Frequency Response</h1>
     <div id="header-controls">
-      <span id="status-msg"></span>
-      <span id="unsaved-dot" title="Unsaved changes"></span>
+      <span id="status-msg" role="status" aria-live="polite"></span>
+      <span id="unsaved-dot" title="Unsaved changes" role="status" aria-live="polite"
+        aria-label="Unsaved changes"></span>
       <button class="header-btn bypass-btn" id="btn-bypass-eq" style="display:none;">Bypass EQ</button>
       <button class="header-btn" id="btn-add-filter">+ Add Filter</button>
       <button class="header-btn" id="btn-reset">Reset</button>
-      <button class="header-btn save-btn" id="btn-save">Save</button>
-      <button class="header-btn" id="btn-toggle-legend">Legend</button>
+      <button class="header-btn save-btn" id="btn-save" title="Save changes (Ctrl+S or Command+S)"
+        aria-keyshortcuts="Control+S Meta+S">Save</button>
+      <button class="header-btn" id="btn-toggle-legend">Filters</button>
       <button class="header-btn" id="btn-toggle-octave">1/3 Oct</button>
-            <select id="theme-mode" class="theme-mode" aria-label="PEQ graph theme">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
       <button class="header-btn channel-toggle active" id="btn-toggle-left" style="display:none;">L</button>
       <button class="header-btn channel-toggle active" id="btn-toggle-right" style="display:none;">R</button>
       <div id="info">Sample rate: <span id="samplerate">--</span> Hz <span id="peakgain-info"
@@ -737,7 +1067,8 @@
     </div>
   </div>
   <div id="canvas-container">
-    <canvas id="graph"></canvas>
+    <canvas id="graph" role="img"
+      aria-label="Frequency response graph showing the combined EQ response and individual filter curves."></canvas>
     <div id="crosshair-info"></div>
     <div id="error-msg">Unable to load PEQ data</div>
     <div id="filter-popup"></div>
@@ -749,23 +1080,11 @@
     (function () {
       'use strict';
 
-      var themeModeSelect = document.getElementById('theme-mode');
-
-      function getThemePreference() {
-        try {
-          return localStorage.getItem('fusiondsp-theme-mode') || 'system';
-        } catch (e) {
-          return 'system';
-        }
-      }
-
       function applyGraphTheme() {
-        var preference = getThemePreference();
-        var dark = preference === 'dark' || (preference === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var dark = !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches;
         var theme = dark ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.style.colorScheme = theme;
-        if (themeModeSelect) themeModeSelect.value = preference;
         if (canvas && lastResponses) {
           resizeCanvas();
           render(lastResponses);
@@ -773,20 +1092,14 @@
       }
 
       applyGraphTheme();
-      if (themeModeSelect) {
-        themeModeSelect.addEventListener('change', function () {
-          try {
-            localStorage.setItem('fusiondsp-theme-mode', themeModeSelect.value);
-          } catch (e) { }
-          applyGraphTheme();
-        });
-      }
       if (window.matchMedia) {
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
         if (prefersDark.addEventListener) {
           prefersDark.addEventListener('change', function () {
-            if (getThemePreference() === 'system') applyGraphTheme();
+            applyGraphTheme();
           });
+        } else if (prefersDark.addListener) {
+          prefersDark.addListener(applyGraphTheme);
         }
       }
 
@@ -829,6 +1142,10 @@
       var statusMsg = document.getElementById('status-msg');
       var hasUnsavedChanges = false;
       var showL = true, showR = true;
+      var legendUpdatesPending = 0;
+      var legendListScrollTop = 0;
+      var legendScrollTimer = null;
+      var legendIsScrolling = false;
       var currentPeakGain = 0;
       var eqBypassed = false;
       var btnToggleLeft = document.getElementById('btn-toggle-left');
@@ -927,6 +1244,7 @@
           panel.style.display = displayStyle;
           btn.classList.add('active');
         }
+        if (panelId === 'legend') document.body.classList.toggle('filters-open', shown);
         btn.addEventListener('click', function () {
           var isVisible = panel.style.display === displayStyle;
           if (isVisible) {
@@ -938,10 +1256,72 @@
             btn.classList.add('active');
             localStorage.setItem(storageKey, '1');
           }
+          if (panelId === 'legend') document.body.classList.toggle('filters-open', !isVisible);
+          if (panelId === 'legend' && !isVisible) {
+            updateLegend(lastResponses);
+            updateLegendSelection(getSelectedGraphFilter(), true);
+          }
+          refreshGraphLayout();
         });
       }
       initPanelToggle(btnToggleOctave, 'octave-table', 'fusiondsp-show-octave', 'flex');
       initPanelToggle(btnToggleLegend, 'legend', 'fusiondsp-show-legend', 'flex');
+
+      function refreshGraphLayout() {
+        requestAnimationFrame(function () {
+          resizeCanvas();
+          if (lastResponses) render(lastResponses);
+        });
+      }
+
+      var legendResizePointerId = null;
+      var legendResizeStartY = 0;
+      var legendResizeStartHeight = 0;
+      var legendResizeStorageKey = 'fusiondsp-legend-height-ratio';
+
+      function applyLegendPanelHeight(height) {
+        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        var minHeight = Math.min(120, viewportHeight * 0.2);
+        var maxHeight = Math.max(minHeight, viewportHeight * 0.8);
+        height = Math.max(minHeight, Math.min(maxHeight, height));
+        legendEl.style.flexBasis = Math.round(height) + 'px';
+        return height;
+      }
+
+      var savedLegendHeightRatio = Number(localStorage.getItem(legendResizeStorageKey));
+      if (isFinite(savedLegendHeightRatio) && savedLegendHeightRatio > 0) {
+        applyLegendPanelHeight(savedLegendHeightRatio * window.innerHeight);
+      }
+
+      legendEl.addEventListener('pointerdown', function (event) {
+        var rect = legendEl.getBoundingClientRect();
+        if (event.clientY > rect.top + 14 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        event.preventDefault();
+        legendResizePointerId = event.pointerId;
+        legendResizeStartY = event.clientY;
+        legendResizeStartHeight = rect.height;
+        legendEl.classList.add('resizing');
+        legendEl.setPointerCapture(event.pointerId);
+      });
+
+      legendEl.addEventListener('pointermove', function (event) {
+        if (event.pointerId !== legendResizePointerId) return;
+        applyLegendPanelHeight(legendResizeStartHeight + legendResizeStartY - event.clientY);
+        refreshGraphLayout();
+      });
+
+      function finishLegendResize(event) {
+        if (event.pointerId !== legendResizePointerId) return;
+        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        localStorage.setItem(legendResizeStorageKey, String(legendEl.getBoundingClientRect().height / viewportHeight));
+        legendResizePointerId = null;
+        legendEl.classList.remove('resizing');
+        refreshGraphLayout();
+      }
+
+      legendEl.addEventListener('pointerup', finishLegendResize);
+      legendEl.addEventListener('pointercancel', finishLegendResize);
+      legendEl.addEventListener('lostpointercapture', finishLegendResize);
 
       // Interaction state
       var interacting = false;
@@ -949,14 +1329,63 @@
       var dragFilterIndex = -1;
       var dragOriginalParams = null;
       var selectedFilterIndex = -1;
+      var graphSelectionClosedPopup = false;
       var dragStartX = 0, dragStartY = 0;
       var dragMoved = false;
       var lastResponses = null;
       var lastDbMin = -15, lastDbMax = 15;
       var interactionEndTimer = null;
       var hoveredFilterIndex = -1;
+      var legendHighlightedFilter = null;
       var popupSnapshotData = null;
       var popupCurrentType = null;
+      var blinkingFilters = [];
+      var blinkVisible = true;
+      var blinkTimer = null;
+
+      function stopFilterBlink(filter, redraw) {
+        if (filter) {
+          blinkingFilters = blinkingFilters.filter(function (candidate) {
+            return candidate.index !== filter.index || candidate.scope !== filter.scope;
+          });
+        } else {
+          blinkingFilters = [];
+        }
+
+        if (blinkingFilters.length === 0 && blinkTimer) {
+          clearInterval(blinkTimer);
+          blinkTimer = null;
+          blinkVisible = true;
+        }
+        if (redraw !== false && lastResponses) render(lastResponses);
+      }
+
+      function startFilterBlink(index, scope) {
+        if (currentMode !== 'PEQ') return;
+        if (!blinkingFilters.some(function (filter) {
+          return filter.index === index && filter.scope === scope;
+        })) {
+          blinkingFilters.push({ index: index, scope: scope });
+        }
+
+        var reducedMotion = window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reducedMotion && !blinkTimer) {
+          blinkTimer = setInterval(function () {
+            blinkVisible = !blinkVisible;
+            if (lastResponses) render(lastResponses);
+          }, 500);
+        }
+        if (lastResponses) render(lastResponses);
+      }
+
+      function filterParamsDiffer(first, second) {
+        if (!first || !second || first.length !== second.length) return true;
+        for (var i = 0; i < first.length; i++) {
+          if (first[i] !== second[i]) return true;
+        }
+        return false;
+      }
 
       // Filter type metadata
       var filterTypeMeta = {
@@ -1134,30 +1563,30 @@
         var bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         bg.setAttribute('cx', KNOB_CX); bg.setAttribute('cy', KNOB_CY);
         bg.setAttribute('r', KNOB_R);
-        bg.setAttribute('fill', '#333'); bg.setAttribute('stroke', '#4a4a4a');
+        bg.setAttribute('fill', 'var(--bg-tertiary)'); bg.setAttribute('stroke', 'var(--border-default)');
         bg.setAttribute('stroke-width', '2');
         svg.appendChild(bg);
 
         var track = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         track.setAttribute('d', describeArc(KNOB_CX, KNOB_CY, KNOB_R, ARC_START_DEG, ARC_END_DEG - 0.1));
-        track.setAttribute('fill', 'none'); track.setAttribute('stroke', '#4a4a4a');
+        track.setAttribute('fill', 'none'); track.setAttribute('stroke', 'var(--border-default)');
         track.setAttribute('stroke-width', '3'); track.setAttribute('stroke-linecap', 'round');
         svg.appendChild(track);
 
         var fill = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        fill.setAttribute('fill', 'none'); fill.setAttribute('stroke', '#54C688');
+        fill.setAttribute('fill', 'none'); fill.setAttribute('stroke', 'var(--content-highlight)');
         fill.setAttribute('stroke-width', '3'); fill.setAttribute('stroke-linecap', 'round');
         fill.setAttribute('class', 'knob-fill');
         svg.appendChild(fill);
 
         var ptr = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        ptr.setAttribute('stroke', '#fff'); ptr.setAttribute('stroke-width', '2');
+        ptr.setAttribute('stroke', 'var(--content-primary)'); ptr.setAttribute('stroke-width', '2');
         ptr.setAttribute('stroke-linecap', 'round');
         ptr.setAttribute('class', 'knob-pointer');
         svg.appendChild(ptr);
 
         var tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        tip.setAttribute('r', '2.5'); tip.setAttribute('fill', '#fff');
+        tip.setAttribute('r', '2.5'); tip.setAttribute('fill', 'var(--content-primary)');
         tip.setAttribute('class', 'knob-tip');
         svg.appendChild(tip);
 
@@ -2048,9 +2477,11 @@
           if (!isFilterVisible(ind.scope)) continue;
           var color = filterColors[fi % filterColors.length];
           var isMuted = eqBypassed || ind.muted;
+          var isLegendHighlighted = legendHighlightedFilter &&
+            legendHighlightedFilter.index === ind.index && legendHighlightedFilter.scope === ind.scope;
           ctx.strokeStyle = color;
-          ctx.globalAlpha = isMuted ? 0.15 : 0.4;
-          ctx.lineWidth = 1;
+          ctx.globalAlpha = isMuted ? (isLegendHighlighted ? 0.5 : 0.15) : (isLegendHighlighted ? 1 : 0.4);
+          ctx.lineWidth = isLegendHighlighted ? 2.5 : 1;
           if (isMuted) ctx.setLineDash([4, 4]);
           ctx.beginPath();
           for (var j = 0; j < numPoints; j++) {
@@ -2096,9 +2527,14 @@
           if (my < margin.top) my = margin.top;
           if (my > h - margin.bottom) my = h - margin.bottom;
           var label = '' + ind.index;
-          var isActive = (fi === dragFilterIndex || fi === selectedFilterIndex || fi === hoveredFilterIndex);
+          var isLegendHighlighted = legendHighlightedFilter &&
+            legendHighlightedFilter.index === ind.index && legendHighlightedFilter.scope === ind.scope;
+          var isActive = (fi === dragFilterIndex || fi === selectedFilterIndex || fi === hoveredFilterIndex || isLegendHighlighted);
           var isMuted = eqBypassed || ind.muted;
           var isEQ15Mode = (currentMode === 'EQ15' || currentMode === '2XEQ15');
+          var isBlinking = currentMode === 'PEQ' && blinkingFilters.some(function (filter) {
+            return filter.index === ind.index && filter.scope === ind.scope;
+          });
 
           if (isEQ15Mode) {
             // Draw vertical slider line for EQ15/2XEQ15 modes (between ±10dB)
@@ -2152,6 +2588,17 @@
           } else {
             // Draw point marker for non-EQ15 modes
             var radius = isActive ? 18 : 10;
+            var blinkAlpha = isBlinking && !blinkVisible ? 0.22 : 1.0;
+            if (isBlinking && blinkVisible) {
+              ctx.save();
+              ctx.globalAlpha = isMuted ? 0.35 : 0.9;
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(mx, my, radius + 7, 0, 2 * Math.PI);
+              ctx.stroke();
+              ctx.restore();
+            }
             // Glow effect for active dot
             if (isActive && !isMuted) {
               ctx.save();
@@ -2159,7 +2606,7 @@
               ctx.shadowBlur = 12;
             }
             // Filled circle
-            ctx.globalAlpha = isMuted ? 0.35 : 1.0;
+            ctx.globalAlpha = (isMuted ? 0.35 : 1.0) * blinkAlpha;
             ctx.beginPath();
             ctx.arc(mx, my, radius, 0, 2 * Math.PI);
             ctx.fillStyle = color;
@@ -2175,7 +2622,7 @@
               ctx.restore();
             }
             // Number label
-            ctx.globalAlpha = isMuted ? 0.5 : 1.0;
+            ctx.globalAlpha = (isMuted ? 0.5 : 1.0) * blinkAlpha;
             ctx.fillStyle = '#fff';
             ctx.font = isActive ? 'bold 11px Lato, sans-serif' : 'bold 10px Lato, sans-serif';
             ctx.textAlign = 'center';
@@ -2190,16 +2637,19 @@
           var crossX = (snappedState) ? snappedState.x : mouseX;
           // Vertical line
           if (snappedState) {
-            ctx.strokeStyle = 'rgba(84, 198, 136, 0.5)';
+            ctx.strokeStyle = palette.accent;
+            ctx.globalAlpha = 0.5;
             ctx.lineWidth = 1;
           } else {
             ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.globalAlpha = 1;
             ctx.lineWidth = 0.5;
           }
           ctx.beginPath();
           ctx.moveTo(crossX, margin.top);
           ctx.lineTo(crossX, h - margin.bottom);
           ctx.stroke();
+          ctx.globalAlpha = 1;
           // Horizontal line (always follows mouse)
           ctx.strokeStyle = 'rgba(255,255,255,0.3)';
           ctx.lineWidth = 0.5;
@@ -2444,6 +2894,9 @@
         xhr.onerror = function () {
           if (callback) callback('Network error');
         };
+        xhr.ontimeout = function () {
+          if (callback) callback('Request timed out');
+        };
         var filterData = { index: filterIndex, params: params };
         if (type) filterData.type = type;
         if (scope) filterData.scope = scope;
@@ -2530,9 +2983,12 @@
         var meta = filterTypeMeta[ind.type];
         if (!meta) return;
 
+        legendHighlightedFilter = null;
+        hoveredFilterIndex = -1;
         selectedFilterIndex = fi;
         interacting = true;
         clearInteractionTimer();
+        updateLegendSelection(ind, legendEl.style.display === 'flex');
         popupSnapshotData = JSON.parse(JSON.stringify(currentData));
         popupCurrentType = ind.type;
 
@@ -2577,9 +3033,7 @@
         // Position popup based on gain value to avoid hiding the edited curve
         var markerFreq = ind.type === 'Tilt' ? 1000 : ind.params[0];
         var markerDb = ind.type === 'Tilt' ? 0 : evalBiquadMagnitudeDb(ind.biquads, markerFreq, lastResponses.sampleRate);
-        var containerRect = container.getBoundingClientRect();
-        var cw = containerRect.width;
-        var ch = containerRect.height;
+        var canvasRect = canvas.getBoundingClientRect();
         var popupRect = popupEl.getBoundingClientRect();
         var pw = popupRect.width;
         var ph = popupRect.height;
@@ -2587,7 +3041,7 @@
         // Position horizontally centered in viewport
         // var pLeft = Math.max(4, Math.min(window.innerWidth - pw - 4, containerRect.left + (cw - pw) / 2));
         // 1. Calculate the X position of the filter handle relative to the screen
-        var pointX = containerRect.left + freqToX(markerFreq);
+        var pointX = canvasRect.left + freqToX(markerFreq);
 
         // 2. Center the popup width (pw) on that point
         var pLeft = pointX - (pw / 2);
@@ -2615,44 +3069,24 @@
         popupEl.style.setProperty('bottom', 'auto', 'important');
         popupEl.style.setProperty('transform', 'none', 'important');
 
-// --- Start of Connector Line Logic ---
-var lineSvg = document.getElementById('popup-connector-svg');
-var lineEl = document.getElementById('popup-connector-line');
-
-var filterColor = '#e9a645'; // Default orange for 'Both'
-if (fi.scope === 'L') {
-    filterColor = '#4fc3f7'; // Blue for Left
-} else if (fi.scope === 'R') {
-    filterColor = '#ff5252'; // Red for Right
-}
-
-// 1. Calculate Point Position (Screen Pixels)
-var isEQ15Mode = (currentMode === 'EQ15' || currentMode === '2XEQ15');
-var dMin = isEQ15Mode ? -15 : -15;
-var dMax = isEQ15Mode ? 15 : 15;
-var pointX = containerRect.left + freqToX(markerFreq);
-var pointY = containerRect.top + dbToY(markerDb, dMin, dMax);
-
-// 2. Calculate Popup Connector Position (Center of the nearest edge)
-var connectorX = pLeft + (pw / 2);
-var connectorY = (markerDb > 0) ? pTop : (pTop + ph);
-
-// 3. Update and Show Line
-lineEl.setAttribute('x1', pointX);
-lineEl.setAttribute('y1', pointY);
-lineEl.setAttribute('x2', connectorX);
-lineEl.setAttribute('y2', connectorY);
-lineEl.style.stroke = filterColor;
-lineSvg.style.display = 'block';
-// --- End of Connector Line Logic ---
-
-
         var finalRect = popupEl.getBoundingClientRect();
         if (finalRect.bottom > window.innerHeight - 10) {
           var overflow = finalRect.bottom - (window.innerHeight - 10);
           pTop = Math.max(minTop, pTop - overflow);
           popupEl.style.setProperty('top', pTop + 'px', 'important');
+          finalRect = popupEl.getBoundingClientRect();
         }
+
+        var lineSvg = document.getElementById('popup-connector-svg');
+        var lineEl = document.getElementById('popup-connector-line');
+        var filterColor = '#e9a645';
+        var pointY = canvasRect.top + dbToY(markerDb, lastDbMin, lastDbMax);
+        lineEl.setAttribute('x1', pointX);
+        lineEl.setAttribute('y1', pointY);
+        lineEl.setAttribute('x2', finalRect.left + finalRect.width / 2);
+        lineEl.setAttribute('y2', markerDb > 0 ? finalRect.top : finalRect.bottom);
+        lineEl.style.stroke = filterColor;
+        lineSvg.style.display = 'block';
 
         // Type change handler (not available in EQ15 mode)
         var typeSelect = document.getElementById('popup-type-select');
@@ -2692,6 +3126,7 @@ lineSvg.style.display = 'block';
           var origIdx = findFilterIdx(popupSnapshotData.filters, ind.index, ind.scope);
           var origFilter = origIdx >= 0 ? popupSnapshotData.filters[origIdx] : null;
           var typeChanged = !isEQ15 && origFilter && (popupCurrentType !== origFilter.type);
+          var paramsChanged = origFilter && filterParamsDiffer(origFilter.params, ep);
           var scopeSelect = document.getElementById('popup-scope-select');
           var newScope = scopeSelect ? scopeSelect.value : null;
           var scopeChanged = newScope && origFilter && newScope !== origFilter.scope;
@@ -2699,6 +3134,7 @@ lineSvg.style.display = 'block';
             if (serverErr) {
               if (errEl) errEl.textContent = serverErr;
             } else {
+              if (paramsChanged || typeChanged || scopeChanged) stopFilterBlink(ind);
               closePopup();
               scheduleInteractionEnd();
             }
@@ -2720,6 +3156,7 @@ lineSvg.style.display = 'block';
           xhr.timeout = 5000;
           xhr.onload = function () {
             if (xhr.status === 200) {
+              stopFilterBlink(ind);
               closePopup();
               popupSnapshotData = null;
               markUnsaved();
@@ -2752,6 +3189,7 @@ lineSvg.style.display = 'block';
           xhr.timeout = 5000;
           xhr.onload = function () {
             if (xhr.status === 200) {
+              stopFilterBlink(ind);
               closePopup();
               interacting = false;
               fetchAndRender();
@@ -2774,21 +3212,22 @@ lineSvg.style.display = 'block';
         });
       }
 
-      function closePopup() {
+      function closePopup(preserveSelection) {
         popupEl.style.display = 'none';
         popupEl.innerHTML = '';
-        selectedFilterIndex = -1;
+        if (!preserveSelection) selectedFilterIndex = -1;
+        updateLegendSelection(getSelectedGraphFilter(), false);
         document.getElementById('popup-connector-svg').style.display = 'none';
         popupCurrentType = null;
       }
 
-      function revertAndClosePopup() {
+      function revertAndClosePopup(preserveSelection) {
         if (popupSnapshotData) {
           currentData = popupSnapshotData;
           popupSnapshotData = null;
           renderLocal();
         }
-        closePopup();
+        closePopup(preserveSelection);
         scheduleInteractionEnd();
       }
 
@@ -2868,50 +3307,502 @@ lineSvg.style.display = 'block';
       }
 
       function updateLegend(responses) {
+        if (legendUpdatesPending || legendIsScrolling || legendEl.contains(document.activeElement)) return;
+        var oldList = legendEl.querySelector('.legend-list');
+        if (oldList) legendListScrollTop = oldList.scrollTop;
         legendEl.innerHTML = '';
         if (!responses) return;
 
-        // Individual filters
+        var header = document.createElement('div');
+        header.className = 'legend-header';
+        ['On', '', 'Name', 'Curve', 'Gain', 'Q / shape', 'Frequency', 'Scope', 'Del'].forEach(function (label) {
+          var cell = document.createElement('span');
+          cell.textContent = label;
+          header.appendChild(cell);
+        });
+        legendEl.appendChild(header);
+
+        var list = document.createElement('div');
+        list.className = 'legend-list';
+        legendEl.appendChild(list);
+
         for (var i = 0; i < responses.individual.length; i++) {
           var ind = responses.individual[i];
           if (!isFilterVisible(ind.scope)) continue;
-          var color = filterColors[i % filterColors.length];
-          var paramStr = ind.params.join(', ');
-          // Compute peak dB for this filter
-          var mm = curveMinMax(ind.curve);
-          var peakStr = '';
-          if (isFinite(mm.min) && isFinite(mm.max)) {
-            var peak = Math.abs(mm.max) >= Math.abs(mm.min) ? mm.max : mm.min;
-            peakStr = ' peak: ' + peak.toFixed(1) + ' dB';
+          var row = document.createElement('div');
+          row.className = 'legend-row';
+          row.dataset.filterIndex = String(ind.index);
+          row.dataset.filterScope = ind.scope;
+          row._legendOriginalParams = ind.params.slice();
+          row._legendOriginalType = ind.type;
+          row._legendParams = ind.params.slice();
+          var primary = document.createElement('div');
+          primary.className = 'legend-primary';
+          var enabledCell = document.createElement('span');
+          var enabled = document.createElement('input');
+          enabled.type = 'checkbox';
+          enabled.checked = !ind.muted;
+          enabled.setAttribute('aria-label', 'Enable Eq' + ind.index + ' [' + ind.scope + ']');
+          enabled.addEventListener('change', function (filter, checkbox) {
+            return function () { setLegendFilterEnabled(filter, checkbox); };
+          }(ind, enabled));
+          enabledCell.appendChild(enabled);
+          primary.appendChild(enabledCell);
+
+          var color = document.createElement('span');
+          color.className = 'legend-color';
+          color.style.background = filterColors[i % filterColors.length];
+          primary.appendChild(color);
+
+          var filterName = document.createElement('span');
+          filterName.className = 'legend-filter-name';
+          filterName.textContent = 'Eq' + ind.index;
+          primary.appendChild(filterName);
+
+          var filterCell = document.createElement('div');
+          filterCell.className = 'legend-filter-cell';
+          filterCell.dataset.label = 'Curve';
+          var typeSelect = document.createElement('select');
+          typeSelect.setAttribute('aria-label', 'Eq' + ind.index + ' curve type');
+          for (var ti = 0; ti < filterTypeOptions.length; ti++) {
+            var option = document.createElement('option');
+            option.value = filterTypeOptions[ti].value;
+            option.textContent = getLegendFilterTypeName(option.value);
+            option.selected = option.value === ind.type;
+            typeSelect.appendChild(option);
           }
-          var div = document.createElement('div');
-          div.className = 'legend-item';
-          div.innerHTML = '<span class="legend-color" style="background:' + color + '"></span>' +
-            '<span>Eq' + ind.index + ' ' + ind.type + ' [' + ind.scope + '] (' + paramStr + ')' + peakStr + '</span>';
-          legendEl.appendChild(div);
+          typeSelect.disabled = currentMode === 'EQ15' || currentMode === '2XEQ15';
+          typeSelect.addEventListener('change', function (filter, select, filterRow) {
+            return function () { updateLegendFilterType(filter, select, filterRow); };
+          }(ind, typeSelect, row));
+          filterCell.appendChild(typeSelect);
+          primary.appendChild(filterCell);
+          row.appendChild(primary);
+
+          var details = document.createElement('div');
+          details.className = 'legend-details';
+          var meta = filterTypeMeta[ind.type];
+          var groups = { gain: [], shape: [], frequency: [] };
+          if (meta) {
+            for (var pi = 0; pi < meta.paramLabels.length; pi++) {
+              if ((currentMode === 'EQ15' || currentMode === '2XEQ15') && pi !== 1) continue;
+              var label = meta.paramLabels[pi];
+              var group = /gain/i.test(label) ? 'gain' : (/\(Hz\)/i.test(label) ? 'frequency' : 'shape');
+              groups[group].push(createLegendParam(ind, pi, label, ind.params[pi], row));
+            }
+          }
+          details.appendChild(createLegendParamGroup(groups.gain));
+          details.appendChild(createLegendParamGroup(groups.shape));
+          details.appendChild(createLegendParamGroup(groups.frequency));
+          var scopeCell = document.createElement('span');
+          scopeCell.className = 'legend-scope-cell';
+          scopeCell.dataset.label = 'Scope';
+          var scopeSelect = document.createElement('select');
+          scopeSelect.setAttribute('aria-label', 'Eq' + ind.index + ' scope');
+          ['L+R', 'L', 'R'].forEach(function (scope) {
+            var option = document.createElement('option');
+            option.value = scope;
+            option.textContent = scope;
+            option.selected = scope === ind.scope;
+            scopeSelect.appendChild(option);
+          });
+          scopeSelect.addEventListener('change', function (filter, select, filterRow) {
+            return function () { updateLegendFilterScope(filter, select, filterRow); };
+          }(ind, scopeSelect, row));
+          scopeCell.appendChild(scopeSelect);
+          details.appendChild(scopeCell);
+          row.appendChild(details);
+          var deleteCell = document.createElement('span');
+          deleteCell.className = 'legend-delete-cell';
+          var deleteButton = document.createElement('button');
+          deleteButton.className = 'legend-delete-btn';
+          deleteButton.type = 'button';
+          deleteButton.textContent = 'Del';
+          deleteButton.title = currentData.filters.length <= 1 ? 'Cannot remove the last filter' : 'Delete this filter';
+          deleteButton.setAttribute('aria-label', 'Delete Eq' + ind.index + ' filter');
+          deleteButton.disabled = currentData.filters.length <= 1;
+          deleteButton.addEventListener('click', function (filter, filterRow) {
+            return function () { deleteLegendFilter(filter, filterRow); };
+          }(ind, row));
+          deleteCell.appendChild(deleteButton);
+          row.appendChild(deleteCell);
+          row.addEventListener('focusin', function (filter) {
+            return function () {
+              var filterIndex = findGraphFilterIndex(filter);
+              var selectedFilter = getSelectedGraphFilter();
+              if (popupEl.style.display === 'block' && selectedFilter &&
+                (selectedFilter.index !== filter.index || selectedFilter.scope !== filter.scope)) {
+                revertAndClosePopup(true);
+              }
+              selectedFilterIndex = filterIndex;
+              hoveredFilterIndex = -1;
+              legendHighlightedFilter = { index: filter.index, scope: filter.scope };
+              updateLegendSelection(filter, false);
+              if (lastResponses) render(lastResponses);
+            };
+          }(ind));
+          row.addEventListener('focusout', function (filter, filterRow) {
+            return function (event) {
+              if (filterRow.contains(event.relatedTarget) || !legendHighlightedFilter ||
+                legendHighlightedFilter.index !== filter.index || legendHighlightedFilter.scope !== filter.scope) return;
+              legendHighlightedFilter = null;
+              if (lastResponses) render(lastResponses);
+            };
+          }(ind, row));
+          list.appendChild(row);
         }
 
-        // Combined curves
+        var summary = document.createElement('div');
+        summary.className = 'legend-summary';
         if (responses.combinedLR) {
           var mm = curveMinMax(responses.combinedLR);
-          addLegendItem('Combined L+R (min: ' + mm.min.toFixed(1) + ' / max: ' + mm.max.toFixed(1) + ' dB)', '#54C688');
+          addLegendItem(summary, 'Combined L+R (min: ' + mm.min.toFixed(1) + ' / max: ' + mm.max.toFixed(1) + ' dB)', '#54C688');
         }
         if (responses.combinedL && showL) {
           var mm = curveMinMax(responses.combinedL);
-          addLegendItem('Combined L (min: ' + mm.min.toFixed(1) + ' / max: ' + mm.max.toFixed(1) + ' dB)', '#4CAF50');
+          addLegendItem(summary, 'Combined L (min: ' + mm.min.toFixed(1) + ' / max: ' + mm.max.toFixed(1) + ' dB)', '#4CAF50');
         }
         if (responses.combinedR && showR) {
           var mm = curveMinMax(responses.combinedR);
-          addLegendItem('Combined R (min: ' + mm.min.toFixed(1) + ' / max: ' + mm.max.toFixed(1) + ' dB)', '#2196F3');
+          addLegendItem(summary, 'Combined R (min: ' + mm.min.toFixed(1) + ' / max: ' + mm.max.toFixed(1) + ' dB)', '#2196F3');
         }
+        if (summary.childNodes.length) list.appendChild(summary);
+        list.scrollTop = legendListScrollTop;
+        updateLegendSelection(getSelectedGraphFilter(), false);
+        list.addEventListener('scroll', function () {
+          if (list.scrollTop === legendListScrollTop) return;
+          legendListScrollTop = list.scrollTop;
+          legendIsScrolling = true;
+          if (legendScrollTimer) clearTimeout(legendScrollTimer);
+          legendScrollTimer = setTimeout(function () {
+            legendIsScrolling = false;
+            legendScrollTimer = null;
+            if (lastResponses) updateLegend(lastResponses);
+          }, 900);
+        }, { passive: true });
       }
 
-      function addLegendItem(label, color) {
-        var div = document.createElement('div');
-        div.className = 'legend-item';
-        div.innerHTML = '<span class="legend-color" style="background:' + color + '; height: 4px;"></span>' +
-          '<span style="font-weight:600;">' + label + '</span>';
-        legendEl.appendChild(div);
+      function getSelectedGraphFilter() {
+        if (selectedFilterIndex < 0 || !lastResponses || !lastResponses.individual) return null;
+        return lastResponses.individual[selectedFilterIndex] || null;
+      }
+
+      function findGraphFilterIndex(filter) {
+        if (!filter || !lastResponses || !lastResponses.individual) return -1;
+        for (var i = 0; i < lastResponses.individual.length; i++) {
+          var candidate = lastResponses.individual[i];
+          if (candidate.index === filter.index && candidate.scope === filter.scope) return i;
+        }
+        return -1;
+      }
+
+      function updateLegendSelection(filter, scrollIntoView) {
+        var rows = legendEl.querySelectorAll('.legend-row');
+        var selectedRow = null;
+        for (var i = 0; i < rows.length; i++) {
+          var isSelected = filter &&
+            rows[i].dataset.filterIndex === String(filter.index) &&
+            rows[i].dataset.filterScope === filter.scope;
+          rows[i].classList.toggle('graph-selected', !!isSelected);
+          if (isSelected) selectedRow = rows[i];
+        }
+        if (!scrollIntoView || !selectedRow) return;
+        var list = legendEl.querySelector('.legend-list');
+        if (!list) return;
+        var rowRect = selectedRow.getBoundingClientRect();
+        var listRect = list.getBoundingClientRect();
+        if (rowRect.top < listRect.top) {
+          list.scrollTop -= listRect.top - rowRect.top;
+        } else if (rowRect.bottom > listRect.bottom) {
+          list.scrollTop += rowRect.bottom - listRect.bottom;
+        }
+        legendListScrollTop = list.scrollTop;
+      }
+
+      function getLegendFilterTypeName(type) {
+        var labels = {
+          Peaking: 'Peaking',
+          Peaking2: 'Peaking BW',
+          Lowshelf: 'Low-Shelf',
+          Lowshelf2: 'Low-Shelf',
+          LowshelfFO: 'Low-Shelf',
+          Highshelf: 'High-Shelf',
+          Highshelf2: 'High-Shelf',
+          HighshelfFO: 'High-Shelf',
+          Highpass: 'High-Pass',
+          HighpassFO: 'High-Pass',
+          Lowpass: 'Low-Pass',
+          LowpassFO: 'Low-Pass',
+          ButterworthHighpass: 'Butterworth HP',
+          ButterworthLowpass: 'Butterworth LP',
+          LinkwitzTransform: 'Linkwitz',
+          Tilt: 'Tilt'
+        };
+        return labels[type] || type;
+      }
+
+      function createLegendParam(filter, paramIndex, label, value, row) {
+        var config = getKnobConfig(label, filter.type);
+        var field = document.createElement('div');
+        field.className = 'legend-param';
+        field.setAttribute('data-label', label.replace(' (Hz)', '').replace(' (dB)', ''));
+
+        if (label !== 'Gain (dB)' && label !== 'Freq (Hz)' && label !== 'Q') {
+          var labelEl = document.createElement('span');
+          labelEl.className = 'legend-param-label';
+          labelEl.textContent = label.replace(' (Hz)', '').replace(' (dB)', '');
+          field.appendChild(labelEl);
+        }
+
+        var input = document.createElement('input');
+        input.type = 'number';
+        input.min = config.min;
+        input.max = config.max;
+        input.step = config.step;
+        input.value = value;
+        input.setAttribute('data-param-index', paramIndex);
+        input.setAttribute('aria-label', 'Eq' + filter.index + ' ' + label);
+        input.addEventListener('input', function () {
+          if (input.value === '' || !isFinite(Number(input.value))) return;
+          var params = row._legendParams.slice();
+          params[paramIndex] = Number(input.value);
+          if (validateParams(filter.type, params)) return;
+          previewLegendFilterParams(filter, row, params);
+        });
+        input.addEventListener('change', function () {
+          if (input.value === '' || !isFinite(Number(input.value))) {
+            showStatus('Enter a valid ' + label, 3000);
+            restoreLegendFilterPreview(filter, row);
+            return;
+          }
+          var params = row._legendParams.slice();
+          params[paramIndex] = Number(input.value);
+          var error = validateParams(filter.type, params);
+          if (error) {
+            showStatus(error, 3000);
+            restoreLegendFilterPreview(filter, row);
+            return;
+          }
+          previewLegendFilterParams(filter, row, params);
+          if (!filterParamsDiffer(row._legendOriginalParams, params)) return;
+          input.blur();
+          submitLegendFilterUpdate(filter, params, null, row);
+        });
+        field.appendChild(input);
+
+        if (config.unit) {
+          var unit = document.createElement('span');
+          unit.className = 'legend-param-unit';
+          unit.textContent = config.unit.trim();
+          field.appendChild(unit);
+        }
+        return field;
+      }
+
+      function createLegendParamGroup(fields) {
+        var group = document.createElement('div');
+        group.className = 'legend-param-group';
+        fields.forEach(function (field) { group.appendChild(field); });
+        return group;
+      }
+
+      function previewLegendFilterParams(filter, row, params) {
+        var filterIndex = findFilterIdx(currentData.filters, filter.index, filter.scope);
+        if (filterIndex < 0 || !filterParamsDiffer(row._legendParams, params)) return;
+        row._legendParams = params.slice();
+        filter.params = params.slice();
+        currentData.filters[filterIndex].params = params.slice();
+        renderLocal();
+      }
+
+      function restoreLegendFilterPreview(filter, row) {
+        var params = row._legendOriginalParams.slice();
+        var filterIndex = findFilterIdx(currentData.filters, filter.index, filter.scope);
+        if (filterIndex >= 0) {
+          currentData.filters[filterIndex].params = params.slice();
+          currentData.filters[filterIndex].type = row._legendOriginalType;
+        }
+        filter.params = params.slice();
+        filter.type = row._legendOriginalType;
+        row._legendParams = params.slice();
+        var inputs = row.querySelectorAll('.legend-param input');
+        for (var i = 0; i < inputs.length; i++) {
+          var paramIndex = Number(inputs[i].getAttribute('data-param-index'));
+          inputs[i].value = params[paramIndex];
+        }
+        var typeSelect = row.querySelector('.legend-filter-cell select');
+        if (typeSelect) typeSelect.value = row._legendOriginalType;
+        renderLocal();
+      }
+
+      function submitLegendFilterUpdate(filter, params, type, row) {
+        var controls = row.querySelectorAll('input, select');
+        for (var i = 0; i < controls.length; i++) controls[i].disabled = true;
+        legendUpdatesPending++;
+        postFilterUpdate(filter.index, params, type, null, filter.scope, function (error) {
+          legendUpdatesPending--;
+          if (error) {
+            showStatus('Filter update failed: ' + error, 3000);
+            restoreLegendFilterPreview(filter, row);
+            return;
+          }
+          stopFilterBlink(filter);
+          var filterIndex = findFilterIdx(currentData.filters, filter.index, filter.scope);
+          if (filterIndex >= 0) {
+            currentData.filters[filterIndex].params = params.slice();
+            if (type) currentData.filters[filterIndex].type = type;
+          }
+          filter.params = params.slice();
+          if (type) filter.type = type;
+          row._legendOriginalParams = params.slice();
+          row._legendOriginalType = type || filter.type;
+          row._legendParams = params.slice();
+          renderLocal();
+        });
+      }
+
+      function updateLegendFilterType(filter, select, row) {
+        var type = select.value;
+        if (type === filter.type) return;
+        var frequency = filter.params[0];
+        var params = getDefaultParamsForType(type, frequency);
+        var error = validateParams(type, params);
+        if (error) {
+          showStatus(error, 3000);
+          select.value = filter.type;
+          return;
+        }
+        select.blur();
+        submitLegendFilterUpdate(filter, params, type, row);
+      }
+
+      function updateLegendFilterScope(filter, select, row) {
+        var scope = select.value;
+        if (scope === filter.scope) return;
+        select.blur();
+        var controls = row.querySelectorAll('input, select');
+        for (var i = 0; i < controls.length; i++) controls[i].disabled = true;
+        legendUpdatesPending++;
+        postFilterUpdate(filter.index, filter.params, null, scope, filter.scope, function (error) {
+          legendUpdatesPending--;
+          if (error) {
+            select.value = filter.scope;
+            for (var i = 0; i < controls.length; i++) controls[i].disabled = false;
+            showStatus('Scope update failed: ' + error, 3000);
+            return;
+          }
+          stopFilterBlink(filter);
+          var filterIndex = findFilterIdx(currentData.filters, filter.index, filter.scope);
+          if (filterIndex < 0) {
+            showStatus('Scope updated, refreshing filter list', 3000);
+            interacting = false;
+            fetchAndRender();
+            return;
+          }
+          currentData.filters[filterIndex].scope = scope;
+          filter.scope = scope;
+          row.dataset.filterScope = scope;
+          if (legendHighlightedFilter && legendHighlightedFilter.index === filter.index &&
+            legendHighlightedFilter.scope !== scope) {
+            legendHighlightedFilter = { index: filter.index, scope: scope };
+          }
+          renderLocal();
+        });
+      }
+
+      function setLegendFilterEnabled(filter, checkbox) {
+        checkbox.blur();
+        checkbox.disabled = true;
+        legendUpdatesPending++;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/peq/mute', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.timeout = 5000;
+        xhr.onload = function () {
+          legendUpdatesPending--;
+          if (xhr.status === 200) {
+            stopFilterBlink(filter);
+            var filterIndex = findFilterIdx(currentData.filters, filter.index, filter.scope);
+            if (filterIndex >= 0) currentData.filters[filterIndex].muted = !checkbox.checked;
+            renderLocal();
+          } else {
+            checkbox.checked = !checkbox.checked;
+            checkbox.disabled = false;
+            var message = 'Filter update failed';
+            try { message = JSON.parse(xhr.responseText).error || message; } catch (e) { }
+            showStatus(message, 3000);
+          }
+        };
+        xhr.onerror = function () {
+          legendUpdatesPending--;
+          checkbox.checked = !checkbox.checked;
+          checkbox.disabled = false;
+          showStatus('Network error updating filter', 3000);
+        };
+        xhr.ontimeout = function () {
+          legendUpdatesPending--;
+          checkbox.checked = !checkbox.checked;
+          checkbox.disabled = false;
+          showStatus('Filter update timed out', 3000);
+        };
+        xhr.send(JSON.stringify({ bandIndex: filter.index, scope: filter.scope }));
+      }
+
+      function deleteLegendFilter(filter, row) {
+        if (!currentData || currentData.filters.length <= 1) return;
+        if (!window.confirm('Delete Eq' + filter.index + ' [' + filter.scope + ']? This cannot be undone.')) return;
+
+        var button = row.querySelector('.legend-delete-btn');
+        var controls = row.querySelectorAll('input, select, button');
+        for (var i = 0; i < controls.length; i++) controls[i].disabled = true;
+        if (button) button.blur();
+        legendUpdatesPending++;
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/peq/remove', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.timeout = 5000;
+        xhr.onload = function () {
+          legendUpdatesPending--;
+          if (xhr.status === 200) {
+            stopFilterBlink(filter);
+            if (legendHighlightedFilter && legendHighlightedFilter.index === filter.index &&
+              legendHighlightedFilter.scope === filter.scope) legendHighlightedFilter = null;
+            markUnsaved();
+            showStatus('Filter removed', 2000);
+            interacting = false;
+            fetchAndRender();
+            return;
+          }
+          for (var i = 0; i < controls.length; i++) controls[i].disabled = false;
+          var message = 'Remove failed';
+          try { message = JSON.parse(xhr.responseText).error || message; } catch (e) { }
+          showStatus(message, 3000);
+        };
+        xhr.onerror = function () {
+          legendUpdatesPending--;
+          for (var i = 0; i < controls.length; i++) controls[i].disabled = false;
+          showStatus('Network error removing filter', 3000);
+        };
+        xhr.ontimeout = function () {
+          legendUpdatesPending--;
+          for (var i = 0; i < controls.length; i++) controls[i].disabled = false;
+          showStatus('Removing filter timed out', 3000);
+        };
+        xhr.send(JSON.stringify({ index: filter.index }));
+      }
+
+      function addLegendItem(containerEl, label, color) {
+        var item = document.createElement('span');
+        item.className = 'legend-summary-item';
+        var swatch = document.createElement('span');
+        swatch.className = 'legend-color';
+        swatch.style.background = color;
+        item.appendChild(swatch);
+        var text = document.createElement('span');
+        text.textContent = label;
+        item.appendChild(text);
+        containerEl.appendChild(item);
       }
 
       // ========== 1/3-Octave Table ==========
@@ -3018,6 +3909,16 @@ lineSvg.style.display = 'block';
             try {
               currentData = JSON.parse(xhr.responseText);
               currentMode = currentData.mode || 'PEQ';
+              if (currentMode !== 'PEQ' && blinkingFilters.length) stopFilterBlink(null, false);
+              var isPeqMode = currentMode === 'PEQ';
+              btnToggleLegend.style.display = isPeqMode ? '' : 'none';
+              if (!isPeqMode && legendEl.style.display !== 'none') {
+                if (legendEl.contains(document.activeElement)) document.activeElement.blur();
+                legendEl.style.display = 'none';
+                btnToggleLegend.classList.remove('active');
+                document.body.classList.remove('filters-open');
+                localStorage.removeItem('fusiondsp-show-legend');
+              }
               errorMsg.style.display = 'none';
               samplerateEl.textContent = currentData.sampleRate || '--';
               btnToggleAutoatt.style.display = ['PEQ', 'EQ15', '2XEQ15', 'EQ3'].indexOf(currentMode) !== -1 ? '' : 'none';
@@ -3112,10 +4013,10 @@ lineSvg.style.display = 'block';
           crosshairInfo.textContent = text;
           // Style tooltip when snapped
           if (isSnapped) {
-            crosshairInfo.style.borderColor = '#54C688';
-            crosshairInfo.style.boxShadow = '0 0 6px rgba(84, 198, 136, 0.5)';
+            crosshairInfo.style.borderColor = getCanvasThemePalette().accent;
+            crosshairInfo.style.boxShadow = '0 0 6px var(--fill-selected)';
           } else {
-            crosshairInfo.style.borderColor = '#54C688';
+            crosshairInfo.style.borderColor = getCanvasThemePalette().accent;
             crosshairInfo.style.boxShadow = 'none';
           }
           if (window.innerWidth <= 480) {
@@ -3211,11 +4112,26 @@ lineSvg.style.display = 'block';
 
       canvas.addEventListener('mousedown', function (e) {
         if (e.button !== 0) return;
-        if (selectedFilterIndex >= 0) {
-          revertAndClosePopup();
-        }
+        graphSelectionClosedPopup = false;
         var pos = getMousePos(e);
         var hit = hitTestMarker(pos.x, pos.y, lastResponses);
+        if (popupEl.style.display === 'block') {
+          if (hit < 0) {
+            revertAndClosePopup();
+          } else if (hit === selectedFilterIndex) {
+            return;
+          } else {
+            revertAndClosePopup(true);
+            graphSelectionClosedPopup = true;
+            hit = hitTestMarker(pos.x, pos.y, lastResponses);
+            if (hit >= 0) {
+              legendHighlightedFilter = null;
+              hoveredFilterIndex = -1;
+              selectedFilterIndex = hit;
+              updateLegendSelection(lastResponses.individual[hit], legendEl.style.display === 'flex');
+            }
+          }
+        }
         if (hit < 0) return;
 
         var ind = lastResponses.individual[hit];
@@ -3293,6 +4209,7 @@ lineSvg.style.display = 'block';
             canvas.style.cursor = 'pointer';
             var fIdx = findFilterIdx(currentData.filters, ind.index, ind.scope);
             if (fIdx >= 0) {
+              var paramsChanged = filterParamsDiffer(dragOriginalParams, currentData.filters[fIdx].params);
               postFilterUpdate(ind.index, currentData.filters[fIdx].params, null, null, ind.scope, function (err) {
                 if (err) {
                   // Revert on error
@@ -3301,6 +4218,8 @@ lineSvg.style.display = 'block';
                     currentData.filters[rIdx].params = dragOriginalParams;
                   }
                   renderLocal();
+                } else if (paramsChanged) {
+                  stopFilterBlink(ind);
                 }
                 dragOriginalParams = null;
                 scheduleInteractionEnd();
@@ -3311,7 +4230,11 @@ lineSvg.style.display = 'block';
             dragFilterIndex = -1;
             dragging = false;
             dragOriginalParams = null;
-            showPopup(fi);
+            if (graphSelectionClosedPopup) {
+              graphSelectionClosedPopup = false;
+            } else {
+              showPopup(fi);
+            }
           }
         }
         crosshairInfo.style.display = 'none';
@@ -3331,7 +4254,9 @@ lineSvg.style.display = 'block';
           canvas.style.cursor = 'default';
           var fIdx = findFilterIdx(currentData.filters, ind.index, ind.scope);
           if (fIdx >= 0) {
-            postFilterUpdate(ind.index, currentData.filters[fIdx].params, null, null, ind.scope, function () {
+            var paramsChanged = filterParamsDiffer(dragOriginalParams, currentData.filters[fIdx].params);
+            postFilterUpdate(ind.index, currentData.filters[fIdx].params, null, null, ind.scope, function (err) {
+              if (!err && paramsChanged) stopFilterBlink(ind);
               dragOriginalParams = null;
               scheduleInteractionEnd();
             });
@@ -3350,11 +4275,26 @@ lineSvg.style.display = 'block';
       // ========== Touch event handlers ==========
 
       canvas.addEventListener('touchstart', function (e) {
-        if (selectedFilterIndex >= 0) {
-          revertAndClosePopup();
-        }
+        graphSelectionClosedPopup = false;
         var pos = getTouchPos(e);
         var hit = hitTestMarker(pos.x, pos.y, lastResponses);
+        if (popupEl.style.display === 'block') {
+          if (hit < 0) {
+            revertAndClosePopup();
+          } else if (hit === selectedFilterIndex) {
+            return;
+          } else {
+            revertAndClosePopup(true);
+            graphSelectionClosedPopup = true;
+            hit = hitTestMarker(pos.x, pos.y, lastResponses);
+            if (hit >= 0) {
+              legendHighlightedFilter = null;
+              hoveredFilterIndex = -1;
+              selectedFilterIndex = hit;
+              updateLegendSelection(lastResponses.individual[hit], legendEl.style.display === 'flex');
+            }
+          }
+        }
         if (hit < 0) return;
 
         var ind = lastResponses.individual[hit];
@@ -3407,6 +4347,7 @@ lineSvg.style.display = 'block';
           dragFilterIndex = -1;
           var fIdx = findFilterIdx(currentData.filters, ind.index, ind.scope);
           if (fIdx >= 0) {
+            var paramsChanged = filterParamsDiffer(dragOriginalParams, currentData.filters[fIdx].params);
             postFilterUpdate(ind.index, currentData.filters[fIdx].params, null, null, ind.scope, function (err) {
               if (err) {
                 var rIdx = findFilterIdx(currentData.filters, ind.index, ind.scope);
@@ -3414,6 +4355,8 @@ lineSvg.style.display = 'block';
                   currentData.filters[rIdx].params = dragOriginalParams;
                 }
                 renderLocal();
+              } else if (paramsChanged) {
+                stopFilterBlink(ind);
               }
               dragOriginalParams = null;
               scheduleInteractionEnd();
@@ -3423,7 +4366,11 @@ lineSvg.style.display = 'block';
           dragFilterIndex = -1;
           dragging = false;
           dragOriginalParams = null;
-          showPopup(fi);
+          if (graphSelectionClosedPopup) {
+            graphSelectionClosedPopup = false;
+          } else {
+            showPopup(fi);
+          }
         }
         crosshairInfo.style.display = 'none';
       }, { passive: false });
@@ -3504,6 +4451,15 @@ lineSvg.style.display = 'block';
         xhr.send('{}');
       });
 
+      document.addEventListener('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
+        var target = e.target;
+        if (target && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName))) return;
+        if (btnSave.style.display === 'none') return;
+        e.preventDefault();
+        btnSave.click();
+      });
+
       btnReset.addEventListener('click', function () {
         var xhr = new XMLHttpRequest();
         xhr.open('POST', '/api/peq/reset', true);
@@ -3512,6 +4468,7 @@ lineSvg.style.display = 'block';
         xhr.onload = function () {
           if (xhr.status === 200) {
             markSaved();
+            stopFilterBlink();
             showStatus('Reset to saved', 2000);
             // Force re-fetch to update graph with restored data
             interacting = false;
@@ -3536,7 +4493,17 @@ lineSvg.style.display = 'block';
         xhr.onload = function () {
           if (xhr.status === 200) {
             markUnsaved();
-            showStatus('Filter added', 2000);
+            try {
+              var addedFilter = JSON.parse(xhr.responseText);
+              if (!addedFilter || !Number.isSafeInteger(addedFilter.index) ||
+                ['L+R', 'L', 'R'].indexOf(addedFilter.scope) === -1) {
+                throw new Error('Invalid added filter response');
+              }
+              startFilterBlink(addedFilter.index, addedFilter.scope);
+              showStatus('Filter added', 2000);
+            } catch (e) {
+              showStatus('Filter added, but highlight could not be started', 3000);
+            }
             interacting = false;
             fetchAndRender();
           } else {
