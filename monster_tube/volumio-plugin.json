@@ -1,0 +1,37 @@
+{
+  "id": "monster_tube",
+  "version": "2.0.0",
+  "type": "music_service",
+  "function": "monster-tube",
+  "title": "Monster Tube",
+  "description": "Search and play YouTube and Internet Archive from Volumio's search. Internet Archive albums are listed with FLAC first (or MP3, your choice) and stream through a fast local buffer.",
+  "icon": "fa-youtube-play",
+  "changelog": "2.0.0 - Monster Tube for Volumio 4: YouTube, YouTube Music albums, Internet Archive with FLAC first or MP3, fast buffer. Follows Monster Tube 1.3.4.",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0",
+    "api": "1"
+  },
+  "arch": [
+    "armhf",
+    "amd64"
+  ],
+  "permissions": [
+    "ui:toast",
+    "browse-source",
+    "playback"
+  ],
+  "network": [
+    "www.youtube.com",
+    "music.youtube.com",
+    "*.googlevideo.com",
+    "i.ytimg.com",
+    "archive.org",
+    "*.archive.org"
+  ],
+  "system": {
+    "apt": [
+      "python3"
+    ]
+  },
+  "license": "MIT"
+}
