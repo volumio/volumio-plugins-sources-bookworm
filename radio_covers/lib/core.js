@@ -152,15 +152,57 @@ methods.airplay = function (state) {
 	const out = Object.assign({}, state);
 	if (this.setting('split_title', true)) {
 		const names = shownNames(song, found);
-		out.title = names.title;
-		out.artist = names.artist;
+		const station = String(state.album || '').trim();
+		if (station && this.isStationAlbum(station)) {
+			// Radio sent over AirPlay (Music Assistant names the station as album): shown as web radio
+			this.place(out, names.title, names.artist, station);
+			if (this.setting('station_place', 'below') !== 'split') { out.album = ''; }
+		} else {
+			out.title = names.title;
+			out.artist = names.artist;
+		}
 	}
 	if (found && found.url && this.setting('covers', true)) {
 		out.albumart = found.url;
 	} else if (!this.cache.has(key) && this.setting('covers', true)) {
-		this.find(key, song, state.title, orderKey);
+		this.find(key, song, state.title, orderKey, state.album);
 	}
 	return out;
+};
+
+// Is this AirPlay "album" a radio station? Music Assistant sends the station's name as album, an
+// iPhone the real album. The catalogue tells: when the songs it finds keep coming from other
+// albums than the one sent, the "album" is a station. Learned like the order, kept in the settings.
+methods.albumStats = function () {
+	if (!this.albums) {
+		this.albums = new Map();
+		try {
+			const saved = JSON.parse((this.config && this.config.get('airplay_albums')) || '{}');
+			for (const [k, v] of Object.entries(saved)) {
+				if (v && Number.isInteger(v.same) && Number.isInteger(v.other)) { this.albums.set(k, { same: v.same, other: v.other }); }
+			}
+		} catch (e) { /* none saved yet */ }
+	}
+	return this.albums;
+};
+
+methods.isStationAlbum = function (album) {
+	const a = this.albumStats().get(album);
+	const total = a ? a.same + a.other : 0;
+	return total >= ORDER_MIN && a.other / total >= ORDER_SHARE;
+};
+
+methods.learnAlbum = function (album, hit) {
+	album = String(album || '').trim();
+	if (!album || !hit.album) { return; }
+	const stats = this.albumStats();
+	const a = stats.get(album) || { same: 0, other: 0 };
+	if (near(hit.album, album)) { a.same++; } else { a.other++; }
+	if (a.same + a.other > 40) { a.same = Math.floor(a.same / 2); a.other = Math.floor(a.other / 2); }
+	stats.delete(album);
+	stats.set(album, a);
+	while (stats.size > ORDERS_MAX) { stats.delete(stats.keys().next().value); }
+	try { if (this.config) { this.config.set('airplay_albums', JSON.stringify(Object.fromEntries(stats))); } } catch (e) { /* kept in memory */ }
 };
 
 // Title, artist and station where the setting wants them
@@ -179,13 +221,16 @@ methods.place = function (out, title, artist, station) {
 };
 
 // Look the cover up once per song; when found while the song still plays, push the state again
-methods.find = function (key, song, raw, orderKey) {
+methods.find = function (key, song, raw, orderKey, airplayAlbum) {
 	if (this.pending.has(key)) { return; }
 	const self = this;
 	const p = lookupCover(cleanForSearch(song.artist), cleanForSearch(song.title))
 		.then(function (hit) {
 			self.remember(key, hit);
-			if (hit) { self.learnOrder(orderKey, song, hit); }
+			if (hit) {
+				self.learnOrder(orderKey, song, hit);
+				if (airplayAlbum !== undefined) { self.learnAlbum(airplayAlbum, hit); }
+			}
 			self.logger.info('[RadioCovers] ' + (hit ? hit.source + ': "' + hit.artist + ' - ' + hit.title + '" (' + hit.album + ')' : 'no cover for "' + raw + '"'));
 			const now = self.original ? self.original.get.call(self.commandRouter) : null;
 			if (hit && now && now.title === raw && self.commandRouter.stateMachine) {

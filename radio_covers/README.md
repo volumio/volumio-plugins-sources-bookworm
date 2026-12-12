@@ -25,7 +25,11 @@ Volumio shows a web radio stream with the station logo and the stream title as i
 and title (Volumio itself looks one up by artist and album, which a radio stream sent over
 AirPlay usually lacks), names in capitals are tidied, and a "Title - ARTIST" radio title that
 the sender split the wrong way round (Music Assistant does with Qmusic) is swapped back.
-Volumio's own cover stays when none is found.
+Volumio's own cover stays when none is found. Radio sent over AirPlay is shown like web radio,
+"Title - Artist" with the station below, once the plugin knows the sender's "album" is a
+station: Music Assistant sends the station's name as album, so when the songs the catalogue
+finds keep coming from other albums (three, 80 %), that "album" is taken as a station. An
+iPhone playing a real album is left as it is.
 
 **Each station's order is learned.** Most stations send "Artist - Title"; some send it the
 other way round (Qmusic NL and Joe NL send "Title - ARTIST"). Until it knows a station, the

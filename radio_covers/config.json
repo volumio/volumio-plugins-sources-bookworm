@@ -14,5 +14,9 @@
 	"station_orders": {
 		"type": "string",
 		"value": "{}"
+	},
+	"airplay_albums": {
+		"type": "string",
+		"value": "{}"
 	}
 }
