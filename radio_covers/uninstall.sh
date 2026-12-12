@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/bin/sh
+set -e
 
-echo "Done"
+echo "Radio Covers: nothing to remove"
 echo "pluginuninstallend"
