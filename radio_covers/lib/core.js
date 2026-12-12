@@ -143,7 +143,8 @@ methods.transform = function (state) {
 methods.airplay = function (state) {
 	const artist = String(state.artist || '').trim();
 	const title = String(state.title || '').trim();
-	if (!artist || !title || isAdBreak(title) || isAdBreak(artist)) { return state; }
+	if (isAdBreak(title) || isAdBreak(artist)) { return this.airplayAdBreak(state); }
+	if (!artist || !title) { return state; }
 	const asSent = { artist: niceCase(artist), title: niceCase(title), guessed: false };
 	const orderKey = state.album ? 'airplay:' + String(state.album).trim() : '';
 	const song = this.inOrder(isUpper(title) && !isUpper(artist) ? swapped(asSent) : asSent, orderKey);
@@ -168,6 +169,23 @@ methods.airplay = function (state) {
 		out.albumart = found.url;
 	} else if (!this.cache.has(key) && this.setting('covers', true)) {
 		this.find(key, song, state.title, orderKey, state.album);
+	}
+	return out;
+};
+
+// An ad break sent over AirPlay: Music Assistant sends the cue name ("dynamic_break_1") as title
+// and keeps the previous song's artist. Shown as for web radio: "Ad break", with the station below
+// once the "album" is known to be a station, and no stale artist. Volumio's cover stays.
+methods.airplayAdBreak = function (state) {
+	if (!this.setting('split_title', true)) { return state; }
+	const out = Object.assign({}, state);
+	const station = String(state.album || '').trim();
+	if (station && this.isStationAlbum(station)) {
+		this.place(out, AD_BREAK, '', station);
+		if (this.setting('station_place', 'below') !== 'split') { out.album = ''; }
+	} else {
+		out.title = AD_BREAK;
+		out.artist = '';
 	}
 	return out;
 };
