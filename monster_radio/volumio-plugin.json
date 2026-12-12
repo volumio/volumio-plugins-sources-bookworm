@@ -1,0 +1,30 @@
+{
+  "id": "monster_radio",
+  "version": "1.0.3",
+  "type": "music_service",
+  "function": "monster-radio",
+  "title": "Monster Radio",
+  "description": "Web radios that broadcast in FLAC, lossless. Stations come from Radio Browser, the free community directory of web radios, and are grouped by recommended, most voted, Hi-Res, genre and country.",
+  "icon": "fa-podcast",
+  "changelog": "1.0.3 - Shows the stream quality (FLAC, bit, kHz) while playing. 1.0.2 - Full list of 74 verified FLAC radios. 1.0.1 - An empty list says why. 1.0.0 - First release.",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0",
+    "api": "1"
+  },
+  "arch": [
+    "armhf",
+    "amd64"
+  ],
+  "permissions": [
+    "ui:toast",
+    "browse-source",
+    "playback"
+  ],
+  "network": [
+    "de1.api.radio-browser.info",
+    "de2.api.radio-browser.info",
+    "fi1.api.radio-browser.info",
+    "nl1.api.radio-browser.info"
+  ],
+  "license": "MIT"
+}
