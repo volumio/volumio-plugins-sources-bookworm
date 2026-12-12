@@ -10,5 +10,9 @@
 	"station_place": {
 		"type": "string",
 		"value": "below"
+	},
+	"station_orders": {
+		"type": "string",
+		"value": "{}"
 	}
 }

@@ -17,6 +17,17 @@ const AD_BREAK = 'Ad break';
 
 const CACHE_MAX = 300;
 
+// The order a station sends ("Artist - Title" or the other way round) counts once this many songs
+// the catalogue confirmed agree, at least ORDER_SHARE of them
+const ORDER_MIN = 3;
+const ORDER_SHARE = 0.8;
+const ORDERS_MAX = 200;
+
+const near = (x, y) => { const p = norm(x), q = norm(y); return !!p && !!q && (p.includes(q) || q.includes(p)); };
+
+// The song the other way round: artist and title swapped, a name in capitals tidied
+const swapped = (song) => ({ artist: niceCase(song.title), title: song.artist, guessed: !song.guessed });
+
 // Methods of the plugin instance (this = the plugin)
 const methods = {};
 
@@ -39,7 +50,6 @@ function isAirPlay(state) {
 function shownNames(song, found) {
 	if (!found) { return { title: song.title, artist: song.artist }; }
 	const same = (x, y) => norm(x) === norm(y);
-	const near = (x, y) => { const p = norm(x), q = norm(y); return !!p && !!q && (p.includes(q) || q.includes(p)); };
 	// The catalogue matched the other order: the guess was wrong
 	const swapped = !near(found.artist, song.artist) && near(found.artist, song.title);
 	const title = swapped ? song.artist : song.title;
@@ -102,8 +112,10 @@ methods.transform = function (state) {
 			this.place(out, isAdBreak(raw) ? AD_BREAK : raw, '', station);
 			return out;
 		}
-		const song = splitStreamTitle(raw);
-		if (!song) { return state; }
+		const split = splitStreamTitle(raw);
+		if (!split) { return state; }
+		const orderKey = 'radio:' + (station || state.uri || '');
+		const song = this.inOrder(split, orderKey);
 		const key = (cleanForSearch(song.artist) + '|' + cleanForSearch(song.title)).toLowerCase();
 		const found = this.cache.get(key);
 		if (this.setting('split_title', true)) {
@@ -114,7 +126,7 @@ methods.transform = function (state) {
 		if (found && found.url && this.setting('covers', true)) {
 			out.albumart = found.url;
 		} else if (!this.cache.has(key) && this.setting('covers', true)) {
-			this.find(key, song, raw);
+			this.find(key, song, raw, orderKey);
 		}
 		return out;
 	} catch (e) {
@@ -132,10 +144,9 @@ methods.airplay = function (state) {
 	const artist = String(state.artist || '').trim();
 	const title = String(state.title || '').trim();
 	if (!artist || !title || isAdBreak(title) || isAdBreak(artist)) { return state; }
-	const swapped = isUpper(title) && !isUpper(artist);
-	const song = swapped
-		? { artist: niceCase(title), title: artist, guessed: true }
-		: { artist: niceCase(artist), title: niceCase(title), guessed: false };
+	const asSent = { artist: niceCase(artist), title: niceCase(title), guessed: false };
+	const orderKey = state.album ? 'airplay:' + String(state.album).trim() : '';
+	const song = this.inOrder(isUpper(title) && !isUpper(artist) ? swapped(asSent) : asSent, orderKey);
 	const key = (cleanForSearch(song.artist) + '|' + cleanForSearch(song.title)).toLowerCase();
 	const found = this.cache.get(key);
 	const out = Object.assign({}, state);
@@ -147,7 +158,7 @@ methods.airplay = function (state) {
 	if (found && found.url && this.setting('covers', true)) {
 		out.albumart = found.url;
 	} else if (!this.cache.has(key) && this.setting('covers', true)) {
-		this.find(key, song, state.title);
+		this.find(key, song, state.title, orderKey);
 	}
 	return out;
 };
@@ -168,12 +179,13 @@ methods.place = function (out, title, artist, station) {
 };
 
 // Look the cover up once per song; when found while the song still plays, push the state again
-methods.find = function (key, song, raw) {
+methods.find = function (key, song, raw, orderKey) {
 	if (this.pending.has(key)) { return; }
 	const self = this;
 	const p = lookupCover(cleanForSearch(song.artist), cleanForSearch(song.title))
 		.then(function (hit) {
 			self.remember(key, hit);
+			if (hit) { self.learnOrder(orderKey, song, hit); }
 			self.logger.info('[RadioCovers] ' + (hit ? hit.source + ': "' + hit.artist + ' - ' + hit.title + '" (' + hit.album + ')' : 'no cover for "' + raw + '"'));
 			const now = self.original ? self.original.get.call(self.commandRouter) : null;
 			if (hit && now && now.title === raw && self.commandRouter.stateMachine) {
@@ -184,6 +196,55 @@ methods.find = function (key, song, raw) {
 		.catch(function (e) { self.logger.error('[RadioCovers] lookup: ' + e.message); })
 		.then(function () { self.pending.delete(key); });
 	this.pending.set(key, p);
+};
+
+// Per station: how often the catalogue found the song as sent (artist where the station puts the
+// artist) and how often the other way round. Kept in the plugin's settings, so it survives restarts.
+methods.orderStats = function () {
+	if (!this.orders) {
+		this.orders = new Map();
+		try {
+			const saved = JSON.parse((this.config && this.config.get('station_orders')) || '{}');
+			for (const [k, v] of Object.entries(saved)) {
+				if (v && Number.isInteger(v.asSent) && Number.isInteger(v.reversed)) { this.orders.set(k, { asSent: v.asSent, reversed: v.reversed }); }
+			}
+		} catch (e) { /* none saved yet */ }
+	}
+	return this.orders;
+};
+
+// 'asSent', 'reversed', or null while the station has too few confirmed songs or mixes both
+methods.learnedOrder = function (orderKey) {
+	const o = orderKey ? this.orderStats().get(orderKey) : null;
+	const total = o ? o.asSent + o.reversed : 0;
+	if (total < ORDER_MIN) { return null; }
+	if (o.reversed / total >= ORDER_SHARE) { return 'reversed'; }
+	if (o.asSent / total >= ORDER_SHARE) { return 'asSent'; }
+	return null;
+};
+
+// The song in the station's learned order; the guess from capitals until that is known.
+// song.guessed says whether its artist and title are the other way round from what was sent.
+methods.inOrder = function (song, orderKey) {
+	const order = this.learnedOrder(orderKey);
+	if ((order === 'reversed' && !song.guessed) || (order === 'asSent' && song.guessed)) { return swapped(song); }
+	return song;
+};
+
+methods.learnOrder = function (orderKey, song, hit) {
+	if (!orderKey) { return; }
+	const artistFits = near(hit.artist, song.artist), titleFits = near(hit.artist, song.title);
+	if (artistFits === titleFits) { return; } // not telling
+	const reversed = artistFits ? song.guessed : !song.guessed;
+	const stats = this.orderStats();
+	const o = stats.get(orderKey) || { asSent: 0, reversed: 0 };
+	if (reversed) { o.reversed++; } else { o.asSent++; }
+	// Recent behaviour counts: halve old counts now and then, so a station that changes is relearned
+	if (o.asSent + o.reversed > 40) { o.asSent = Math.floor(o.asSent / 2); o.reversed = Math.floor(o.reversed / 2); }
+	stats.delete(orderKey);
+	stats.set(orderKey, o);
+	while (stats.size > ORDERS_MAX) { stats.delete(stats.keys().next().value); }
+	try { if (this.config) { this.config.set('station_orders', JSON.stringify(Object.fromEntries(stats))); } } catch (e) { /* kept in memory */ }
 };
 
 methods.remember = function (key, hit) {

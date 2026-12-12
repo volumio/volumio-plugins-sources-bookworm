@@ -27,6 +27,15 @@ AirPlay usually lacks), names in capitals are tidied, and a "Title - ARTIST" rad
 the sender split the wrong way round (Music Assistant does with Qmusic) is swapped back.
 Volumio's own cover stays when none is found.
 
+**Each station's order is learned.** Most stations send "Artist - Title"; some send it the
+other way round (Qmusic NL and Joe NL send "Title - ARTIST"). Until it knows a station, the
+plugin guesses from capitals. Every song the catalogue finds shows which part was the artist,
+so the plugin counts per station (and per AirPlay sender's album, i.e. the station Music
+Assistant names) which way round it sends; from three confirmed songs that agree for at least
+80 %, it puts every song of that station in that order, also the ones it cannot find. What it
+learned is kept in the plugin's settings and survives restarts; recent songs weigh more, so a
+station that changes is learned again.
+
 Only the artist and title of the song leave the player, to iTunes and Deezer; no account or
 key is needed. Both can be switched off in the plugin's settings (*Album cover of the song*,
 *Tidy title*, *Station name*), and *Look covers up again* forgets the covers found.
