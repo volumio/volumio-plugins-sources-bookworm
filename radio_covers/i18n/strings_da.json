@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Webradio"
+	},
+	"SAVE": "Gem",
+	"COVERS": {
+		"LABEL": "Albumcover for sangen",
+		"DOC": "Vis albumcoveret for den sang, der spiller, i stedet for stationens logo. Kun kunstner og titel sendes til iTunes eller Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Pæn titel",
+		"DOC": "Vis streamtitlen som \"Titel - Kunstner\" i den rigtige rækkefølge og stavemåde (også for stationer, der sender \"Titel - KUNSTNER\"), med stationens navn."
+	},
+	"CLEAR": {
+		"LABEL": "Søg covers igen",
+		"DOC": "Glem de covers, der er fundet indtil nu."
+	},
+	"STATION": {
+		"LABEL": "Stationsnavn",
+		"DOC": "\"Under sangen\": \"Titel - Kunstner\" med stationen på linjen nedenunder, hvor Volumio selv viser en stations navn. \"Titel og kunstner hver for sig\": stationen som album. Under reklamer er titlen \"Ad break\", som Volumio selv viser.",
+		"BELOW": "Under sangen",
+		"SPLIT": "Titel og kunstner hver for sig"
+	}
+}

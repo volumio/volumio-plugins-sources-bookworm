@@ -1,0 +1,22 @@
+{
+	"covers": {
+		"type": "boolean",
+		"value": true
+	},
+	"split_title": {
+		"type": "boolean",
+		"value": true
+	},
+	"station_place": {
+		"type": "string",
+		"value": "below"
+	},
+	"station_orders": {
+		"type": "string",
+		"value": "{}"
+	},
+	"airplay_albums": {
+		"type": "string",
+		"value": "{}"
+	}
+}

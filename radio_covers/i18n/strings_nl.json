@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Radio Covers"
+	},
+	"SECTION": {
+		"LABEL": "Webradio"
+	},
+	"SAVE": "Opslaan",
+	"COVERS": {
+		"LABEL": "Albumhoes van het nummer",
+		"DOC": "Toon de albumhoes van het nummer dat speelt in plaats van het zenderlogo. Alleen artiest en titel gaan naar iTunes of Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Titel netjes",
+		"DOC": "Toon de streamtitel als \"Titel - Artiest\" in de goede volgorde en schrijfwijze (ook bij zenders die \"Titel - ARTIEST\" sturen), met de zendernaam."
+	},
+	"CLEAR": {
+		"LABEL": "Hoezen opnieuw zoeken",
+		"DOC": "Vergeet de hoezen die tot nu toe gevonden zijn."
+	},
+	"STATION": {
+		"LABEL": "Zendernaam",
+		"DOC": "\"Onder het nummer\": \"Titel - Artiest\" met de zender op de regel eronder, waar Volumio zelf een zendernaam toont. \"Titel en artiest apart\": de zender als album. Tijdens reclame is de titel \"Ad break\", zoals Volumio zelf.",
+		"BELOW": "Onder het nummer",
+		"SPLIT": "Titel en artiest apart"
+	}
+}
