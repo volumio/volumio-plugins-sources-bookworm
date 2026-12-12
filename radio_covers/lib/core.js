@@ -150,6 +150,8 @@ methods.airplay = function (state) {
 	const key = (cleanForSearch(song.artist) + '|' + cleanForSearch(song.title)).toLowerCase();
 	const found = this.cache.get(key);
 	const out = Object.assign({}, state);
+	// Both fields as sent: the artist is one of them, which one does not matter for "do they change"
+	this.noteAlbumArtist(state.album, isUpper(title) && !isUpper(artist) ? title : artist);
 	if (this.setting('split_title', true)) {
 		const names = shownNames(song, found);
 		const station = String(state.album || '').trim();
@@ -179,30 +181,56 @@ methods.albumStats = function () {
 		try {
 			const saved = JSON.parse((this.config && this.config.get('airplay_albums')) || '{}');
 			for (const [k, v] of Object.entries(saved)) {
-				if (v && Number.isInteger(v.same) && Number.isInteger(v.other)) { this.albums.set(k, { same: v.same, other: v.other }); }
+				if (v && Number.isInteger(v.same) && Number.isInteger(v.other)) {
+					this.albums.set(k, { same: v.same, other: v.other, artists: Array.isArray(v.artists) ? v.artists.filter((x) => typeof x === 'string').slice(0, 5) : [] });
+				}
 			}
 		} catch (e) { /* none saved yet */ }
 	}
 	return this.albums;
 };
 
+// Two signals: the "album" stays while the artists change (three different artists under it, and
+// the catalogue never found a song on it, which a compilation from an iPhone would show), or the
+// songs the catalogue finds keep coming from other albums
 methods.isStationAlbum = function (album) {
 	const a = this.albumStats().get(album);
-	const total = a ? a.same + a.other : 0;
+	if (!a) { return false; }
+	if (a.artists.length >= ORDER_MIN && a.same === 0) { return true; }
+	const total = a.same + a.other;
 	return total >= ORDER_MIN && a.other / total >= ORDER_SHARE;
+};
+
+// Each song under an AirPlay "album": remember its artist (up to five different ones)
+methods.noteAlbumArtist = function (album, artist) {
+	album = String(album || '').trim();
+	const who = norm(artist);
+	if (!album || !who) { return; }
+	const stats = this.albumStats();
+	const a = stats.get(album) || { same: 0, other: 0, artists: [] };
+	if (a.artists.includes(who) || a.artists.length >= 5) { if (!stats.has(album)) { stats.set(album, a); } return; }
+	a.artists.push(who);
+	stats.delete(album);
+	stats.set(album, a);
+	this.saveAlbums();
+};
+
+methods.saveAlbums = function () {
+	const stats = this.albumStats();
+	while (stats.size > ORDERS_MAX) { stats.delete(stats.keys().next().value); }
+	try { if (this.config) { this.config.set('airplay_albums', JSON.stringify(Object.fromEntries(stats))); } } catch (e) { /* kept in memory */ }
 };
 
 methods.learnAlbum = function (album, hit) {
 	album = String(album || '').trim();
 	if (!album || !hit.album) { return; }
 	const stats = this.albumStats();
-	const a = stats.get(album) || { same: 0, other: 0 };
+	const a = stats.get(album) || { same: 0, other: 0, artists: [] };
 	if (near(hit.album, album)) { a.same++; } else { a.other++; }
 	if (a.same + a.other > 40) { a.same = Math.floor(a.same / 2); a.other = Math.floor(a.other / 2); }
 	stats.delete(album);
 	stats.set(album, a);
-	while (stats.size > ORDERS_MAX) { stats.delete(stats.keys().next().value); }
-	try { if (this.config) { this.config.set('airplay_albums', JSON.stringify(Object.fromEntries(stats))); } } catch (e) { /* kept in memory */ }
+	this.saveAlbums();
 };
 
 // Title, artist and station where the setting wants them

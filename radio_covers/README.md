@@ -27,9 +27,10 @@ AirPlay usually lacks), names in capitals are tidied, and a "Title - ARTIST" rad
 the sender split the wrong way round (Music Assistant does with Qmusic) is swapped back.
 Volumio's own cover stays when none is found. Radio sent over AirPlay is shown like web radio,
 "Title - Artist" with the station below, once the plugin knows the sender's "album" is a
-station: Music Assistant sends the station's name as album, so when the songs the catalogue
-finds keep coming from other albums (three, 80 %), that "album" is taken as a station. An
-iPhone playing a real album is left as it is.
+station: Music Assistant sends the station's name as album. Two signals tell: the "album" stays
+while the artists change (three different artists under it, unless the catalogue found a song
+on that very album, as with a compilation), or the songs the catalogue finds keep coming from
+other albums (three, 80 %). An iPhone playing a real album is left as it is.
 
 **Each station's order is learned.** Most stations send "Artist - Title"; some send it the
 other way round (Qmusic NL and Joe NL send "Title - ARTIST"). Until it knows a station, the
