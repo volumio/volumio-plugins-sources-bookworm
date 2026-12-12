@@ -1,6 +1,6 @@
 {
   "name": "peppymeterbasic",
-  "version": "0.0.2",
+  "version": "1.0.9",
   "description": "Basic Peppy-meter for Volumio",
   "main": "index.js",
   "scripts": {
@@ -15,7 +15,7 @@
     "os": [
       "bookworm"
     ],
-    "changelog": "bookworm version",
+    "changelog": "DSD, youtube fix",
     "details": "Easy install Basic-Peppy-meter",
     "architectures": [
       "armhf",
@@ -27,11 +27,11 @@
     "child_process": "*",
     "fs-extra": "*",
     "kew": "*",
-    "socket.io-client": "2.4.0",
+    "socket.io-client": "2.3.0",
     "v-conf": "*"
   },
   "engines": {
     "node": ">=20",
-    "volumio": ">=0"
+    "volumio": ">=4"
   }
 }

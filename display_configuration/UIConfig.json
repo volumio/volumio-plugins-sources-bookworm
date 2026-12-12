@@ -1,0 +1,543 @@
+{
+  "page": {
+    "label": "TRANSLATE.DISPLAY_CONFIGURATION.PLUGIN_NAME"
+  },
+  "sections": [
+    {
+      "id": "profiles",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILES_SECTION",
+      "icon": "fa-list",
+      "description": "",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "saveProfiles"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.SAVE_APPLY",
+        "data": [
+          "active_profile",
+          "profile_action",
+          "profile_name",
+          "profile_mode"
+        ]
+      },
+      "content": [
+        {
+          "id": "active_profile",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_DOC",
+          "value": {
+            "value": "default",
+            "label": "default"
+          },
+          "options": [
+            {
+              "value": "default",
+              "label": "default"
+            }
+          ]
+        },
+        {
+          "id": "profile_action",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_ACTION",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_ACTION_DOC",
+          "value": {
+            "value": "use",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_USE"
+          },
+          "options": [
+            {
+              "value": "use",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_USE"
+            },
+            {
+              "value": "copy",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_COPY"
+            },
+            {
+              "value": "rename",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_RENAME"
+            },
+            {
+              "value": "delete",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_DELETE"
+            }
+          ]
+        },
+        {
+          "id": "profile_name",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_NAME",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_NAME_DOC",
+          "value": "",
+          "attributes": [
+            {
+              "placeholder": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_NAME_PLACEHOLDER"
+            },
+            {
+              "maxlength": 40
+            }
+          ]
+        },
+        {
+          "id": "profile_mode",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_MODE",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.PROFILE_MODE_DOC",
+          "value": {
+            "value": "manual",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.MODE_MANUAL"
+          },
+          "options": [
+            {
+              "value": "manual",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.MODE_MANUAL"
+            },
+            {
+              "value": "follow",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.MODE_FOLLOW"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.INPUTS_SECTION",
+      "icon": "fa-hand-pointer-o",
+      "description": "TRANSLATE.DISPLAY_CONFIGURATION.INPUTS_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "saveInputs"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.SAVE_APPLY",
+        "data": []
+      },
+      "content": []
+    },
+    {
+      "id": "boot",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.BOOT_SECTION",
+      "icon": "fa-power-off",
+      "description": "TRANSLATE.DISPLAY_CONFIGURATION.BOOT_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "saveBoot"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.SAVE_APPLY",
+        "data": [
+          "console",
+          "splash"
+        ]
+      },
+      "content": [
+        {
+          "id": "console",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.BOOT_CONSOLE",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.BOOT_CONSOLE_DOC",
+          "value": {
+            "value": "follow",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.FOLLOW_SCREEN"
+          },
+          "options": [
+            {
+              "value": "follow",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.FOLLOW_SCREEN"
+            },
+            {
+              "value": "normal",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_NORMAL"
+            },
+            {
+              "value": "right",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_RIGHT"
+            },
+            {
+              "value": "inverted",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_INVERTED"
+            },
+            {
+              "value": "left",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_LEFT"
+            }
+          ]
+        },
+        {
+          "id": "splash",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.BOOT_SPLASH",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.BOOT_SPLASH_DOC",
+          "value": {
+            "value": "follow",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.FOLLOW_SCREEN"
+          },
+          "options": [
+            {
+              "value": "follow",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.FOLLOW_SCREEN"
+            },
+            {
+              "value": "normal",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_NORMAL"
+            },
+            {
+              "value": "right",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_RIGHT"
+            },
+            {
+              "value": "inverted",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_INVERTED"
+            },
+            {
+              "value": "left",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.ORIENT_LEFT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screensaver",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_SECTION",
+      "icon": "fa-moon-o",
+      "description": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "saveScreensaver"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.SAVE_APPLY",
+        "data": [
+          "screensaver_type",
+          "screensaver_timeout",
+          "not_while_playing",
+          "hide_cursor",
+          "brightness"
+        ]
+      },
+      "content": [
+        {
+          "id": "screensaver_type",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_TYPE",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_TYPE_DOC",
+          "value": {
+            "value": "dpms",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_DPMS"
+          },
+          "options": [
+            {
+              "value": "dpms",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_DPMS"
+            },
+            {
+              "value": "xscreensaver",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_XSCREENSAVER"
+            },
+            {
+              "value": "off",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_OFF"
+            }
+          ]
+        },
+        {
+          "id": "screensaver_timeout",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_TIMEOUT",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.SCREENSAVER_TIMEOUT_DOC",
+          "value": 120,
+          "attributes": [
+            {
+              "placeholder": "120"
+            },
+            {
+              "maxlength": 5
+            },
+            {
+              "min": 0
+            },
+            {
+              "max": 86400
+            }
+          ]
+        },
+        {
+          "id": "not_while_playing",
+          "element": "switch",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.NOT_WHILE_PLAYING",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.NOT_WHILE_PLAYING_DOC",
+          "value": true
+        },
+        {
+          "id": "xscreensaver_settings",
+          "element": "button",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.XSCREENSAVER_SETTINGS",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.XSCREENSAVER_SETTINGS_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "user_interface/display_configuration",
+            "method": "openScreensaverSettings",
+            "data": []
+          },
+          "visibleIf": {
+            "field": "screensaver_type",
+            "value": "xscreensaver"
+          }
+        },
+        {
+          "id": "hide_cursor",
+          "element": "switch",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.HIDE_CURSOR",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.HIDE_CURSOR_DOC",
+          "value": false
+        },
+        {
+          "id": "brightness",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.BRIGHTNESS",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.BRIGHTNESS_DOC",
+          "value": 100,
+          "attributes": [
+            {
+              "placeholder": "100"
+            },
+            {
+              "maxlength": 3
+            },
+            {
+              "min": 1
+            },
+            {
+              "max": 100
+            }
+          ]
+        },
+        {
+          "id": "screen_off",
+          "element": "button",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.SCREEN_OFF",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.SCREEN_OFF_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "user_interface/display_configuration",
+            "method": "screenOff",
+            "data": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "virtual",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.VIRTUAL_SECTION",
+      "icon": "fa-cube",
+      "description": "",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "saveVirtual"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.SAVE_APPLY",
+        "data": [
+          "virtual_enabled",
+          "virtual_resolution"
+        ]
+      },
+      "content": [
+        {
+          "id": "virtual_enabled",
+          "element": "switch",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.VIRTUAL_ENABLED",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.VIRTUAL_ENABLED_DOC",
+          "value": false
+        },
+        {
+          "id": "virtual_resolution",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.VIRTUAL_RESOLUTION",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.VIRTUAL_RESOLUTION_DOC",
+          "value": {
+            "value": "1280x720",
+            "label": "1280x720"
+          },
+          "options": [
+            {
+              "value": "1280x720",
+              "label": "1280x720"
+            }
+          ],
+          "visibleIf": {
+            "field": "virtual_enabled",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_SECTION",
+      "icon": "fa-save",
+      "description": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "runBackup"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_RUN",
+        "data": [
+          "backup_action",
+          "backup_name",
+          "selected_backup"
+        ]
+      },
+      "content": [
+        {
+          "id": "backup_action",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_ACTION",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_ACTION_DOC",
+          "value": {
+            "value": "create",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_CREATE"
+          },
+          "options": [
+            {
+              "value": "create",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_CREATE"
+            },
+            {
+              "value": "restore",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_RESTORE"
+            },
+            {
+              "value": "delete",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_DELETE"
+            },
+            {
+              "value": "reset",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_RESET"
+            }
+          ]
+        },
+        {
+          "id": "backup_name",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_NAME",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_NAME_DOC",
+          "value": "",
+          "attributes": [
+            {
+              "placeholder": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_NAME_PLACEHOLDER"
+            },
+            {
+              "maxlength": 40
+            }
+          ],
+          "visibleIf": {
+            "field": "backup_action",
+            "value": "create"
+          }
+        },
+        {
+          "id": "selected_backup",
+          "element": "select",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_SELECTED",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_SELECTED_DOC",
+          "value": {
+            "value": "",
+            "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_NONE_YET"
+          },
+          "options": [
+            {
+              "value": "",
+              "label": "TRANSLATE.DISPLAY_CONFIGURATION.BACKUP_NONE_YET"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "element": "section",
+      "label": "TRANSLATE.DISPLAY_CONFIGURATION.MAINTENANCE_SECTION",
+      "icon": "fa-wrench",
+      "description": "TRANSLATE.DISPLAY_CONFIGURATION.MAINTENANCE_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/display_configuration",
+        "method": "saveMaintenance"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.DISPLAY_CONFIGURATION.SAVE",
+        "data": [
+          "debug"
+        ]
+      },
+      "content": [
+        {
+          "id": "debug",
+          "element": "switch",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.DEBUG",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.DEBUG_DOC",
+          "value": false
+        },
+        {
+          "id": "apply_now",
+          "element": "button",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.APPLY_NOW",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.APPLY_NOW_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "user_interface/display_configuration",
+            "method": "applyNow",
+            "data": []
+          }
+        },
+        {
+          "id": "restart_kiosk",
+          "element": "button",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.RESTART_KIOSK",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.RESTART_KIOSK_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "user_interface/display_configuration",
+            "method": "restartKiosk",
+            "data": []
+          }
+        },
+        {
+          "id": "diagnostics",
+          "element": "button",
+          "label": "TRANSLATE.DISPLAY_CONFIGURATION.DIAGNOSTICS",
+          "doc": "TRANSLATE.DISPLAY_CONFIGURATION.DIAGNOSTICS_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "user_interface/display_configuration",
+            "method": "generateDiagnostics",
+            "data": []
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,608 @@
+{
+  "page": {
+    "label": "TRANSLATE.MPDOUTPUT.PAGE_TITLE"
+  },
+  "sections": [
+    {
+      "id": "http_section",
+      "element": "section",
+      "label": "TRANSLATE.MPDOUTPUT.HTTP_SECTION",
+      "icon": "fa-rss",
+      "description": "TRANSLATE.MPDOUTPUT.HTTP_SECTION_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "audio_interface/mpdoutput",
+        "method": "updateConfig"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.MPDOUTPUT.SAVE",
+        "data": [
+          "httpstream",
+          "servername",
+          "encoder",
+          "bitrate",
+          "format",
+          "portn",
+          "httpadd",
+          "max_clients",
+          "httpgenre",
+          "httpwebsite"
+        ]
+      },
+      "content": [
+        {
+          "id": "httpstream",
+          "element": "switch",
+          "label": "TRANSLATE.MPDOUTPUT.HTTP_ENABLE",
+          "doc": "TRANSLATE.MPDOUTPUT.HTTP_ENABLE_DESC",
+          "value": false
+        },
+        {
+          "id": "servername",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.SERVERNAME",
+          "doc": "TRANSLATE.MPDOUTPUT.SERVERNAME_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "httpstream",
+            "value": true
+          }
+        },
+        {
+          "id": "encoder",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.ENCODER",
+          "doc": "TRANSLATE.MPDOUTPUT.ENCODER_HTTP_DESC",
+          "value": {
+            "value": "lame",
+            "label": "MP3 (lame)"
+          },
+          "options": [
+            {
+              "value": "lame",
+              "label": "MP3 (lame)"
+            },
+            {
+              "value": "vorbis",
+              "label": "Ogg Vorbis"
+            },
+            {
+              "value": "opus",
+              "label": "Ogg Opus"
+            },
+            {
+              "value": "flac",
+              "label": "FLAC (lossless)"
+            }
+          ],
+          "visibleIf": {
+            "field": "httpstream",
+            "value": true
+          }
+        },
+        {
+          "id": "bitrate",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.BITRATE",
+          "doc": "TRANSLATE.MPDOUTPUT.BITRATE_DESC",
+          "value": {
+            "value": "320",
+            "label": "320 kbit/s"
+          },
+          "options": [
+            {
+              "value": "96",
+              "label": "96 kbit/s"
+            },
+            {
+              "value": "128",
+              "label": "128 kbit/s"
+            },
+            {
+              "value": "160",
+              "label": "160 kbit/s"
+            },
+            {
+              "value": "192",
+              "label": "192 kbit/s"
+            },
+            {
+              "value": "256",
+              "label": "256 kbit/s"
+            },
+            {
+              "value": "320",
+              "label": "320 kbit/s"
+            }
+          ],
+          "visibleIf": {
+            "field": "httpstream",
+            "value": true
+          }
+        },
+        {
+          "id": "format",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.FORMAT",
+          "doc": "TRANSLATE.MPDOUTPUT.FORMAT_DESC",
+          "value": {
+            "value": "44100:16:2",
+            "label": "44.1 kHz, 16 bit, stereo"
+          },
+          "options": [
+            {
+              "value": "44100:16:1",
+              "label": "44.1 kHz, 16 bit, mono"
+            },
+            {
+              "value": "44100:16:2",
+              "label": "44.1 kHz, 16 bit, stereo"
+            },
+            {
+              "value": "48000:16:1",
+              "label": "48 kHz, 16 bit, mono"
+            },
+            {
+              "value": "48000:16:2",
+              "label": "48 kHz, 16 bit, stereo"
+            },
+            {
+              "value": "48000:24:2",
+              "label": "48 kHz, 24 bit, stereo"
+            }
+          ],
+          "visibleIf": {
+            "field": "httpstream",
+            "value": true
+          }
+        },
+        {
+          "id": "portn",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.HTTP_PORT",
+          "doc": "TRANSLATE.MPDOUTPUT.HTTP_PORT_DESC",
+          "value": "8000",
+          "visibleIf": {
+            "field": "httpstream",
+            "value": true
+          }
+        },
+        {
+          "id": "httpadd",
+          "element": "switch",
+          "label": "TRANSLATE.MPDOUTPUT.HTTP_ADVANCED",
+          "doc": "TRANSLATE.MPDOUTPUT.HTTP_ADVANCED_DESC",
+          "value": false,
+          "visibleIf": {
+            "field": "httpstream",
+            "value": true
+          }
+        },
+        {
+          "id": "max_clients",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.MAX_CLIENTS",
+          "doc": "TRANSLATE.MPDOUTPUT.MAX_CLIENTS_DESC",
+          "value": "5",
+          "visibleIf": {
+            "field": "httpadd",
+            "value": true
+          }
+        },
+        {
+          "id": "httpgenre",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_GENRE",
+          "doc": "TRANSLATE.MPDOUTPUT.HTTP_GENRE_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "httpadd",
+            "value": true
+          }
+        },
+        {
+          "id": "httpwebsite",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_URL",
+          "doc": "TRANSLATE.MPDOUTPUT.HTTP_WEBSITE_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "httpadd",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "icecast_section",
+      "element": "section",
+      "label": "TRANSLATE.MPDOUTPUT.ICE_SECTION",
+      "icon": "fa-cloud-upload",
+      "description": "TRANSLATE.MPDOUTPUT.ICE_SECTION_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "audio_interface/mpdoutput",
+        "method": "updateConfigIce"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.MPDOUTPUT.SAVE",
+        "data": [
+          "icestream",
+          "iceservername",
+          "icepublishport",
+          "icemountp",
+          "iceencoder",
+          "icebitrate",
+          "iceformat",
+          "iceuser",
+          "icepassword",
+          "icestreamname",
+          "icepublic",
+          "iceadd",
+          "icedescription",
+          "icegenre",
+          "iceurl",
+          "icefeedport"
+        ]
+      },
+      "content": [
+        {
+          "id": "icestream",
+          "element": "switch",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_ENABLE",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_ENABLE_DESC",
+          "value": false
+        },
+        {
+          "id": "iceservername",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_HOST",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_HOST_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icepublishport",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_PORT",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_PORT_DESC",
+          "value": "8000",
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icemountp",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_MOUNT",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_MOUNT_DESC",
+          "value": "/volumio.ogg",
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "iceuser",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_USER",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_USER_DESC",
+          "value": "source",
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icepassword",
+          "element": "input",
+          "type": "password",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_PASSWORD",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_PASSWORD_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "iceencoder",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.ENCODER",
+          "doc": "TRANSLATE.MPDOUTPUT.ENCODER_ICE_DESC",
+          "value": {
+            "value": "vorbis",
+            "label": "Ogg Vorbis"
+          },
+          "options": [
+            {
+              "value": "vorbis",
+              "label": "Ogg Vorbis"
+            },
+            {
+              "value": "opus",
+              "label": "Ogg Opus"
+            },
+            {
+              "value": "lame",
+              "label": "MP3 (lame)"
+            }
+          ],
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icebitrate",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.BITRATE",
+          "doc": "TRANSLATE.MPDOUTPUT.BITRATE_DESC",
+          "value": {
+            "value": "192",
+            "label": "192 kbit/s"
+          },
+          "options": [
+            {
+              "value": "96",
+              "label": "96 kbit/s"
+            },
+            {
+              "value": "128",
+              "label": "128 kbit/s"
+            },
+            {
+              "value": "160",
+              "label": "160 kbit/s"
+            },
+            {
+              "value": "192",
+              "label": "192 kbit/s"
+            },
+            {
+              "value": "256",
+              "label": "256 kbit/s"
+            },
+            {
+              "value": "320",
+              "label": "320 kbit/s"
+            }
+          ],
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "iceformat",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.FORMAT",
+          "doc": "TRANSLATE.MPDOUTPUT.FORMAT_DESC",
+          "value": {
+            "value": "44100:16:2",
+            "label": "44.1 kHz, 16 bit, stereo"
+          },
+          "options": [
+            {
+              "value": "44100:16:1",
+              "label": "44.1 kHz, 16 bit, mono"
+            },
+            {
+              "value": "44100:16:2",
+              "label": "44.1 kHz, 16 bit, stereo"
+            },
+            {
+              "value": "48000:16:1",
+              "label": "48 kHz, 16 bit, mono"
+            },
+            {
+              "value": "48000:16:2",
+              "label": "48 kHz, 16 bit, stereo"
+            }
+          ],
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icestreamname",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_NAME",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_NAME_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icepublic",
+          "element": "switch",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_PUBLIC",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_PUBLIC_DESC",
+          "value": false,
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "iceadd",
+          "element": "switch",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_ADVANCED",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_ADVANCED_DESC",
+          "value": false,
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        },
+        {
+          "id": "icedescription",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_DESCRIPTION",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_DESCRIPTION_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "iceadd",
+            "value": true
+          }
+        },
+        {
+          "id": "icegenre",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_GENRE",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_GENRE_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "iceadd",
+            "value": true
+          }
+        },
+        {
+          "id": "iceurl",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_URL",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_URL_DESC",
+          "value": "",
+          "visibleIf": {
+            "field": "iceadd",
+            "value": true
+          }
+        },
+        {
+          "id": "icefeedport",
+          "element": "input",
+          "label": "TRANSLATE.MPDOUTPUT.ICE_FEED_PORT",
+          "doc": "TRANSLATE.MPDOUTPUT.ICE_FEED_PORT_DESC",
+          "value": "8010",
+          "visibleIf": {
+            "field": "iceadd",
+            "value": true
+          }
+        },
+        {
+          "id": "relay_status",
+          "element": "button",
+          "label": "TRANSLATE.MPDOUTPUT.RELAY_STATUS",
+          "doc": "TRANSLATE.MPDOUTPUT.RELAY_STATUS_DESC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "audio_interface/mpdoutput",
+            "method": "relayStatus",
+            "data": []
+          },
+          "visibleIf": {
+            "field": "icestream",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup_create",
+      "element": "section",
+      "label": "TRANSLATE.MPDOUTPUT.BACKUP_SECTION",
+      "icon": "fa-save",
+      "description": "TRANSLATE.MPDOUTPUT.BACKUP_SECTION_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "audio_interface/mpdoutput",
+        "method": "createBackup"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.MPDOUTPUT.BACKUP_CREATE",
+        "data": [
+          "backup_name"
+        ]
+      },
+      "content": [
+        {
+          "id": "backup_name",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.MPDOUTPUT.BACKUP_NAME",
+          "doc": "TRANSLATE.MPDOUTPUT.BACKUP_NAME_DOC",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "backup_restore",
+      "element": "section",
+      "label": "TRANSLATE.MPDOUTPUT.RESTORE_SECTION",
+      "icon": "fa-undo",
+      "description": "TRANSLATE.MPDOUTPUT.RESTORE_SECTION_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "audio_interface/mpdoutput",
+        "method": "restoreBackup"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.MPDOUTPUT.BACKUP_RESTORE",
+        "data": [
+          "selected_backup"
+        ]
+      },
+      "content": [
+        {
+          "id": "selected_backup",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.BACKUP_SELECTED",
+          "doc": "TRANSLATE.MPDOUTPUT.BACKUP_SELECTED_DOC",
+          "value": {
+            "value": "",
+            "label": "TRANSLATE.MPDOUTPUT.BACKUP_NONE_YET"
+          },
+          "options": [
+            {
+              "value": "",
+              "label": "TRANSLATE.MPDOUTPUT.BACKUP_NONE_YET"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup_delete",
+      "element": "section",
+      "label": "TRANSLATE.MPDOUTPUT.BACKUP_DELETE_SECTION",
+      "icon": "fa-trash",
+      "description": "TRANSLATE.MPDOUTPUT.BACKUP_DELETE_SECTION_DESC",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "audio_interface/mpdoutput",
+        "method": "deleteBackup"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.MPDOUTPUT.BACKUP_DELETE",
+        "data": [
+          "selected_backup_delete"
+        ]
+      },
+      "content": [
+        {
+          "id": "selected_backup_delete",
+          "element": "select",
+          "label": "TRANSLATE.MPDOUTPUT.BACKUP_SELECTED",
+          "doc": "TRANSLATE.MPDOUTPUT.BACKUP_SELECTED_DOC",
+          "value": {
+            "value": "",
+            "label": "TRANSLATE.MPDOUTPUT.BACKUP_NONE_YET"
+          },
+          "options": [
+            {
+              "value": "",
+              "label": "TRANSLATE.MPDOUTPUT.BACKUP_NONE_YET"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

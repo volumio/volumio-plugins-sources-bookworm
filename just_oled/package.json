@@ -1,0 +1,34 @@
+{
+    "name": "just_oled",
+    "version": "0.2.5",
+    "description": "Spectrum, VU, now playing and a clock on any I2C or SPI OLED, with the player's boot and shutdown",
+    "main": "index.js",
+    "author": "Just a Nerd",
+    "license": "MIT",
+    "repository": "https://github.com/foonerd/just_oled",
+    "volumio_info": {
+        "prettyName": "Just OLED",
+        "icon": "fa-television",
+        "plugin_type": "system_hardware",
+        "has_alsa_contribution": true,
+        "os": [
+            "bookworm"
+        ],
+        "architectures": [
+            "armhf",
+            "amd64"
+        ],
+        "details": "One plugin for the small OLED screens: SSD1306, SSD1309, SSD1315, SSD1305, SH1106, SH1107, SSD1327, SSD1322, SH1122, CH1120, and the colour SSD1331 and SSD1351, over I2C or SPI. An audio tap in the ALSA chain measures every source without touching the sound; the display shows a spectrum, VU bars, the track, a clock and date, and says when the player boots, restarts and shuts down.",
+        "changelog": "0.2.5 Two switches for TFT LCDs in the Connection section: Invert colours, for a picture that shows as a negative, and Swap red and blue."
+    },
+    "engines": {
+        "node": ">=20",
+        "volumio": ">=4"
+    },
+    "dependencies": {
+        "fs-extra": "^11.2.0",
+        "kew": "^0.7.0",
+        "socket.io-client": "^1.7.4",
+        "v-conf": "^1.4.3"
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "evotap": {
+    "version": "0.1.2",
+    "repository": "foonerd/evotap",
+    "files": {
+      "lib/armv7/libevotap.so": { "sha256": "c7c1e64b3fe9dff7a91a095ffcdbad37170db217d6acdc5ff38ac51a431f5c79", "size": 773084 },
+      "bin/armv7/evotap-cat": { "sha256": "eccd7f563934aa08b8e67cfc09d621786e391d12b727f78249986d3d1fd6cd5e", "size": 388212 },
+      "lib/armv8/libevotap.so": { "sha256": "68d01abd3f670b9f754fe388a4147234f9b5b35b8a2a9cdce8cb33c07898cad6", "size": 987664 },
+      "bin/armv8/evotap-cat": { "sha256": "f8f799f2043e99176fbab07e2cd656185883dbd0b311443d25548ac3733ffcfc", "size": 398048 },
+      "lib/x64/libevotap.so": { "sha256": "9ff54d5972508f796d02a17e6d0c9e114231bbcadd877e6228ddc64bbeed4ae3", "size": 1559112 },
+      "bin/x64/evotap-cat": { "sha256": "f20f1c13e7402bf4d2850b3c9fab0cc55a1765acf49aceaf5ae725bf5eb29190", "size": 426224 }
+    }
+  },
+  "evopeg": {
+    "version": "0.2.0",
+    "repository": "foonerd/evopeg",
+    "files": {
+      "bin/armv7/evopeg": { "sha256": "992b9b168b68e35c762e3d4a076f4fe640a0bf4996d58224d9acf917efcb600e", "size": 3240044 },
+      "bin/armv8/evopeg": { "sha256": "2c5dbc4570eb40494de94449e17b371fb01275550660c3f52af5446605ca02ef", "size": 4270856 },
+      "bin/x64/evopeg": { "sha256": "4ffe899392c3e87b1d19721e3ced5ed213f742d3097e1ac79500b55b014aef76", "size": 5078408 }
+    }
+  }
+}

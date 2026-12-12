@@ -1,0 +1,46 @@
+{
+	"name": "lastfm",
+	"version": "2.5.8",
+	"description": "Installs a LastFM scrobbler which uses the Volumio artist and track info.",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"author": "Saiyato",
+	"license": "GPL-3.0",
+	"volumio_info": {
+		"prettyName": "LastFM Scrobbler",
+		"icon": "fa-lastfm",
+		"plugin_type": "user_interface",
+		"os": [
+			"bookworm"
+		],
+		"architectures": [
+			"amd64",
+			"armhf"
+		],
+		"details": "LastFM scrobbler plugin.",
+		"changelog": "Scrobbling no longer stops until credentials are re-saved: automatic re-authentication with backoff, scrobbles queued while no LastFM session is available, re-auth on invalid session key."
+	},
+	"engines": {
+		"node": ">=20",
+		"volumio": ">=0"
+	},
+	"dependencies": {
+		"crypto": "^1.0.1",
+		"fs-extra": "^0.28.0",
+		"kew": "^0.7.0",
+		"socket.io-client": "^1.4.8",
+		"v-conf": "^0.10.0",
+		"xml2js": "^0.6.2"
+	},
+	"repository": "https://github.com/Saiyato/volumio-lastfm-plugin",
+	"keywords": [	
+		"fm",
+		"lastfm",
+		"last",
+		"scrobble",
+		"scrobbling",
+		"volumio"
+	]
+}

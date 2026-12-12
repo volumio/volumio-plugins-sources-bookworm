@@ -8,12 +8,21 @@ apt-get -y purge --auto-remove fonts-ipafont
 apt-get -y purge --auto-remove fonts-vlgothic
 apt-get -y purge --auto-remove fonts-thai-tlwg-ttf
 
-if grep -q Raspberry /proc/cpuinfo; then # on Raspberry Pi hardware
-  apt-get -y purge --auto-remove chromium-browser
-else # on other hardware
-  apt-get -y purge --auto-remove chromium
-  rm /usr/bin/chromium-browser
-fi
+# apt-get -y purge --auto-remove chromium
+# apt-get -y purge --auto-remove chromium-common
+dpkg --purge rpi-chromium-mods
+dpkg --purge chromium-browser
+dpkg --purge chromium
+dpkg --purge chromium-common
+dpkg --purge chromium-l10n
+dpkg --purge chromium-codecs-ffmpeg-extra
+# Prevent deletion of possibly empty /opt directory by dpkg --purge libwidevinecdm0
+touch /opt/do_not_delete
+dpkg --purge libwidevinecdm0
+rm /opt/do_not_delete
+dpkg --purge zenoty
+rm /usr/bin/chromium-browser
+
 apt-get -y purge --auto-remove openbox
 apt-get -y purge --auto-remove xinit
 apt-get -y purge --auto-remove x11-utils
@@ -40,8 +49,24 @@ if [ -f /etc/X11/xorg.conf.d/99-vc4.conf ]; then
   rm /etc/X11/xorg.conf.d/99-vc4.conf
 fi
 
-echo "Enabling login prompt"
-systemctl enable getty@tty1.service
+# Remove udev rules created by this plugin to prevent orphaned configuration
+echo "Removing DRI permission udev rules"
+if [ -f /etc/udev/rules.d/99-touch_display-dri.rules ]; then
+  rm /etc/udev/rules.d/99-touch_display-dri.rules
+  udevadm control --reload 2>/dev/null
+  udevadm trigger 2>/dev/null
+fi
+
+# Remove group memberships added by this plugin to prevent conflicts with future versions
+echo "Removing volumio user from video and render groups"
+gpasswd -d volumio video 2>/dev/null
+gpasswd -d volumio render 2>/dev/null
+
+# Remove Mesa shader cache to prevent stale data from affecting reinstallation
+echo "Removing Mesa shader cache directory"
+if [ -d /home/volumio/.cache/mesa_shader_cache_db ]; then
+  rm -rf /home/volumio/.cache/mesa_shader_cache_db
+fi
 
 echo "Done"
 echo "pluginuninstallend"

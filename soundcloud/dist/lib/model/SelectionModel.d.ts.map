@@ -1,0 +1,1 @@
+{"version":3,"file":"SelectionModel.d.ts","sourceRoot":"","sources":["../../../src/lib/model/SelectionModel.ts"],"names":[],"mappings":"AACA,OAAO,SAAS,MAAM,aAAa,CAAC;AAGpC,MAAM,WAAW,iCAAiC;IAChD,IAAI,EAAE,OAAO,GAAG,QAAQ,CAAC;CAC1B;AAED,MAAM,CAAC,OAAO,OAAO,cAAe,SAAQ,SAAS;IAE7C,aAAa,CAAC,MAAM,EAAE,iCAAiC;CAmB9D"}

@@ -1,0 +1,62 @@
+{
+    "oled_active": {
+        "type": "boolean",
+        "value": true
+    },
+    "remote_active": {
+        "type": "boolean",
+        "value": true
+    },
+    "click_prevention": {
+        "type": "boolean",
+        "value": false
+    },
+    "contrast": {
+        "type": "number",
+        "value": 100
+    },
+    "track_time_size": {
+        "type": "string",
+        "value": "small"
+    },
+    "track_time_face": {
+        "type": "string",
+        "value": "segments"
+    },
+    "meters": {
+        "type": "boolean",
+        "value": false
+    },
+    "meters_style": {
+        "type": "string",
+        "value": "horizontal"
+    },
+    "meters_gain": {
+        "type": "number",
+        "value": 0
+    },
+    "clock_after": {
+        "type": "number",
+        "value": 6
+    },
+    "clock_segments": {
+        "type": "string",
+        "value": "very_faint"
+    },
+    "snake": {
+        "type": "boolean",
+        "value": false
+    },
+    "sleep_after": {
+        "type": "number",
+        "value": 1200
+    },
+    "deep_sleep_after": {
+        "type": "number",
+        "value": 3600
+    },
+    "log_level": {
+        "type": "string",
+        "value": "error"
+    }
+}

@@ -1,0 +1,254 @@
+{
+  "port": {
+    "type": "number",
+    "value": 3339
+  },
+  "playerType": {
+    "type": "string",
+    "value": "albumArt"
+  },
+  "latitude": {
+    "type": "string",
+    "value": ""
+  },
+  "longitude": {
+    "type": "string",
+    "value": ""
+  },
+  "weatherApiKey": {
+    "type": "string",
+    "value": ""
+  },
+  "weatherBackgroundColor": {
+    "type": "string",
+    "value": ""
+  },
+  "showPlayerControls": {
+    "type": "boolean",
+    "value": true
+  },
+  "hideSeekHandle": {
+    "type": "boolean",
+    "value": false
+  },
+  "hideTrackTimes": {
+    "type": "boolean",
+    "value": false
+  },
+  "showRemainingTime": {
+    "type": "boolean",
+    "value": false
+  },
+  "unitSystem": {
+    "type": "string",
+    "value": "metric"
+  },
+  "idleScreen": {
+    "type": "string",
+    "value": "analogClock"
+  },
+  "idleTimeout": {
+    "type": "number",
+    "value": 5
+  },
+  "showWeatherInClock": {
+    "type": "boolean",
+    "value": true
+  },
+  "unsplashApiKey": {
+    "type": "string",
+    "value": ""
+  },
+  "fanartTvApiKey": {
+    "type": "string",
+    "value": ""
+  },
+  "displayFanartBackground": {
+    "type": "boolean",
+    "value": false
+  },
+  "fanartBackgroundGrayscale": {
+    "type": "boolean",
+    "value": false
+  },
+  "fanartBackgroundOpacity": {
+    "type": "number",
+    "value": 100
+  },
+  "wallpaperUrl": {
+    "type": "string",
+    "value": ""
+  },
+  "wallpaperShowTime": {
+    "type": "boolean",
+    "value": true
+  },
+  "wallpaperShowSeconds": {
+    "type": "boolean",
+    "value": false
+  },
+  "wallpaperShowWeather": {
+    "type": "boolean",
+    "value": true
+  },
+  "slideshowInterval": {
+    "type": "number",
+    "value": 30
+  },
+  "albumArtMaxSpace": {
+    "type": "boolean",
+    "value": false
+  },
+  "albumArtAnimated": {
+    "type": "boolean",
+    "value": true
+  },
+  "showTrackPanel": {
+    "type": "boolean",
+    "value": false
+  },
+  "theme": {
+    "type": "string",
+    "value": "skeuomorphic"
+  },
+  "vizType": {
+    "type": "string",
+    "value": "spectrum"
+  },
+  "spectrumOptions": {
+    "type": "string",
+    "value": ""
+  },
+  "peppyMeterFolder": {
+    "type": "string",
+    "value": ""
+  },
+  "peppyMeterModel": {
+    "type": "string",
+    "value": "random"
+  },
+  "peppyNeedleSensitivity": {
+    "type": "number",
+    "value": 0.5
+  },
+  "peppySmoothness": {
+    "type": "number",
+    "value": 6
+  },
+  "peppySpectrumFolder": {
+    "type": "string",
+    "value": ""
+  },
+  "peppySpectrumModel": {
+    "type": "string",
+    "value": "random"
+  },
+  "backgroundColor": {
+    "type": "string",
+    "value": ""
+  },
+  "trackColor": {
+    "type": "string",
+    "value": ""
+  },
+  "artistColor": {
+    "type": "string",
+    "value": ""
+  },
+  "albumColor": {
+    "type": "string",
+    "value": ""
+  },
+  "streamInfoColor": {
+    "type": "string",
+    "value": ""
+  },
+  "buttonColor": {
+    "type": "string",
+    "value": ""
+  },
+  "buttonBgColor": {
+    "type": "string",
+    "value": ""
+  },
+  "barTrackColor": {
+    "type": "string",
+    "value": ""
+  },
+  "barTextColor": {
+    "type": "string",
+    "value": ""
+  },
+  "iconBtnColor": {
+    "type": "string",
+    "value": ""
+  },
+  "titleFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "albumFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "artistFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "bitrateFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "progressFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "volumeFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "playerButtonSize": {
+    "type": "string",
+    "value": ""
+  },
+  "secondaryRowFontSize": {
+    "type": "string",
+    "value": ""
+  },
+  "externalUrl": {
+    "type": "string",
+    "value": ""
+  },
+  "use24Hour": {
+    "type": "boolean",
+    "value": false
+  },
+  "analogClockShowDate": {
+    "type": "boolean",
+    "value": true
+  },
+  "clockBackgroundColor": {
+    "type": "string",
+    "value": ""
+  },
+  "clockFrameColor": {
+    "type": "string",
+    "value": ""
+  },
+  "clockFaceColor": {
+    "type": "string",
+    "value": ""
+  },
+  "clockFontColor": {
+    "type": "string",
+    "value": ""
+  },
+  "useCustomLayout": {
+    "type": "boolean",
+    "value": false
+  },
+  "layoutDesigner": {
+    "type": "string",
+    "value": ""
+  }
+}

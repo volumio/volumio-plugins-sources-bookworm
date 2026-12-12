@@ -14,11 +14,6 @@ exit_cleanup() {
     fi
   fi
 
-  if [ -d "$TMP_DIR" ]; then
-    echo "Removing temporary directory $TMP_DIR"
-    rm -rf "$TMP_DIR"
-  fi
-
   #required to end the plugin install
   echo "plugininstallend"
 }
@@ -33,8 +28,6 @@ PLUGIN_NAME=$(grep "\"name\":" "$PLUGIN_DIR"/package.json | cut -d "\"" -f 4) ||
 
 sed -i "s/\${plugin_type\/plugin_name}/$PLUGIN_TYPE\/$PLUGIN_NAME/" "$PLUGIN_DIR"/UIConfig.json || { echo "Completing \"UIConfig.json\" failed"; exit 3; }
 
-TMP_DIR="$(mktemp -dt "$PLUGIN_NAME"-XXXXXXXXXX)" || { echo "Creating temporary directory failed"; exit 3; }
-
 export DEBIAN_FRONTEND=noninteractive
 
 echo "Re-synchronizing package index files from their sources"
@@ -45,6 +38,7 @@ echo "Installing graphical environment"
 apt-get -y install x11-utils || { echo "Installation of x11-utils failed"; exit 1; }
 apt-get -y install xinit || { echo "Installation of xinit failed"; exit 1; }
 apt-get -y install xorg || { echo "Installation of xorg failed"; exit 1; }
+apt-get -y install xinput || { echo "Installation of xinput failed"; exit 1; }
 apt-get -y install openbox || { echo "Installation of openbox failed"; exit 1; }
 
 echo "Creating /etc/X11/xorg.conf.d dir"
@@ -128,13 +122,38 @@ WantedBy=multi-user.target
 " > /lib/systemd/system/volumio-kiosk.service || { echo "Creating Systemd Unit for Kiosk failed"; exit 1; }
 systemctl daemon-reload
 
-echo "Disabling login prompt"
-systemctl disable getty@tty1.service
-
 echo "Installing Virtual Keyboard"
-mkdir -p /data/volumiokioskextensions/VirtualKeyboard || { echo "Creating /data/volumiokioskextensions/VirtualKeyboard failed"; exit 1; }
-git clone https://github.com/volumio/chrome-virtual-keyboard.git /data/volumiokioskextensions/VirtualKeyboard || { echo "Installing Virtual Keyboard extension failed"; exit 1; }
+VK_DIR="/data/volumiokioskextensions/VirtualKeyboard"
+rm -rf "$VK_DIR"
+mkdir -p "$VK_DIR" || { echo "Creating $VK_DIR failed"; exit 1; }
+git clone https://github.com/volumio/chrome-virtual-keyboard-v3.git "$VK_DIR" || { echo "Installing Virtual Keyboard extension failed"; exit 1; }
 chown -R volumio:volumio /data/volumiokioskextensions || { echo "Setting permissions to Kiosk data folder failed"; exit 1; }
 
 echo "Allowing volumio to start an xsession"
 sed -i "s/allowed_users=console/allowed_users=anybody\nneeds_root_rights=yes/" /etc/X11/Xwrapper.config || { echo "Allowing volumio to start an xsession failed"; exit 1; }
+
+# Configure GPU/DRI access for volumio user to prevent permission denied errors
+# when X server attempts to initialize display drivers (rp1-dsi, vc4, etc.)
+echo "Configuring GPU/DRI permissions for volumio user"
+usermod -aG video,render volumio || { echo "Adding volumio to video/render groups failed"; exit 1; }
+
+# Create persistent udev rules to ensure /dev/dri/* devices have correct permissions
+# Addresses "failed to open /dev/dri/renderD128: Permission denied" errors
+echo "Creating udev rules for persistent DRI device permissions"
+echo 'SUBSYSTEM=="drm", KERNEL=="card*", GROUP="video", MODE="0660"' | tee /etc/udev/rules.d/99-touch_display-dri.rules > /dev/null
+echo 'KERNEL=="renderD*", GROUP="render", MODE="0660"' | tee -a /etc/udev/rules.d/99-touch_display-dri.rules > /dev/null
+if [ $? -ne 0 ]; then
+  echo "Creating udev rules failed"
+  exit 1
+fi
+
+# Apply udev rules immediately without requiring reboot
+echo "Reloading udev rules"
+udevadm control --reload || { echo "Reloading udev rules failed"; exit 1; }
+udevadm trigger || { echo "Triggering udev rules failed"; exit 1; }
+
+# Create writable cache directory for Mesa shader compilation
+# Prevents "Failed to create /home/volumio/.cache/mesa_shader_cache" errors
+echo "Creating Mesa shader cache directory"
+mkdir -p /home/volumio/.cache/mesa_shader_cache_db || { echo "Creating Mesa cache directory failed"; exit 1; }
+chown -R volumio:volumio /home/volumio/.cache || { echo "Setting cache directory permissions failed"; exit 1; }
