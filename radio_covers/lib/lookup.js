@@ -29,8 +29,13 @@ async function getJson(url, fetchFn) {
 
 // The best result whose artist and title match the song: the given order first, then the
 // other way round (the order of a stream title is sometimes a guess)
+// The hit carries its rank (0 = the song itself on its own album; higher = a live version, a
+// remix, a compilation ...), so the caller can ask another catalogue for something better
 function best(results, artist, title) {
-	const match = (list, a, t) => list.find((x) => like(norm(x.artist), norm(a)) && like(norm(x.title), norm(t)));
+	const match = (list, a, t) => {
+		const hit = list.find((x) => like(norm(x.artist), norm(a)) && like(norm(x.title), norm(t)));
+		return hit ? Object.assign({}, hit, { rank: rank(hit, t, a) }) : null;
+	};
 	return match(ranked(results, title, artist), artist, title) || match(ranked(results, artist, title), title, artist) || null;
 }
 
@@ -49,6 +54,9 @@ async function deezer(artist, title, fetchFn) {
 	}
 	return null;
 }
+
+// From this rank on, a hit is another recording than the song asked for (see rank())
+const OTHER_RECORDING = 3;
 
 // Lower is better: the song itself (not a live version or remix) by the artist alone (not a
 // duet or a cover with others), on its own album (not a singles collection, best-of or
@@ -75,8 +83,9 @@ const plainTitle = (t) => withoutFeat(t)
 // A title without a featured artist: "Mas Que Nada (feat. The Black Eyed Peas)" -> "Mas Que Nada"
 const withoutFeat = (t) => String(t || '').replace(/\s*[([](feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]/ig, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim();
 
-async function itunes(artist, title, fetchFn) {
-	const j = await getJson('https://itunes.apple.com/search?media=music&entity=song&limit=10&term=' + encodeURIComponent(artist + ' ' + title), fetchFn);
+async function itunes(artist, title, fetchFn, country) {
+	const store = /^[A-Z]{2}$/.test(country || '') ? '&country=' + country : '';
+	const j = await getJson('https://itunes.apple.com/search?media=music&entity=song&limit=10' + store + '&term=' + encodeURIComponent(artist + ' ' + title), fetchFn);
 	const results = (j && Array.isArray(j.results) ? j.results : []).filter((x) => x.artworkUrl100)
 		.map((x) => ({ artist: x.artistName, title: x.trackName, album: x.collectionName, url: x.artworkUrl100.replace(/\/\d+x\d+bb\./, '/1000x1000bb.'),
 			compilation: !!x.collectionArtistName && x.collectionArtistName !== x.artistName}));
@@ -88,7 +97,16 @@ async function itunes(artist, title, fetchFn) {
 async function lookupCover(artist, title, opts) {
 	const fetchFn = (opts && opts.fetch) || globalThis.fetch;
 	if (!artist || !title || typeof fetchFn !== 'function') { return null; }
-	return (await itunes(artist, title, fetchFn)) || (await deezer(artist, title, fetchFn));
+	// iTunes first (the labels' full artwork), in the store of the listener's country, where the
+	// catalogue of that country's artists is complete (the US store lacks many Dutch songs). When
+	// iTunes has only another recording (a live version, a remix, another artist), Deezer may have
+	// the song itself. Not for a mere album kind (a deluxe edition, a "collection"): Deezer does not
+	// mark compilations, so its answer would not be better there.
+	const it = await itunes(artist, title, fetchFn, opts && opts.country);
+	if (it && it.rank < OTHER_RECORDING) { return it; }
+	const dz = await deezer(artist, title, fetchFn);
+	if (!it) { return dz; }
+	return dz && dz.rank < it.rank ? dz : it;
 }
 
 module.exports = { lookupCover, norm };

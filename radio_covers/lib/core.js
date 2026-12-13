@@ -23,6 +23,11 @@ const ORDER_MIN = 3;
 const ORDER_SHARE = 0.8;
 const ORDERS_MAX = 200;
 
+// iTunes store by Volumio's language (an English Volumio uses the default, US store)
+const COUNTRY = { nl: 'NL', de: 'DE', fr: 'FR', es: 'ES', ca: 'ES', it: 'IT', pt: 'PT', sv: 'SE', da: 'DK', no: 'NO', fi: 'FI',
+	pl: 'PL', cs: 'CZ', sk: 'SK', hu: 'HU', hr: 'HR', sr: 'RS', lt: 'LT', ru: 'RU', ua: 'UA', tr: 'TR', gr: 'GR',
+	ja: 'JP', ko: 'KR', zh: 'CN', zh_TW: 'TW', vi: 'VN', th: 'TH', si: 'LK' };
+
 const near = (x, y) => { const p = norm(x), q = norm(y); return !!p && !!q && (p.includes(q) || q.includes(p)); };
 
 // The song the other way round: artist and title swapped, a name in capitals tidied
@@ -270,7 +275,9 @@ methods.place = function (out, title, artist, station) {
 methods.find = function (key, song, raw, orderKey, airplayAlbum) {
 	if (this.pending.has(key)) { return; }
 	const self = this;
-	const p = lookupCover(cleanForSearch(song.artist), cleanForSearch(song.title))
+	let lang = '';
+	try { lang = String(this.commandRouter.sharedVars.get('language_code') || ''); } catch (e) { /* default store */ }
+	const p = lookupCover(cleanForSearch(song.artist), cleanForSearch(song.title), { country: COUNTRY[lang] })
 		.then(function (hit) {
 			self.remember(key, hit);
 			if (hit) {
