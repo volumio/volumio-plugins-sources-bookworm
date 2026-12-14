@@ -15,7 +15,9 @@ Volumio shows a web radio stream with the station logo and the stream title as i
   and the lookup corrects the order when that guess was wrong;
 - the **album cover** is looked up at iTunes (the labels' full artwork, the song's own album before live versions, remixes and compilations), in the store of the country of Volumio's language (the US store lacks many songs of other countries' artists), then Deezer, which also gets the last word when iTunes has only another recording (a live version, a remix), and shown once found. A result
   counts only when its artist and title both match the song, so an unrelated album is never
-  shown. Covers are remembered while Volumio runs;
+  shown. Covers found are remembered while Volumio runs; a song for which none was found is looked
+up again the next time it comes by (only once while it plays), so covers added to the catalogue
+later appear;
 - **ads, news, jingles and cue names** of the stations' automation ("dynamic_break_1",
   "commercial-in", "Reclame", ...) keep the station logo and are not looked up. During ads the
   title is "Ad break", as Volumio itself shows it; news and jingles keep the title the station sends. The rules

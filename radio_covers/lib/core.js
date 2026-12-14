@@ -105,6 +105,7 @@ methods.queueName = function (uri) {
 // A copy of the state with the song's artist, title and cover; anything else unchanged
 methods.transform = function (state) {
 	try {
+		this.songChanged(state);
 		if (isAirPlay(state)) { return this.airplay(state); }
 		if (!isWebRadio(state) || !state.title) { return state; }
 		const raw = String(state.title);
@@ -343,6 +344,18 @@ methods.learnOrder = function (orderKey, song, hit) {
 	stats.set(orderKey, o);
 	while (stats.size > ORDERS_MAX) { stats.delete(stats.keys().next().value); }
 	try { if (this.config) { this.config.set('station_orders', JSON.stringify(Object.fromEntries(stats))); } } catch (e) { /* kept in memory */ }
+};
+
+// A new song: forget the songs for which nothing was found, so each is looked up again when it
+// comes by later (the catalogue may have it by then). While a song plays it is looked up only
+// once, however often Volumio pushes the state (volume, pause, every screen that opens).
+methods.songChanged = function (state) {
+	const id = state ? String(state.service || '') + '|' + String(state.title || '') + '|' + String(state.artist || '') : '';
+	if (id === this.playingId) { return; }
+	this.playingId = id;
+	for (const [k, v] of this.cache) {
+		if (v === null && !this.pending.has(k)) { this.cache.delete(k); }
+	}
 };
 
 methods.remember = function (key, hit) {
