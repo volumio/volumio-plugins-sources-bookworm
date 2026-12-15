@@ -91,7 +91,9 @@ jobs:
           if [ ! -f publish.log ]; then
             echo "Publishing failed: the build or the download did not finish. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > comment.md
           elif [ "$OUTCOME" = "success" ]; then
-            { echo "Published to beta:"; echo; echo '```'; cat publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
+            HEADING="Published to beta:"
+            if grep -q '^Superseded:' publish.log; then HEADING="Not published: a later merge of this plugin superseded this version."; fi
+            { echo "$HEADING"; echo; echo '```'; cat publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
           else
             { echo "Publishing failed:"; echo; echo '```'; tail -n 20 publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
           fi
