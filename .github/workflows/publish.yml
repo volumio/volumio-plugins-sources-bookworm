@@ -27,6 +27,8 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
     uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.5.0
     with:
       path: ${{ inputs.plugin }}
@@ -47,6 +49,11 @@ jobs:
           ref: v0.5.0
           path: sdk
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          path: sources
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
@@ -56,6 +63,7 @@ jobs:
           pattern: ${{ inputs.plugin }}-*
           path: artifacts
       - env:
+          PLUGIN: ${{ inputs.plugin }}
           VERSION: ${{ inputs.version }}
           VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
           VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
@@ -63,15 +71,19 @@ jobs:
           VOLUMIO_STORE_URL: ${{ vars.VOLUMIO_STORE_URL }}
         run: |
           set -o pipefail
-          dirs=()
-          for dir in artifacts/*/; do
-            dir="${dir%/}"
-            case "$dir" in
-              *-build | *-sandbox) ;;
-              *) dirs+=("$dir") ;;
-            esac
-          done
-          node sdk/bin/volumio-plugin.js publish "${dirs[@]}" --version "$VERSION" 2>&1 | tee publish.log
+          {
+            archs=$(node sdk/bin/volumio-plugin.js arch "sources/$PLUGIN") || exit 1
+            dirs=()
+            for arch in $(jq -r '.[]' <<< "$archs"); do
+              dir="artifacts/$PLUGIN-$arch"
+              if [ ! -d "$dir" ]; then
+                echo "Missing build artifact $PLUGIN-$arch for a declared architecture."
+                exit 1
+              fi
+              dirs+=("$dir")
+            done
+            node sdk/bin/volumio-plugin.js publish "${dirs[@]}" --version "$VERSION"
+          } 2>&1 | tee publish.log
       - if: always()
         env:
           GH_TOKEN: ${{ github.token }}
