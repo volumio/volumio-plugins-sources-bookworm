@@ -1,10 +1,8 @@
-# Builds the plugins a pull request changes, one zip per architecture, with the Volumio plugin SDK.
-# A gate error fails the check; the findings are in the run summary.
-# Run it by hand to build every plugin.
 name: Plugins
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
