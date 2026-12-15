@@ -1,0 +1,67 @@
+# Merges a pull request whose Plugins check is green and publishes its plugin to the store's beta channel.
+# When it does not merge, it says why on the pull request.
+name: Automerge
+
+on:
+  workflow_run:
+    workflows: [Plugins]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/plugins.yml'
+    runs-on: ubuntu-24.04
+    environment: plugin-store
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: master
+          path: master
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: volumio/volumio-plugin-sdk
+          ref: v0.5.0
+          path: sdk
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm ci --prefix sdk --omit=dev --no-audit --no-fund
+      - id: decide
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          MASTER_DIR: master
+          VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
+          VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
+          VOLUMIO_STORE_PASSWORD: ${{ secrets.VOLUMIO_STORE_PASSWORD }}
+          VOLUMIO_STORE_URL: ${{ vars.VOLUMIO_STORE_URL }}
+        run: node sdk/scripts/automerge.js
+      - if: steps.decide.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.decide.outputs.pr }}
+          FOLDER: ${{ steps.decide.outputs.folder }}
+          VERSION: ${{ steps.decide.outputs.version }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh pr merge "$PR" -R "$GITHUB_REPOSITORY" --merge --match-head-commit "$HEAD_SHA"
+          gh workflow run publish.yml -R "$GITHUB_REPOSITORY" --ref master -f plugin="$FOLDER" -f pr="$PR" -f version="$VERSION"
+      - if: steps.decide.outputs.merge != 'true' && steps.decide.outputs.comment != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.decide.outputs.pr }}
+          COMMENT: ${{ steps.decide.outputs.comment }}
+        run: gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body "$COMMENT"
