@@ -116,19 +116,25 @@ methods.transform = function (state) {
 		const raw = String(state.title);
 		const station = this.station(state, raw);
 		const out = Object.assign({}, state);
-		if (!isSong(raw, station)) {
-			// Not a song: the station logo; the station's name where it always is, and as title
-			// "Ad break" (as Volumio itself) during ads and cue names, or what the station sends (news, jingles, ...)
-			if (!this.setting('split_title', true) || !station || raw === station) { return out; }
-			this.place(out, isAdBreak(raw) ? AD_BREAK : raw, '', station);
+		// Not a song: the station logo; the station's name where it always is, and as title
+		// "Ad break" (as Volumio itself) during ads and cue names, or what the station sends (news, jingles, ...)
+		const notSong = () => {
+			if (this.setting('split_title', true) && station && raw !== station) { this.place(out, isAdBreak(raw) ? AD_BREAK : raw, '', station); }
 			return out;
-		}
+		};
+		const sure = isSong(raw, station);
+		if (!sure && !isSong(raw, station, true)) { return notSong(); }
 		const split = splitStreamTitle(raw);
-		if (!split) { return state; }
+		if (!split) { return sure ? state : notSong(); }
 		const orderKey = 'radio:' + (station || state.uri || '');
 		const song = this.inOrder(split, orderKey);
 		const key = (cleanForSearch(song.artist) + '|' + cleanForSearch(song.title)).toLowerCase();
 		const found = this.cache.get(key);
+		if (!sure && !(found && found.url)) {
+			// A weather, traffic or news word: a song only once the catalogue knows it
+			if (!this.cache.has(key) && this.setting('covers', true)) { this.find(key, song, raw, orderKey); }
+			return notSong();
+		}
 		if (this.setting('split_title', true)) {
 			// The catalogue's spelling and order once found, the stream's until then
 			const names = shownNames(song, found);

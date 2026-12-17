@@ -17,8 +17,10 @@ const FUNDRAISING = ['fund raising', 'fund raiser', 'pledge drive'];
 const PURE_NOISE = ['jingle', 'promo', 'stationid', 'oroscopo', 'bollettino'];
 const has = (text, words) => words.some((w) => text.includes(w));
 
-// True when the stream title is a song, not an ad break, news, a jingle or the station name
-function isSong(raw, station) {
+// True when the stream title is a song, not an ad break, news, a jingle or the station name.
+// lenient: weather, traffic, news and sport words do not count; the caller asks the catalogue
+// instead ("Crowded House - Weather With You", "Mac Miller - Good News", the band Traffic)
+function isSong(raw, station, lenient) {
 	const t = String(raw || '').trim();
 	const ti = t.toLowerCase();
 	const st = String(station || '').trim().toLowerCase();
@@ -26,8 +28,10 @@ function isSong(raw, station) {
 	if (ti === 'ad' || ti.endsWith(' ad') || (st && ti === st)) { return false; }
 	// Segments after " - ", so "Good News - Artist" stays a song
 	const seg = ti.includes(' - ') ? ti.split(' - ').slice(1).join(' - ').trim() : (ti.startsWith('- ') ? ti.slice(2).trim() : '');
-	if (seg && (has(seg, WEATHER) || has(seg, TRAFFIC) || has(seg, NEWS) || /\bsport\b/.test(seg) || has(seg, ADS) || /\bspots?\b/.test(seg) || has(seg, FUNDRAISING))) { return false; }
-	if (has(ti, WEATHER) || has(ti, TRAFFIC) || has(ti, ['adbreak', 'ad break', 'advert', 'commercial']) || has(ti, FUNDRAISING)) { return false; }
+	if (!lenient && seg && (has(seg, WEATHER) || has(seg, TRAFFIC) || has(seg, NEWS) || /\bsport\b/.test(seg))) { return false; }
+	if (!lenient && (has(ti, WEATHER) || has(ti, TRAFFIC))) { return false; }
+	if (seg && (has(seg, ADS) || /\bspots?\b/.test(seg) || has(seg, FUNDRAISING))) { return false; }
+	if (has(ti, ['adbreak', 'ad break', 'advert', 'commercial']) || has(ti, FUNDRAISING)) { return false; }
 	if (!ti.includes(' - ') && /^(reclame|reklame|werbung|commercials?( break)?|advertisement)$/.test(ti)) { return false; }
 	// The station name in most of the title (60 % of its words)
 	const parts = st.split(/\s+/).filter(Boolean);
