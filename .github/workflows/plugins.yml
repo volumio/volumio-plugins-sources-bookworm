@@ -1,0 +1,57 @@
+name: Plugins
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '*/volumio-plugin.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugins-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    runs-on: ubuntu-24.04
+    outputs:
+      plugins: ${{ steps.pr.outputs.plugins || steps.all.outputs.plugins }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: sources
+          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: volumio/volumio-plugin-sdk
+          ref: v0.5.1
+          path: sdk
+      - id: pr
+        if: github.event_name == 'pull_request'
+        working-directory: sources
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          plugins=$(../sdk/scripts/changed-plugins.sh "$BASE" HEAD)
+          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
+      - id: all
+        if: github.event_name != 'pull_request'
+        working-directory: sources
+        run: |
+          plugins=$(../sdk/scripts/changed-plugins.sh all)
+          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: changed
+    if: needs.changed.outputs.plugins != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.changed.outputs.plugins) }}
+    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.5.1
+    with:
+      path: ${{ matrix.plugin }}
+      artifact: ${{ matrix.plugin }}

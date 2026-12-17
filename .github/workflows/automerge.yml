@@ -1,0 +1,81 @@
+name: Automerge
+
+on:
+  workflow_run:
+    workflows: [Plugins]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/plugins.yml'
+    runs-on: ubuntu-24.04
+    environment: plugin-store
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: master
+          path: master
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: volumio/volumio-plugin-sdk
+          ref: v0.5.1
+          path: sdk
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm ci --prefix sdk --omit=dev --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: gated
+      - id: decide
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          MASTER_DIR: master
+          GATED_DIR: gated
+          VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
+          VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
+          VOLUMIO_STORE_PASSWORD: ${{ secrets.VOLUMIO_STORE_PASSWORD }}
+          VOLUMIO_STORE_URL: ${{ vars.VOLUMIO_STORE_URL }}
+        run: node sdk/scripts/automerge.js
+      - if: steps.decide.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.decide.outputs.pr }}
+          FOLDER: ${{ steps.decide.outputs.folder }}
+          VERSION: ${{ steps.decide.outputs.version }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh pr merge "$PR" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA"
+          gh workflow run publish.yml -R "$GITHUB_REPOSITORY" --ref master -f plugin="$FOLDER" -f pr="$PR" -f version="$VERSION"
+      - if: steps.decide.outputs.merge != 'true' && steps.decide.outputs.comment != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.decide.outputs.pr }}
+          COMMENT: ${{ steps.decide.outputs.comment }}
+        run: gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body "$COMMENT"
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          mapfile -t prs < <(gh pr list -R "$GITHUB_REPOSITORY" --state open --search "$HEAD_SHA" --json number --jq '.[].number')
+          if [ "${#prs[@]}" -eq 1 ]; then
+            body=$(printf 'Automatic merge failed. A maintainer will review this pull request.\n\n%s' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+            gh pr comment "${prs[0]}" -R "$GITHUB_REPOSITORY" --body "$body"
+          fi
