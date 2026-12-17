@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: volumio/volumio-plugin-sdk
-          ref: v0.6.0
+          ref: v0.7.0
           path: sdk
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -48,6 +48,7 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           MASTER_DIR: master
           GATED_DIR: gated
+          STORE_APP_LOGIN: ${{ vars.STORE_APP_LOGIN }}
           VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
           VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
           VOLUMIO_STORE_PASSWORD: ${{ secrets.VOLUMIO_STORE_PASSWORD }}
@@ -59,9 +60,10 @@ jobs:
           PR: ${{ steps.decide.outputs.pr }}
           FOLDER: ${{ steps.decide.outputs.folder }}
           VERSION: ${{ steps.decide.outputs.version }}
+          METHOD: ${{ steps.decide.outputs.method }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          gh pr merge "$PR" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA"
+          gh pr merge "$PR" -R "$GITHUB_REPOSITORY" --"$METHOD" --match-head-commit "$HEAD_SHA"
           gh workflow run publish.yml -R "$GITHUB_REPOSITORY" --ref master -f plugin="$FOLDER" -f pr="$PR" -f version="$VERSION"
       - if: steps.decide.outputs.merge != 'true' && steps.decide.outputs.comment != ''
         env:
