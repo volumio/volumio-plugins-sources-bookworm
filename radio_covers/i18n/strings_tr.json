@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Extended Cover Finder"
+	},
+	"SECTION": {
+		"LABEL": "Web radyosu"
+	},
+	"SAVE": "Kaydet",
+	"COVERS": {
+		"LABEL": "Albüm kapakları",
+		"DOC": "Volumio'nun kapağı olmadığı yerlerde kapak ekler: kendi müzik dosyalarınız sanatçı ve albüme, web radyosu ve diğer kaynaklar sanatçı ve başlığa göre. Volumio'nun kendi kapakları asla değiştirilmez. iTunes veya Deezer'a yalnızca sanatçı, başlık ve albüm gönderilir."
+	},
+	"SPLIT": {
+		"LABEL": "Düzenli başlık",
+		"DOC": "Akış başlığını doğru sıra ve yazımla \"Başlık - Sanatçı\" olarak gösterir (\"Başlık - SANATÇI\" gönderen istasyonlar için de), istasyon adıyla birlikte."
+	},
+	"CLEAR": {
+		"LABEL": "Kapakları yeniden ara",
+		"DOC": "Şimdiye kadar bulunan kapakları unutur."
+	},
+	"STATION": {
+		"LABEL": "İstasyon adı",
+		"DOC": "\"Şarkının altında\": \"Başlık - Sanatçı\", istasyon alt satırda, Volumio'nun istasyon adını gösterdiği yerde. \"Başlık ve sanatçı ayrı\": istasyon albüm olarak. Reklam sırasında başlık, Volumio'daki gibi \"Ad break\" olur.",
+		"BELOW": "Şarkının altında",
+		"SPLIT": "Başlık ve sanatçı ayrı"
+	}
+}

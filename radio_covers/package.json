@@ -1,0 +1,34 @@
+{
+	"name": "radio_covers",
+	"version": "1.1.0",
+	"description": "Album covers where Volumio has none, and artist / title for web radio",
+	"main": "index.js",
+	"scripts": {
+		"test": "node test/test.js"
+	},
+	"author": "Perjan-smul",
+	"license": "GPL-3.0-or-later",
+	"repository": "https://github.com/Perjan-smul/volumio-radio-covers",
+	"volumio_info": {
+		"prettyName": "Extended Cover Finder",
+		"icon": "fa-picture-o",
+		"plugin_type": "user_interface",
+		"architectures": [
+			"amd64",
+			"armhf"
+		],
+		"os": [
+			"bookworm"
+		],
+		"details": "Extends Volumio's own cover search: where Volumio finds no cover (not in the music folder, not in the file, not online), it looks one up at iTunes or Deezer: own music files by artist and album, other sources by artist and title. Volumio's own covers are never replaced. For web radio and radio sent over AirPlay (e.g. by Music Assistant) it also splits the stream title into artist and title, learns each station's order (\"Title - ARTIST\" at Qmusic), shows the station's name and \"Ad break\" during ads. Only artist, title and album are sent to iTunes or Deezer.",
+		"changelog": "Extended Cover Finder (was Radio Covers): covers are now filled in for every source where Volumio has none, own music files by artist and album; Volumio's own covers are never replaced"
+	},
+	"engines": {
+		"node": ">=20",
+		"volumio": ">=4"
+	},
+	"dependencies": {
+		"kew": "0.7.0",
+		"v-conf": "1.4.3"
+	}
+}

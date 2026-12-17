@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Extended Cover Finder"
+	},
+	"SECTION": {
+		"LABEL": "Radio trực tuyến"
+	},
+	"SAVE": "Lưu",
+	"COVERS": {
+		"LABEL": "Bìa album",
+		"DOC": "Bổ sung bìa ở những chỗ Volumio không có: tệp nhạc của bạn theo nghệ sĩ và album, radio trực tuyến và các nguồn khác theo nghệ sĩ và tên bài. Bìa của chính Volumio không bao giờ bị thay thế. Chỉ gửi nghệ sĩ, tên bài và album tới iTunes hoặc Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Tiêu đề gọn gàng",
+		"DOC": "Hiển thị tiêu đề luồng dưới dạng \"Tên bài - Nghệ sĩ\" theo đúng thứ tự và chính tả (kể cả với các đài gửi \"Tên bài - NGHỆ SĨ\"), kèm tên đài."
+	},
+	"CLEAR": {
+		"LABEL": "Tìm lại bìa album",
+		"DOC": "Quên các bìa đã tìm thấy cho đến nay."
+	},
+	"STATION": {
+		"LABEL": "Tên đài",
+		"DOC": "\"Dưới bài hát\": \"Tên bài - Nghệ sĩ\" với tên đài ở dòng bên dưới, nơi Volumio hiển thị tên đài. \"Tách tên bài và nghệ sĩ\": tên đài làm album. Trong lúc quảng cáo, tiêu đề là \"Ad break\", giống như Volumio.",
+		"BELOW": "Dưới bài hát",
+		"SPLIT": "Tách tên bài và nghệ sĩ"
+	}
+}

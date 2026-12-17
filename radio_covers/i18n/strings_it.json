@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Extended Cover Finder"
+	},
+	"SECTION": {
+		"LABEL": "Radio web"
+	},
+	"SAVE": "Salva",
+	"COVERS": {
+		"LABEL": "Copertine degli album",
+		"DOC": "Aggiunge le copertine dove Volumio non ne ha: i tuoi file musicali per artista e album, la radio web e le altre sorgenti per artista e titolo. Le copertine di Volumio non vengono mai sostituite. A iTunes o Deezer vengono inviati solo artista, titolo e album."
+	},
+	"SPLIT": {
+		"LABEL": "Titolo in ordine",
+		"DOC": "Mostra il titolo dello stream come \"Titolo - Artista\" nell'ordine e nella grafia corretti (anche per le stazioni che inviano \"Titolo - ARTISTA\"), con il nome della stazione."
+	},
+	"CLEAR": {
+		"LABEL": "Cerca di nuovo le copertine",
+		"DOC": "Dimentica le copertine trovate finora."
+	},
+	"STATION": {
+		"LABEL": "Nome della stazione",
+		"DOC": "\"Sotto il brano\": \"Titolo - Artista\" con la stazione nella riga sotto, dove Volumio mostra il nome di una stazione. \"Titolo e artista separati\": la stazione come album. Durante la pubblicità il titolo è \"Ad break\", come in Volumio.",
+		"BELOW": "Sotto il brano",
+		"SPLIT": "Titolo e artista separati"
+	}
+}

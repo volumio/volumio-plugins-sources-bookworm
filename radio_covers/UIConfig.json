@@ -1,0 +1,78 @@
+{
+	"page": {
+		"label": "TRANSLATE.PAGE.LABEL"
+	},
+	"sections": [
+		{
+			"id": "section_radio_covers",
+			"element": "section",
+			"label": "TRANSLATE.SECTION.LABEL",
+			"icon": "fa-picture-o",
+			"onSave": {
+				"type": "controller",
+				"endpoint": "user_interface/radio_covers",
+				"method": "saveSettings"
+			},
+			"saveButton": {
+				"label": "TRANSLATE.SAVE",
+				"data": [
+					"covers",
+					"split_title",
+					"station_place"
+				]
+			},
+			"content": [
+				{
+					"id": "covers",
+					"element": "switch",
+					"label": "TRANSLATE.COVERS.LABEL",
+					"doc": "TRANSLATE.COVERS.DOC",
+					"value": true
+				},
+				{
+					"id": "split_title",
+					"element": "switch",
+					"label": "TRANSLATE.SPLIT.LABEL",
+					"doc": "TRANSLATE.SPLIT.DOC",
+					"value": true
+				},
+				{
+					"id": "station_place",
+					"element": "select",
+					"label": "TRANSLATE.STATION.LABEL",
+					"doc": "TRANSLATE.STATION.DOC",
+					"value": {
+						"value": "below",
+						"label": "TRANSLATE.STATION.BELOW"
+					},
+					"options": [
+						{
+							"value": "below",
+							"label": "TRANSLATE.STATION.BELOW"
+						},
+						{
+							"value": "split",
+							"label": "TRANSLATE.STATION.SPLIT"
+						}
+					],
+					"visibleIf": {
+						"field": "split_title",
+						"value": true
+					}
+				},
+				{
+					"id": "clear_cache",
+					"element": "button",
+					"label": "TRANSLATE.CLEAR.LABEL",
+					"doc": "TRANSLATE.CLEAR.DOC",
+					"onClick": {
+						"type": "plugin",
+						"endpoint": "user_interface/radio_covers",
+						"method": "clearCache",
+						"data": []
+					}
+				}
+			]
+		}
+	]
+}
