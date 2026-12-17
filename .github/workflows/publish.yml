@@ -65,7 +65,6 @@ jobs:
           PR: ${{ inputs.pr }}
           PLUGIN: ${{ inputs.plugin }}
           VERSION: ${{ inputs.version }}
-          STORE_APP_LOGIN: ${{ vars.STORE_APP_LOGIN }}
           VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
           VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
           VOLUMIO_STORE_PASSWORD: ${{ secrets.VOLUMIO_STORE_PASSWORD }}
@@ -83,9 +82,11 @@ jobs:
               fi
               dirs+=("$dir")
             done
-            author=$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json author -q .author.login) || exit 1
+            author=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -q .user.login) || exit 1
             owner=()
-            if [ -n "$author" ] && [ "$author" != "$STORE_APP_LOGIN" ]; then owner=(--owner "github:$author"); fi
+            if [[ $author =~ ^[A-Za-z0-9-]{1,39}$ ]]; then
+              owner=(--owner "github:$author")
+            fi
             node sdk/bin/volumio-plugin.js publish "${dirs[@]}" --version "$VERSION" "${owner[@]}"
           } 2>&1 | tee publish.log
       - if: always()
