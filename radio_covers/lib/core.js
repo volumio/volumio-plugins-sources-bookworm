@@ -10,7 +10,7 @@
 'use strict';
 
 const { isSong, isAdBreak, splitStreamTitle, cleanForSearch, niceCase, isUpper } = require('./meta');
-const { lookupCover, norm } = require('./lookup');
+const { lookupCover, lookupAlbumCover, norm } = require('./lookup');
 
 // The title during ads, as Volumio itself shows it
 const AD_BREAK = 'Ad break';
@@ -27,6 +27,10 @@ const ORDERS_MAX = 200;
 const COUNTRY = { nl: 'NL', de: 'DE', fr: 'FR', es: 'ES', ca: 'ES', it: 'IT', pt: 'PT', sv: 'SE', da: 'DK', no: 'NO', fi: 'FI',
 	pl: 'PL', cs: 'CZ', sk: 'SK', hu: 'HU', hr: 'HR', sr: 'RS', lt: 'LT', ru: 'RU', ua: 'UA', tr: 'TR', gr: 'GR',
 	ja: 'JP', ko: 'KR', zh: 'CN', zh_TW: 'TW', vi: 'VN', th: 'TH', si: 'LK' };
+
+// What Volumio's albumart service sends when it has no cover
+const DEFAULT_ART = '/volumio/app/plugins/miscellanea/albumart/default.jpg';
+const LOCAL = 'http://127.0.0.1:3000';
 
 const near = (x, y) => { const p = norm(x), q = norm(y); return !!p && !!q && (p.includes(q) || q.includes(p)); };
 
@@ -107,7 +111,8 @@ methods.transform = function (state) {
 	try {
 		this.songChanged(state);
 		if (isAirPlay(state)) { return this.airplay(state); }
-		if (!isWebRadio(state) || !state.title) { return state; }
+		if (!isWebRadio(state)) { return this.otherSource(state); }
+		if (!state.title) { return state; }
 		const raw = String(state.title);
 		const station = this.station(state, raw);
 		const out = Object.assign({}, state);
@@ -179,6 +184,94 @@ methods.airplay = function (state) {
 	return out;
 };
 
+// Own music files from the library (MPD, not a stream)
+function isOwnFile(state) {
+	return !!state && !state.volatile && state.service === 'mpd' && !/^https?:\/\//i.test(state.uri || '');
+}
+
+// Any other source: own music files, Bluetooth, DLNA/UPnP, ... Only the cover, and only when
+// Volumio's own albumart service has none (Volumio looks in the music folder, in the file and
+// online by artist and album first): this fills in, it never replaces. Own files are looked up
+// by artist and album, so every track of an album gets the same cover; other sources by artist
+// and title. Artist, title and album stay as they are.
+methods.otherSource = function (state) {
+	if (!state || !this.setting('covers', true)) { return state; }
+	const artist = String(state.artist || '').trim();
+	const title = String(state.title || '').trim();
+	const album = String(state.album || '').trim();
+	if (!artist || !title || isAdBreak(title)) { return state; }
+	const byAlbum = isOwnFile(state) && !!album;
+	const key = byAlbum ? 'album|' + norm(artist) + '|' + norm(album) : 'other|' + norm(artist) + '|' + norm(title);
+	const found = this.cache.get(key);
+	if (found && found.url) { return Object.assign({}, state, { albumart: found.url }); }
+	if (!this.checking) { this.checking = new Set(); }
+	if (this.cache.has(key) || this.checking.has(key) || this.pending.has(key)) { return state; }
+	const self = this;
+	this.checking.add(key);
+	this.volumioHasCover(state.albumart)
+		.then(function (has) {
+			if (has) { self.remember(key, { url: '' }); return; } // Volumio's own cover: keep it
+			if (byAlbum) { self.findAlbum(key, artist, album, title); } else { self.find(key, { artist, title, guessed: false }, title); }
+		})
+		.catch(function () { /* leave it */ })
+		.then(function () { self.checking.delete(key); });
+	return state;
+};
+
+// Does this albumart give a real cover? Asks Volumio's own albumart service on this player and
+// compares its answer with the default picture it sends when it has none. A source's icon, no
+// albumart or the bare /albumart count as none; a service's own address (http) as a cover.
+methods.volumioHasCover = async function (albumart) {
+	const url = String(albumart || '');
+	if (!url || url === '/albumart' || /[?&](sourceicon|icon)=/.test(url)) { return false; }
+	if (/^https?:\/\//i.test(url) || !url.startsWith('/albumart')) { return true; }
+	const fetchFn = this.fetch || globalThis.fetch;
+	const ctrl = new AbortController();
+	const timer = setTimeout(() => ctrl.abort(), 5000);
+	try {
+		const r = await fetchFn(LOCAL + url, { signal: ctrl.signal });
+		if (!r.ok) { return false; }
+		const body = Buffer.from(await r.arrayBuffer());
+		const dflt = this.defaultArt();
+		return !(dflt.length && body.equals(dflt));
+	} catch (e) {
+		return true; // no answer: leave Volumio's cover alone
+	} finally {
+		clearTimeout(timer);
+	}
+};
+
+methods.defaultArt = function () {
+	if (!this.defaultArtBytes) {
+		try { this.defaultArtBytes = require('fs').readFileSync(DEFAULT_ART); } catch (e) { this.defaultArtBytes = Buffer.alloc(0); }
+	}
+	return this.defaultArtBytes;
+};
+
+// Look an album's cover up once; when found while one of its tracks plays, push the state again
+methods.findAlbum = function (key, artist, album, title) {
+	if (this.pending.has(key)) { return; }
+	const self = this;
+	const p = lookupAlbumCover(cleanForSearch(artist), album, { country: this.country() })
+		.then(function (hit) {
+			self.remember(key, hit);
+			self.logger.info('[RadioCovers] ' + (hit ? hit.source + ': album "' + hit.artist + ' - ' + hit.album + '"' : 'no cover for album "' + artist + ' - ' + album + '"'));
+			const now = self.original ? self.original.get.call(self.commandRouter) : null;
+			if (hit && now && now.title === title && self.commandRouter.stateMachine) {
+				const r = self.commandRouter.stateMachine.pushState();
+				if (r && typeof r.fail === 'function') { r.fail(function () {}); }
+			}
+		})
+		.catch(function (e) { self.logger.error('[RadioCovers] album lookup: ' + e.message); })
+		.then(function () { self.pending.delete(key); });
+	this.pending.set(key, p);
+};
+
+// iTunes store for Volumio's language
+methods.country = function () {
+	try { return COUNTRY[String(this.commandRouter.sharedVars.get('language_code') || '')]; } catch (e) { return undefined; }
+};
+
 // An ad break sent over AirPlay: Music Assistant sends the cue name ("dynamic_break_1") as title
 // and keeps the previous song's artist. Shown as for web radio: "Ad break", with the station below
 // once the "album" is known to be a station, and no stale artist. Volumio's cover stays.
@@ -248,12 +341,15 @@ methods.saveAlbums = function () {
 methods.learnAlbum = function (album, hit) {
 	album = String(album || '').trim();
 	if (!album || !hit.album) { return; }
+	const before = this.isStationAlbum(album);
 	const stats = this.albumStats();
 	const a = stats.get(album) || { same: 0, other: 0, artists: [] };
 	if (near(hit.album, album)) { a.same++; } else { a.other++; }
 	if (a.same + a.other > 40) { a.same = Math.floor(a.same / 2); a.other = Math.floor(a.other / 2); }
 	stats.delete(album);
 	stats.set(album, a);
+	// As for the order: saved while still being learned or when the verdict changes
+	if (before && this.isStationAlbum(album)) { return; }
 	this.saveAlbums();
 };
 
@@ -276,9 +372,7 @@ methods.place = function (out, title, artist, station) {
 methods.find = function (key, song, raw, orderKey, airplayAlbum) {
 	if (this.pending.has(key)) { return; }
 	const self = this;
-	let lang = '';
-	try { lang = String(this.commandRouter.sharedVars.get('language_code') || ''); } catch (e) { /* default store */ }
-	const p = lookupCover(cleanForSearch(song.artist), cleanForSearch(song.title), { country: COUNTRY[lang] })
+	const p = lookupCover(cleanForSearch(song.artist), cleanForSearch(song.title), { country: this.country() })
 		.then(function (hit) {
 			self.remember(key, hit);
 			if (hit) {
@@ -335,6 +429,7 @@ methods.learnOrder = function (orderKey, song, hit) {
 	const artistFits = near(hit.artist, song.artist), titleFits = near(hit.artist, song.title);
 	if (artistFits === titleFits) { return; } // not telling
 	const reversed = artistFits ? song.guessed : !song.guessed;
+	const before = this.learnedOrder(orderKey);
 	const stats = this.orderStats();
 	const o = stats.get(orderKey) || { asSent: 0, reversed: 0 };
 	if (reversed) { o.reversed++; } else { o.asSent++; }
@@ -343,6 +438,10 @@ methods.learnOrder = function (orderKey, song, hit) {
 	stats.delete(orderKey);
 	stats.set(orderKey, o);
 	while (stats.size > ORDERS_MAX) { stats.delete(stats.keys().next().value); }
+	// Saved only while the station is still being learned or when its order changes: once known,
+	// the counts go on in memory without writing to the player's SD card or USB stick every song
+	const after = this.learnedOrder(orderKey);
+	if (after !== null && after === before) { return; }
 	try { if (this.config) { this.config.set('station_orders', JSON.stringify(Object.fromEntries(stats))); } } catch (e) { /* kept in memory */ }
 };
 
@@ -363,4 +462,4 @@ methods.remember = function (key, hit) {
 	this.cache.set(key, hit || null);
 };
 
-module.exports = { methods, isWebRadio, isAirPlay, isCueName, shownNames, looksLikeStation };
+module.exports = { methods, isWebRadio, isAirPlay, isOwnFile, isCueName, shownNames, looksLikeStation };

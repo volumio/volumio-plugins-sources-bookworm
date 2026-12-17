@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Ràdio web"
 	},
 	"SAVE": "Desa",
 	"COVERS": {
-		"LABEL": "Portada de l'àlbum de la cançó",
-		"DOC": "Mostra la portada de l'àlbum de la cançó que sona en lloc del logotip de l'emissora. Només s'envien l'artista i el títol a iTunes o Deezer."
+		"LABEL": "Portades d'àlbum",
+		"DOC": "Completa les portades on Volumio no en té: els teus fitxers de música per artista i àlbum, la ràdio web i altres fonts per artista i títol. Les portades pròpies de Volumio no se substitueixen mai. Només s'envien l'artista, el títol i l'àlbum a iTunes o Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Títol endreçat",

@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Interneto radijas"
 	},
 	"SAVE": "Išsaugoti",
 	"COVERS": {
-		"LABEL": "Dainos albumo viršelis",
-		"DOC": "Vietoj stoties logotipo rodo grojamos dainos albumo viršelį. Į iTunes arba Deezer siunčiami tik atlikėjas ir pavadinimas."
+		"LABEL": "Albumų viršeliai",
+		"DOC": "Papildo viršelius ten, kur Volumio jų neturi: savus muzikos failus pagal atlikėją ir albumą, interneto radiją ir kitus šaltinius pagal atlikėją ir pavadinimą. Paties Volumio viršeliai niekada nekeičiami. Į iTunes arba Deezer siunčiami tik atlikėjas, pavadinimas ir albumas."
 	},
 	"SPLIT": {
 		"LABEL": "Tvarkingas pavadinimas",

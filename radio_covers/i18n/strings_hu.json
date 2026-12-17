@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Webrádió"
 	},
 	"SAVE": "Mentés",
 	"COVERS": {
-		"LABEL": "A dal albumborítója",
-		"DOC": "Az állomás logója helyett a szóló dal albumborítóját mutatja. Csak az előadó és a cím kerül elküldésre az iTunes vagy a Deezer felé."
+		"LABEL": "Albumborítók",
+		"DOC": "Pótolja a borítókat, ahol a Volumiónak nincs: a saját zenefájlokat előadó és album, a webrádiót és más forrásokat előadó és cím alapján. A Volumio saját borítóit sosem cseréli le. Csak az előadó, a cím és az album kerül elküldésre az iTunes vagy a Deezer felé."
 	},
 	"SPLIT": {
 		"LABEL": "Rendezett cím",

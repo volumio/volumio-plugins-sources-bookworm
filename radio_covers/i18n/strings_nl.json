@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Webradio"
 	},
 	"SAVE": "Opslaan",
 	"COVERS": {
-		"LABEL": "Albumhoes van het nummer",
-		"DOC": "Toon de albumhoes van het nummer dat speelt in plaats van het zenderlogo. Alleen artiest en titel gaan naar iTunes of Deezer."
+		"LABEL": "Albumhoezen",
+		"DOC": "Vul hoezen aan waar Volumio er geen heeft: eigen muziekbestanden op artiest en album, webradio en andere bronnen op artiest en titel. Volumio's eigen hoezen worden nooit vervangen. Alleen artiest, titel en album gaan naar iTunes of Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Titel netjes",

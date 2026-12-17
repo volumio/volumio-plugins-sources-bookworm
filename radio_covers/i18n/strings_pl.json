@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Radio internetowe"
 	},
 	"SAVE": "Zapisz",
 	"COVERS": {
-		"LABEL": "Okładka albumu utworu",
-		"DOC": "Wyświetla okładkę albumu odtwarzanego utworu zamiast logo stacji. Do iTunes lub Deezera wysyłane są tylko wykonawca i tytuł."
+		"LABEL": "Okładki albumów",
+		"DOC": "Uzupełnia okładki tam, gdzie Volumio ich nie ma: własne pliki muzyczne według wykonawcy i albumu, radio internetowe i inne źródła według wykonawcy i tytułu. Własne okładki Volumio nigdy nie są zastępowane. Do iTunes lub Deezera wysyłane są tylko wykonawca, tytuł i album."
 	},
 	"SPLIT": {
 		"LABEL": "Uporządkowany tytuł",

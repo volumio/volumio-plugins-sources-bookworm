@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Rádio web"
 	},
 	"SAVE": "Guardar",
 	"COVERS": {
-		"LABEL": "Capa do álbum da música",
-		"DOC": "Mostra a capa do álbum da música em reprodução em vez do logótipo da estação. Apenas o artista e o título são enviados ao iTunes ou ao Deezer."
+		"LABEL": "Capas de álbum",
+		"DOC": "Completa as capas onde o Volumio não tem nenhuma: os seus ficheiros de música por artista e álbum, a rádio web e outras fontes por artista e título. As capas do próprio Volumio nunca são substituídas. Apenas o artista, o título e o álbum são enviados ao iTunes ou ao Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Título arrumado",

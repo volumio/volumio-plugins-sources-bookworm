@@ -109,4 +109,29 @@ async function lookupCover(artist, title, opts) {
 	return dz && dz.rank < it.rank ? dz : it;
 }
 
-module.exports = { lookupCover, norm };
+// The cover of an album (own music files): by artist and album, iTunes first in the listener's
+// store, then Deezer. A result counts only when its artist and album both match; an album with
+// exactly that name wins over a deluxe edition or a reissue with a longer name.
+async function lookupAlbumCover(artist, album, opts) {
+	const fetchFn = (opts && opts.fetch) || globalThis.fetch;
+	if (!artist || !album || typeof fetchFn !== 'function') { return null; }
+	const country = opts && opts.country;
+	const store = /^[A-Z]{2}$/.test(country || '') ? '&country=' + country : '';
+	const j = await getJson('https://itunes.apple.com/search?media=music&entity=album&limit=10' + store + '&term=' + encodeURIComponent(artist + ' ' + album), fetchFn);
+	const fromItunes = (j && Array.isArray(j.results) ? j.results : []).filter((x) => x.artworkUrl100)
+		.map((x) => ({ artist: x.artistName, album: x.collectionName, url: x.artworkUrl100.replace(/\/\d+x\d+bb\./, '/1000x1000bb.'), source: 'iTunes' }));
+	const hit = bestAlbum(fromItunes, artist, album);
+	if (hit) { return hit; }
+	const d = await getJson('https://api.deezer.com/search/album?limit=10&q=' + encodeURIComponent('artist:"' + artist + '" album:"' + album + '"'), fetchFn);
+	const fromDeezer = (d && Array.isArray(d.data) ? d.data : []).filter((x) => x.cover_xl || x.cover_big)
+		.map((x) => ({ artist: x.artist && x.artist.name, album: x.title, url: x.cover_xl || x.cover_big, source: 'Deezer' }));
+	return bestAlbum(fromDeezer, artist, album);
+}
+
+function bestAlbum(results, artist, album) {
+	const na = norm(artist), nb = norm(plainTitle(album));
+	const fits = results.filter((x) => like(norm(x.artist), na) && like(norm(plainTitle(x.album)), nb));
+	return fits.find((x) => norm(plainTitle(x.album)) === nb) || fits[0] || null;
+}
+
+module.exports = { lookupCover, lookupAlbumCover, norm };

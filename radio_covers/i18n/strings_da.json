@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Webradio"
 	},
 	"SAVE": "Gem",
 	"COVERS": {
-		"LABEL": "Albumcover for sangen",
-		"DOC": "Vis albumcoveret for den sang, der spiller, i stedet for stationens logo. Kun kunstner og titel sendes til iTunes eller Deezer."
+		"LABEL": "Albumcovers",
+		"DOC": "Udfyld covers, hvor Volumio ikke har nogen: egne musikfiler efter kunstner og album, webradio og andre kilder efter kunstner og titel. Volumios egne covers erstattes aldrig. Kun kunstner, titel og album sendes til iTunes eller Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Pæn titel",

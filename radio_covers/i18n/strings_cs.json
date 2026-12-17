@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Internetové rádio"
 	},
 	"SAVE": "Uložit",
 	"COVERS": {
-		"LABEL": "Obal alba skladby",
-		"DOC": "Zobrazí obal alba právě hrající skladby místo loga stanice. Do iTunes nebo Deezeru se odesílá jen interpret a název."
+		"LABEL": "Obaly alb",
+		"DOC": "Doplní obaly tam, kde je Volumio nemá: vlastní hudební soubory podle interpreta a alba, internetové rádio a další zdroje podle interpreta a názvu. Vlastní obaly Volumia se nikdy nenahrazují. Do iTunes nebo Deezeru se odesílá jen interpret, název a album."
 	},
 	"SPLIT": {
 		"LABEL": "Upravený název",

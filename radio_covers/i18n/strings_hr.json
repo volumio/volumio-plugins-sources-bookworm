@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Web radio"
 	},
 	"SAVE": "Spremi",
 	"COVERS": {
-		"LABEL": "Omot albuma pjesme",
-		"DOC": "Prikazuje omot albuma pjesme koja svira umjesto logotipa postaje. Na iTunes ili Deezer šalju se samo izvođač i naslov."
+		"LABEL": "Omoti albuma",
+		"DOC": "Dopunjuje omote gdje ih Volumio nema: vlastite glazbene datoteke prema izvođaču i albumu, web radio i ostale izvore prema izvođaču i naslovu. Volumijevi vlastiti omoti nikad se ne zamjenjuju. Na iTunes ili Deezer šalju se samo izvođač, naslov i album."
 	},
 	"SPLIT": {
 		"LABEL": "Uredan naslov",

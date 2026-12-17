@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Webラジオ"
 	},
 	"SAVE": "保存",
 	"COVERS": {
-		"LABEL": "曲のアルバムアート",
-		"DOC": "局のロゴの代わりに、再生中の曲のアルバムアートを表示します。iTunes または Deezer に送信されるのはアーティスト名と曲名のみです。"
+		"LABEL": "アルバムアート",
+		"DOC": "Volumio にアルバムアートがない場合に補います。自分の音楽ファイルはアーティストとアルバム、Web ラジオやその他のソースはアーティストと曲名で検索します。Volumio 自身のアートが置き換えられることはありません。iTunes または Deezer に送信されるのはアーティスト、曲名、アルバムのみです。"
 	},
 	"SPLIT": {
 		"LABEL": "タイトルを整える",

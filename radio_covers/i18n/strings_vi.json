@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Radio trực tuyến"
 	},
 	"SAVE": "Lưu",
 	"COVERS": {
-		"LABEL": "Bìa album của bài hát",
-		"DOC": "Hiển thị bìa album của bài hát đang phát thay cho logo của đài. Chỉ gửi nghệ sĩ và tên bài hát tới iTunes hoặc Deezer."
+		"LABEL": "Bìa album",
+		"DOC": "Bổ sung bìa ở những chỗ Volumio không có: tệp nhạc của bạn theo nghệ sĩ và album, radio trực tuyến và các nguồn khác theo nghệ sĩ và tên bài. Bìa của chính Volumio không bao giờ bị thay thế. Chỉ gửi nghệ sĩ, tên bài và album tới iTunes hoặc Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Tiêu đề gọn gàng",

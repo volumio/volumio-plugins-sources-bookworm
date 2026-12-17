@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Nettiradio"
 	},
 	"SAVE": "Tallenna",
 	"COVERS": {
-		"LABEL": "Kappaleen albumin kansi",
-		"DOC": "Näytä soivan kappaleen albumin kansi aseman logon sijaan. iTunesiin tai Deezeriin lähetetään vain artisti ja nimi."
+		"LABEL": "Albumien kannet",
+		"DOC": "Täydentää kannet, kun Volumiolla ei ole niitä: omat musiikkitiedostot artistin ja albumin mukaan, nettiradio ja muut lähteet artistin ja nimen mukaan. Volumion omia kansia ei koskaan korvata. iTunesiin tai Deezeriin lähetetään vain artisti, nimi ja albumi."
 	},
 	"SPLIT": {
 		"LABEL": "Siisti nimi",

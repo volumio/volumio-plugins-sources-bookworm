@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "网络电台"
 	},
 	"SAVE": "保存",
 	"COVERS": {
-		"LABEL": "歌曲的专辑封面",
-		"DOC": "显示正在播放歌曲的专辑封面，而不是电台标志。只会向 iTunes 或 Deezer 发送艺术家和歌名。"
+		"LABEL": "专辑封面",
+		"DOC": "在 Volumio 没有封面时补充封面：自己的音乐文件按艺术家和专辑查找，网络电台和其他来源按艺术家和歌名查找。绝不替换 Volumio 自己的封面。只会向 iTunes 或 Deezer 发送艺术家、歌名和专辑。"
 	},
 	"SPLIT": {
 		"LABEL": "整理标题",

@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Webradio"
 	},
 	"SAVE": "Speichern",
 	"COVERS": {
-		"LABEL": "Albumcover des Titels",
-		"DOC": "Zeigt das Albumcover des laufenden Titels statt des Senderlogos. Nur Interpret und Titel werden an iTunes oder Deezer gesendet."
+		"LABEL": "Albumcover",
+		"DOC": "Ergänzt Cover, wo Volumio keines hat: eigene Musikdateien nach Interpret und Album, Webradio und andere Quellen nach Interpret und Titel. Volumios eigene Cover werden nie ersetzt. Nur Interpret, Titel und Album werden an iTunes oder Deezer gesendet."
 	},
 	"SPLIT": {
 		"LABEL": "Titel aufräumen",

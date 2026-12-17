@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "웹 라디오"
 	},
 	"SAVE": "저장",
 	"COVERS": {
-		"LABEL": "곡의 앨범 커버",
-		"DOC": "방송국 로고 대신 재생 중인 곡의 앨범 커버를 표시합니다. iTunes 또는 Deezer에는 아티스트와 제목만 전송됩니다."
+		"LABEL": "앨범 커버",
+		"DOC": "Volumio에 커버가 없을 때 채워 넣습니다. 내 음악 파일은 아티스트와 앨범으로, 웹 라디오와 기타 소스는 아티스트와 제목으로 찾습니다. Volumio의 자체 커버는 절대 바꾸지 않습니다. iTunes 또는 Deezer에는 아티스트, 제목, 앨범만 전송됩니다."
 	},
 	"SPLIT": {
 		"LABEL": "제목 정리",

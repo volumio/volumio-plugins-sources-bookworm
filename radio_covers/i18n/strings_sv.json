@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Webbradio"
 	},
 	"SAVE": "Spara",
 	"COVERS": {
-		"LABEL": "Albumomslag för låten",
-		"DOC": "Visa albumomslaget för låten som spelas i stället för stationens logotyp. Endast artist och titel skickas till iTunes eller Deezer."
+		"LABEL": "Albumomslag",
+		"DOC": "Fyller i omslag där Volumio saknar dem: egna musikfiler efter artist och album, webbradio och andra källor efter artist och titel. Volumios egna omslag ersätts aldrig. Endast artist, titel och album skickas till iTunes eller Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Snygg titel",

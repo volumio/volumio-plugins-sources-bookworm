@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Radio web"
 	},
 	"SAVE": "Enregistrer",
 	"COVERS": {
-		"LABEL": "Pochette de l'album du morceau",
-		"DOC": "Affiche la pochette de l'album du morceau en cours au lieu du logo de la station. Seuls l'artiste et le titre sont envoyés à iTunes ou Deezer."
+		"LABEL": "Pochettes d'album",
+		"DOC": "Complète les pochettes là où Volumio n'en a pas : vos fichiers musicaux par artiste et album, la radio web et les autres sources par artiste et titre. Les pochettes de Volumio ne sont jamais remplacées. Seuls l'artiste, le titre et l'album sont envoyés à iTunes ou Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Titre soigné",

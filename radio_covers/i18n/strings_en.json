@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Web radio"
 	},
 	"SAVE": "Save",
 	"COVERS": {
-		"LABEL": "Album cover of the song",
-		"DOC": "Show the album cover of the song that plays instead of the station logo. Only the artist and title are sent to iTunes or Deezer."
+		"LABEL": "Album covers",
+		"DOC": "Fill in covers where Volumio has none: own music files by artist and album, web radio and other sources by artist and title. Volumio's own covers are never replaced. Only artist, title and album are sent to iTunes or Deezer."
 	},
 	"SPLIT": {
 		"LABEL": "Tidy title",

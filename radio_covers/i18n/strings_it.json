@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Radio web"
 	},
 	"SAVE": "Salva",
 	"COVERS": {
-		"LABEL": "Copertina dell'album del brano",
-		"DOC": "Mostra la copertina dell'album del brano in riproduzione al posto del logo della stazione. A iTunes o Deezer vengono inviati solo artista e titolo."
+		"LABEL": "Copertine degli album",
+		"DOC": "Aggiunge le copertine dove Volumio non ne ha: i tuoi file musicali per artista e album, la radio web e le altre sorgenti per artista e titolo. Le copertine di Volumio non vengono mai sostituite. A iTunes o Deezer vengono inviati solo artista, titolo e album."
 	},
 	"SPLIT": {
 		"LABEL": "Titolo in ordine",

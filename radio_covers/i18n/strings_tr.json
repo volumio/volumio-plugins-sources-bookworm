@@ -1,14 +1,14 @@
 {
 	"PAGE": {
-		"LABEL": "Radio Covers"
+		"LABEL": "Extended Cover Finder"
 	},
 	"SECTION": {
 		"LABEL": "Web radyosu"
 	},
 	"SAVE": "Kaydet",
 	"COVERS": {
-		"LABEL": "Şarkının albüm kapağı",
-		"DOC": "İstasyon logosu yerine çalan şarkının albüm kapağını gösterir. iTunes veya Deezer'a yalnızca sanatçı ve başlık gönderilir."
+		"LABEL": "Albüm kapakları",
+		"DOC": "Volumio'nun kapağı olmadığı yerlerde kapak ekler: kendi müzik dosyalarınız sanatçı ve albüme, web radyosu ve diğer kaynaklar sanatçı ve başlığa göre. Volumio'nun kendi kapakları asla değiştirilmez. iTunes veya Deezer'a yalnızca sanatçı, başlık ve albüm gönderilir."
 	},
 	"SPLIT": {
 		"LABEL": "Düzenli başlık",
