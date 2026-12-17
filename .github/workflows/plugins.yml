@@ -3,6 +3,8 @@ name: Plugins
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '*/volumio-plugin.json'
   workflow_dispatch:
 
 permissions:
