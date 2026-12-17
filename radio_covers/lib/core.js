@@ -252,7 +252,13 @@ methods.volumioHasCover = async function (albumart) {
 
 methods.defaultArt = function () {
 	if (!this.defaultArtBytes) {
-		try { this.defaultArtBytes = require('fs').readFileSync(DEFAULT_ART); } catch (e) { this.defaultArtBytes = Buffer.alloc(0); }
+		try {
+			this.defaultArtBytes = require('fs').readFileSync(DEFAULT_ART);
+		} catch (e) {
+			// Then every albumart counts as a cover: own files are left as they are
+			this.defaultArtBytes = Buffer.alloc(0);
+			this.logger.error('[RadioCovers] Volumio\'s default cover not found (' + DEFAULT_ART + '): own files are not filled in');
+		}
 	}
 	return this.defaultArtBytes;
 };

@@ -67,11 +67,19 @@ RadioCovers.prototype.onStart = function () {
 	Object.assign(this, loadCore().methods);
 	this.cache.clear();
 	this.pending.clear();
-	this.original = { push: cr.volumioPushState, get: cr.volumioGetState };
-	this.pushWrapper = function (state) { return self.original.push.call(cr, self.transform(state)); };
-	this.getWrapper = function () { return self.transform(self.original.get.call(cr)); };
-	cr.volumioPushState = this.pushWrapper;
-	cr.volumioGetState = this.getWrapper;
+	// Each wrapper keeps the functions it wraps, and passes the state on unchanged once it is no
+	// longer ours: when another plugin wrapped it and stays, and this plugin is stopped or restarted
+	const push = cr.volumioPushState;
+	const get = cr.volumioGetState;
+	const ours = () => self.active && self.pushWrapper === pushWrapper;
+	const pushWrapper = function (state) { return push.call(cr, ours() ? self.transform(state) : state); };
+	const getWrapper = function () { const state = get.call(cr); return ours() ? self.transform(state) : state; };
+	this.original = { push, get };
+	this.pushWrapper = pushWrapper;
+	this.getWrapper = getWrapper;
+	this.active = true;
+	cr.volumioPushState = pushWrapper;
+	cr.volumioGetState = getWrapper;
 	this.logger.info('[RadioCovers] started');
 	return libQ.resolve();
 };
@@ -85,6 +93,7 @@ RadioCovers.prototype.onStop = function () {
 		if (cr.volumioPushState === Object.getPrototypeOf(cr).volumioPushState) { delete cr.volumioPushState; }
 		if (cr.volumioGetState === Object.getPrototypeOf(cr).volumioGetState) { delete cr.volumioGetState; }
 	}
+	this.active = false;
 	this.original = null;
 	this.logger.info('[RadioCovers] stopped');
 	return libQ.resolve();

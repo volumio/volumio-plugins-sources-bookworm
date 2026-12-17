@@ -16,8 +16,7 @@ Radio Covers grows into an extension of Volumio's own cover search. Decided:
 - **Timing**: merged into `main` and offered to Volumio after the review of
   volumio/volumio-plugins-sources-bookworm#318.
 
-Open: a separate on/off switch for other sources (now under "Album covers"); the settings texts
-of the 28 other languages still describe the radio-only behaviour.
+Open: a separate on/off switch for other sources (now under "Album covers").
 
 ## How it works
 
