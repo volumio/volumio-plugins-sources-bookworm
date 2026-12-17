@@ -1,0 +1,11 @@
+# Built on the Volumio device (pcsclite is a native module)
+node_modules/
+*.zip
+
+# User data and secrets - never commit
+config/tags.json*
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
