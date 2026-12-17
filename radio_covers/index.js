@@ -116,14 +116,14 @@ RadioCovers.prototype.saveSettings = function (data) {
 	this.config.set('split_title', !!data.split_title);
 	const place = data.station_place && typeof data.station_place === 'object' ? data.station_place.value : data.station_place;
 	this.config.set('station_place', place === 'split' ? 'split' : 'below');
-	this.commandRouter.pushToastMessage('success', 'Radio Covers', 'Settings saved');
+	this.commandRouter.pushToastMessage('success', 'Extended Cover Finder', 'Settings saved');
 	if (this.commandRouter.stateMachine) { this.commandRouter.stateMachine.pushState(); }
 	return libQ.resolve();
 };
 
 RadioCovers.prototype.clearCache = function () {
 	this.cache.clear();
-	this.commandRouter.pushToastMessage('success', 'Radio Covers', 'Covers will be looked up again');
+	this.commandRouter.pushToastMessage('success', 'Extended Cover Finder', 'Covers will be looked up again');
 	return libQ.resolve();
 };
 

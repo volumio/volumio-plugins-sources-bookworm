@@ -1,5 +1,5 @@
 #!/bin/sh
 set -e
 
-echo "Radio Covers: nothing to remove"
+echo "Extended Cover Finder: nothing to remove"
 echo "pluginuninstallend"

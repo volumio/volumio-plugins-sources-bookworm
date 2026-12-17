@@ -1,5 +1,5 @@
 #!/bin/sh
 set -e
 
-echo "Radio Covers: nothing to install"
+echo "Extended Cover Finder: nothing to install"
 echo "plugininstallend"
