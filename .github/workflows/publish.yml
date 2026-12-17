@@ -27,7 +27,7 @@ jobs:
     if: github.ref == 'refs/heads/master'
     permissions:
       contents: read
-    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.5.1
+    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.6.0
     with:
       path: ${{ inputs.plugin }}
       artifact: ${{ inputs.plugin }}
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: volumio/volumio-plugin-sdk
-          ref: v0.5.1
+          ref: v0.6.0
           path: sdk
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
