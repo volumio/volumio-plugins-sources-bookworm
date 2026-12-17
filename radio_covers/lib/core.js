@@ -200,8 +200,11 @@ methods.otherSource = function (state) {
 	const title = String(state.title || '').trim();
 	const album = String(state.album || '').trim();
 	if (!artist || !title || isAdBreak(title)) { return state; }
-	const byAlbum = isOwnFile(state) && !!album;
-	const key = byAlbum ? 'album|' + norm(artist) + '|' + norm(album) : 'other|' + norm(artist) + '|' + norm(title);
+	// Own files by album; by song when there is no album or the album was not found
+	const albumKey = isOwnFile(state) && album ? 'album|' + norm(artist) + '|' + norm(album) : '';
+	const songKey = 'other|' + norm(artist) + '|' + norm(title);
+	const byAlbum = !!albumKey && this.cache.get(albumKey) !== null;
+	const key = byAlbum ? albumKey : songKey;
 	const found = this.cache.get(key);
 	if (found && found.url) { return Object.assign({}, state, { albumart: found.url }); }
 	if (!this.checking) { this.checking = new Set(); }
@@ -211,7 +214,7 @@ methods.otherSource = function (state) {
 	this.volumioHasCover(state.albumart)
 		.then(function (has) {
 			if (has) { self.remember(key, { url: '' }); return; } // Volumio's own cover: keep it
-			if (byAlbum) { self.findAlbum(key, artist, album, title); } else { self.find(key, { artist, title, guessed: false }, title); }
+			if (byAlbum) { self.findAlbum(key, artist, album, title, songKey); } else { self.find(key, { artist, title, guessed: false }, title); }
 		})
 		.catch(function () { /* leave it */ })
 		.then(function () { self.checking.delete(key); });
@@ -249,13 +252,14 @@ methods.defaultArt = function () {
 };
 
 // Look an album's cover up once; when found while one of its tracks plays, push the state again
-methods.findAlbum = function (key, artist, album, title) {
+methods.findAlbum = function (key, artist, album, title, songKey) {
 	if (this.pending.has(key)) { return; }
 	const self = this;
 	const p = lookupAlbumCover(cleanForSearch(artist), album, { country: this.country() })
 		.then(function (hit) {
 			self.remember(key, hit);
 			self.logger.info('[RadioCovers] ' + (hit ? hit.source + ': album "' + hit.artist + ' - ' + hit.album + '"' : 'no cover for album "' + artist + ' - ' + album + '"'));
+			if (!hit && songKey) { self.find(songKey, { artist, title, guessed: false }, title); return; }
 			const now = self.original ? self.original.get.call(self.commandRouter) : null;
 			if (hit && now && now.title === title && self.commandRouter.stateMachine) {
 				const r = self.commandRouter.stateMachine.pushState();
