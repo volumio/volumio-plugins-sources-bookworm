@@ -1,0 +1,7 @@
+{
+  "max_results": { "type": "number", "value": 20 },
+  "yt_quality": { "type": "string", "value": "aac" },
+  "ia_enabled": { "type": "boolean", "value": true },
+  "ia_quality": { "type": "string", "value": "flac" },
+  "ia_buffer": { "type": "boolean", "value": true }
+}
