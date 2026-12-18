@@ -1,0 +1,32 @@
+{
+  "name": "media_tag_manager",
+  "version": "0.13.1",
+  "description": "Browse music on USB and NAS storage and edit tags, cover art and file names from a web interface",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "WheatenSudo",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0"
+  },
+  "volumio_info": {
+    "plugin_type": "user_interface",
+    "prettyName": "Media Tag Manager",
+    "details": "Browse music on USB and NAS storage and edit tags, cover art and file names from a web interface",
+    "changelog": "SDK compliance: manifest, v-conf loaded by its literal path.",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "media-tag-manager"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  }
+}

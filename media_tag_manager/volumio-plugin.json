@@ -1,0 +1,34 @@
+{
+  "id": "media_tag_manager",
+  "version": "0.13.1",
+  "type": "user_interface",
+  "function": "media-tag-manager",
+  "title": "Media Tag Manager",
+  "description": "Browse music on USB and NAS storage and edit tags, cover art and file names from a web interface",
+  "license": "MIT",
+  "engines": {
+    "api": "1",
+    "volumio": ">=4.0.0"
+  },
+  "arch": [
+    "armhf",
+    "amd64"
+  ],
+  "changelog": "SDK compliance: manifest, v-conf loaded by its literal path.",
+  "permissions": [],
+  "network": [
+    "127.0.0.1",
+    "musicbrainz.org",
+    "coverartarchive.org",
+    "archive.org",
+    "*.archive.org",
+    "*.deezer.com",
+    "*.dzcdn.net",
+    "*.discogs.com"
+  ],
+  "system": {
+    "apt": [
+      "python3-mutagen"
+    ]
+  }
+}
