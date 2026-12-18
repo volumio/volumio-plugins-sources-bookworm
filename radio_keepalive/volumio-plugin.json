@@ -1,0 +1,24 @@
+{
+  "id": "radio_keepalive",
+  "version": "1.0.12",
+  "type": "system_controller",
+  "function": "stream-watchdog",
+  "title": "Radio Keepalive",
+  "description": "Detects internet drops and automatically restarts web radio playback once the connection is back.",
+  "license": "MIT",
+  "engines": {
+    "api": "1",
+    "volumio": ">=4.0.0"
+  },
+  "arch": [
+    "amd64",
+    "armhf"
+  ],
+  "changelog": "Stops are now classified by MPD stream errors and recent network trouble instead of wrapping Volumio commands; resume goes through executeOnPlugin; recovery cancels on pause or station change.",
+  "permissions": [],
+  "network": [
+    "1.1.1.1",
+    "8.8.8.8",
+    "127.0.0.1"
+  ]
+}
