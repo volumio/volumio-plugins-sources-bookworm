@@ -1,0 +1,226 @@
+{
+  "page": {
+    "label": "TRANSLATE.PLUGIN_NAME"
+  },
+  "sections": [
+    {
+      "id": "section_status",
+      "element": "section",
+      "label": "TRANSLATE.STATUS_TITLE",
+      "icon": "fa-heartbeat",
+      "content": [
+        {
+          "id": "status_state",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_STATE",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_network",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_NETWORK",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_connected",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_CONNECTED",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_lag",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_LAG",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_events",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_EVENTS",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_lastdrop",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_LASTDROP",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_stalls",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_STALLS",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_last",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_LAST",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_ignored",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_IGNORED",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_refresh",
+          "element": "button",
+          "label": "TRANSLATE.STATUS_REFRESH",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": {
+              "endpoint": "miscellanea/radio_keepalive",
+              "method": "refreshStatus",
+              "data": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_general",
+      "element": "section",
+      "label": "TRANSLATE.SECTION_TITLE",
+      "icon": "fa-signal",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "miscellanea/radio_keepalive",
+        "method": "saveConfig"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "enabled",
+          "check_host",
+          "check_port",
+          "check_interval",
+          "retry_delay",
+          "max_attempts",
+          "stall_watchdog",
+          "stall_seconds"
+        ]
+      },
+      "content": [
+        {
+          "id": "enabled",
+          "element": "switch",
+          "label": "TRANSLATE.ENABLED_LABEL",
+          "value": true,
+          "doc": "TRANSLATE.ENABLED_DOC"
+        },
+        {
+          "id": "check_host",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.CHECK_HOST_LABEL",
+          "value": "",
+          "doc": "TRANSLATE.CHECK_HOST_DOC"
+        },
+        {
+          "id": "check_port",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.CHECK_PORT_LABEL",
+          "value": 443,
+          "doc": "TRANSLATE.CHECK_PORT_DOC"
+        },
+        {
+          "id": "check_interval",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.CHECK_INTERVAL_LABEL",
+          "value": 5,
+          "doc": "TRANSLATE.CHECK_INTERVAL_DOC"
+        },
+        {
+          "id": "retry_delay",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.RETRY_DELAY_LABEL",
+          "value": 5,
+          "doc": "TRANSLATE.RETRY_DELAY_DOC"
+        },
+        {
+          "id": "max_attempts",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.MAX_ATTEMPTS_LABEL",
+          "value": 60,
+          "doc": "TRANSLATE.MAX_ATTEMPTS_DOC"
+        },
+        {
+          "id": "stall_watchdog",
+          "element": "switch",
+          "label": "TRANSLATE.STALL_WATCHDOG_LABEL",
+          "value": false,
+          "doc": "TRANSLATE.STALL_WATCHDOG_DOC"
+        },
+        {
+          "id": "stall_seconds",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.STALL_SECONDS_LABEL",
+          "value": 30,
+          "doc": "TRANSLATE.STALL_SECONDS_DOC"
+        }
+      ],
+      "description": "TRANSLATE.SECTION_DESC"
+    }
+  ]
+}

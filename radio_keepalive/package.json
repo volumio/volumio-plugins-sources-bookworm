@@ -1,0 +1,32 @@
+{
+  "name": "radio_keepalive",
+  "version": "1.0.12",
+  "description": "Detects internet drops and automatically restarts web radio playback once the connection is back.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/plugin.test.js"
+  },
+  "author": "Community",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "system_controller",
+    "prettyName": "Radio Keepalive",
+    "details": "Detects internet drops and automatically restarts web radio playback once the connection is back.",
+    "changelog": "Stops are now classified by MPD stream errors and recent network trouble instead of wrapping Volumio commands; resume goes through executeOnPlugin; recovery cancels on pause or station change.",
+    "architectures": [
+      "amd64",
+      "armhf"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "stream-watchdog"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0"
+  }
+}
