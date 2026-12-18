@@ -1,0 +1,13 @@
+{
+  "PLUGIN_NAME": "NTS Radio",
+  "SETTINGS": "Settings",
+  "SAVE": "Save",
+  "BROWSE_NAME": "Name in Browse",
+  "BROWSE_NAME_DOC": "The name of this source on Volumio's Browse page",
+  "SAVED": "Settings saved",
+  "LIVE": "Live",
+  "MIXTAPES": "Infinite Mixtapes",
+  "CHANNEL_1": "NTS 1",
+  "CHANNEL_2": "NTS 2",
+  "NTS_UNREACHABLE": "NTS could not be reached. The live channels still play; try again later for the full list."
+}

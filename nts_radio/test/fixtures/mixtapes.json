@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "mixtape_alias": "poolside",
+      "title": "Poolside",
+      "subtitle": "Balearic, boogie, and sophisti-pop for poolsides, beaches and car stereos.",
+      "audio_stream_endpoint": "https://stream-mixtape-geo.ntslive.net/mixtape4",
+      "media": { "picture_medium_large": "https://media2.ntslive.co.uk/resize/800x800/poolside.jpeg" }
+    },
+    {
+      "mixtape_alias": "slow-focus",
+      "title": "Slow Focus",
+      "subtitle": "Meditative, relaxing and beatless: ambient, drone and ragas.",
+      "audio_stream_endpoint": "https://stream-mixtape-geo.ntslive.net/mixtape"
+    },
+    {
+      "mixtape_alias": "broken",
+      "title": "No stream",
+      "audio_stream_endpoint": "http://example.com/not-https"
+    }
+  ]
+}

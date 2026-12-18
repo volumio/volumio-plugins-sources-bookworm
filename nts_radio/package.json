@@ -1,0 +1,37 @@
+{
+  "name": "nts_radio",
+  "version": "0.1.1",
+  "private": true,
+  "author": "Michelangelo Guarise",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "devDependencies": {
+    "v-conf": "^1.4.3"
+  },
+  "description": "NTS live channels 1 and 2 and the Infinite Mixtapes in Volumio Browse",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "music_service",
+    "prettyName": "NTS Radio",
+    "details": "NTS live channels 1 and 2 and the Infinite Mixtapes in Volumio Browse",
+    "icon": "fa-microphone",
+    "changelog": "NTS logo as the source icon in Browse. Author and changelog shown in the store. Live channels NTS 1 and NTS 2 with the show on air, the Infinite Mixtapes, and search.",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "nts-radio"
+  }
+}
