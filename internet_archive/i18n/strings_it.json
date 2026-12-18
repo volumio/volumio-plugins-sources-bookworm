@@ -1,0 +1,22 @@
+{
+  "PLUGIN_NAME": "Internet Archive",
+  "SETTINGS": "Impostazioni",
+  "SAVE": "Salva",
+  "BROWSE_NAME": "Nome in Sfoglia",
+  "BROWSE_NAME_DOC": "Il nome di questa sorgente nella pagina Sfoglia di Volumio",
+  "LOSSLESS": "Preferisci lossless",
+  "LOSSLESS_DOC": "Riproduce il FLAC quando la registrazione lo ha. Disattivalo per riprodurre MP3, che usa meno banda",
+  "SAVED": "Impostazioni salvate",
+  "LIVE_MUSIC_ARCHIVE": "Live Music Archive",
+  "GREAT_78": "The Great 78 Project",
+  "NETLABELS": "Netlabel",
+  "OLD_TIME_RADIO": "Radio d'epoca",
+  "AUDIOBOOKS": "Audiolibri LibriVox",
+  "ARTISTS": "Artisti",
+  "YEARS": "Anni",
+  "SHOWS": "Concerti",
+  "COLLECTIONS": "Collezioni",
+  "RECORDINGS": "Registrazioni",
+  "NEXT_PAGE": "Pagina successiva",
+  "UNREACHABLE": "Internet Archive non è raggiungibile. Controlla la rete e riprova."
+}

@@ -1,0 +1,30 @@
+{
+  "page": { "label": "TRANSLATE.PLUGIN_NAME" },
+  "sections": [
+    {
+      "id": "settings",
+      "element": "section",
+      "label": "TRANSLATE.SETTINGS",
+      "icon": "fa-cog",
+      "onSave": { "type": "controller", "endpoint": "music_service/internet_archive", "method": "saveSettings" },
+      "saveButton": { "label": "TRANSLATE.SAVE", "data": ["browse_name", "lossless"] },
+      "content": [
+        {
+          "id": "browse_name",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.BROWSE_NAME",
+          "doc": "TRANSLATE.BROWSE_NAME_DOC",
+          "value": ""
+        },
+        {
+          "id": "lossless",
+          "element": "switch",
+          "label": "TRANSLATE.LOSSLESS",
+          "doc": "TRANSLATE.LOSSLESS_DOC",
+          "value": true
+        }
+      ]
+    }
+  ]
+}

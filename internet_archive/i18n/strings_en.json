@@ -1,0 +1,22 @@
+{
+  "PLUGIN_NAME": "Internet Archive",
+  "SETTINGS": "Settings",
+  "SAVE": "Save",
+  "BROWSE_NAME": "Name in Browse",
+  "BROWSE_NAME_DOC": "The name of this source on Volumio's Browse page",
+  "LOSSLESS": "Prefer lossless",
+  "LOSSLESS_DOC": "Play FLAC when a recording has it. Turn it off to play MP3, which uses less bandwidth",
+  "SAVED": "Settings saved",
+  "LIVE_MUSIC_ARCHIVE": "Live Music Archive",
+  "GREAT_78": "The Great 78 Project",
+  "NETLABELS": "Netlabels",
+  "OLD_TIME_RADIO": "Old Time Radio",
+  "AUDIOBOOKS": "LibriVox audiobooks",
+  "ARTISTS": "Artists",
+  "YEARS": "Years",
+  "SHOWS": "Shows",
+  "COLLECTIONS": "Collections",
+  "RECORDINGS": "Recordings",
+  "NEXT_PAGE": "Next page",
+  "UNREACHABLE": "The Internet Archive cannot be reached. Check the network and try again."
+}
