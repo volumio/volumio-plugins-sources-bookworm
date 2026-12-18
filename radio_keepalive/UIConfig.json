@@ -125,7 +125,7 @@
             "type": "emit",
             "message": "callMethod",
             "data": {
-              "endpoint": "miscellanea/radio_keepalive",
+              "endpoint": "system_controller/radio_keepalive",
               "method": "refreshStatus",
               "data": ""
             }
@@ -140,7 +140,7 @@
       "icon": "fa-signal",
       "onSave": {
         "type": "controller",
-        "endpoint": "miscellanea/radio_keepalive",
+        "endpoint": "system_controller/radio_keepalive",
         "method": "saveConfig"
       },
       "saveButton": {
