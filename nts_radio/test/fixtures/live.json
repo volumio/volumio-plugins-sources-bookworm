@@ -1,0 +1,18 @@
+{
+  "results": [
+    {
+      "channel_name": "1",
+      "now": {
+        "broadcast_title": "Trevor Jackson",
+        "embeds": { "details": { "media": { "picture_medium_large": "https://media2.ntslive.co.uk/resize/800x800/one.jpeg" } } }
+      }
+    },
+    {
+      "channel_name": "2",
+      "now": {
+        "broadcast_title": "Jonny Mons",
+        "embeds": { "details": { "media": { "picture_medium_large": "https://media2.ntslive.co.uk/resize/800x800/two.jpeg" } } }
+      }
+    }
+  ]
+}
