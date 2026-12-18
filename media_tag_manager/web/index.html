@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Tag Manager</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Media Tag Manager</h1>
+    <nav id="crumbs" aria-label="Folder path"></nav>
+    <span id="rwinfo" class="rwinfo" hidden></span>
+    <span id="lookinfo" class="lookinfo"></span>
+    <div class="actions">
+      <button id="libbtn" title="Find tracks and folders with wrong titles, encoding problems, missing tags and missing covers">Library check</button>
+      <button id="resetcols" title="Put all file list columns back to their default width">Reset columns</button>
+      <button id="undo" title="Undo the last change (tags and renames)">Undo last change</button>
+      <button id="rescan" title="Ask Volumio to rescan its music library">Rescan library</button>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <div id="libpanel" class="libpanel" hidden></div>
+  <main>
+    <aside id="panel" aria-label="Editor"></aside>
+    <section id="browser" aria-label="Files">
+      <div id="dirs" class="dirs"></div>
+      <div id="loadbar" class="loadbar" hidden></div>
+      <div class="tablewrap">
+        <table id="tracks"></table>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+  <script src="/library.js"></script>
+</body>
+</html>
