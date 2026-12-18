@@ -61,8 +61,6 @@ jobs:
           pattern: ${{ inputs.plugin }}-*
           path: artifacts
       - env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr }}
           PLUGIN: ${{ inputs.plugin }}
           VERSION: ${{ inputs.version }}
           VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
@@ -82,12 +80,7 @@ jobs:
               fi
               dirs+=("$dir")
             done
-            author=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -q .user.login) || exit 1
-            owner=()
-            if [[ $author =~ ^[A-Za-z0-9-]{1,39}$ ]]; then
-              owner=(--owner "github:$author")
-            fi
-            node sdk/bin/volumio-plugin.js publish "${dirs[@]}" --version "$VERSION" "${owner[@]}"
+            node sdk/bin/volumio-plugin.js publish "${dirs[@]}" --version "$VERSION"
           } 2>&1 | tee publish.log
       - if: always()
         env:
