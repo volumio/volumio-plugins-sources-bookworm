@@ -1,0 +1,15 @@
+{
+  "id": "internet_archive",
+  "version": "0.1.0",
+  "type": "music_service",
+  "function": "internet-archive",
+  "title": "Internet Archive",
+  "description": "Browse, search and play the Internet Archive and its Live Music Archive",
+  "icon": "fa-archive",
+  "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["ui:toast", "browse-source", "playback"],
+  "license": "MIT",
+  "network": ["archive.org", "*.archive.org"],
+  "changelog": "First release: the Live Music Archive by artist and year, The Great 78 Project, Netlabels, Old Time Radio and LibriVox audiobooks in Browse, search, and FLAC or MP3 playback."
+}
