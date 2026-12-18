@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.13] - 2026-12-18
+### Fixed
+- The settings page did not save and the Refresh button did nothing: they called the plugin as `miscellanea/radio_keepalive`,
+  but since 1.0.11 its type is `system_controller`. They now use `system_controller/radio_keepalive`. A test checks this.
+- Settings saved by an older version are in the old folder and are not carried over: enter them again.
+
 ## [1.0.12] - 2026-12-18
 ### Changed
 - The plugin no longer replaces Volumio's stop, pause, toggle and queue methods, as the plugin SDK requires. A stop

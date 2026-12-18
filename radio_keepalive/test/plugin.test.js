@@ -216,3 +216,11 @@ test('index.js never replaces a Volumio method', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
   assert.ok(!/\b(?:cr|commandRouter)\s*(?:\.\w+|\[[^\]]+\])\s*=[^=]/.test(src));
 });
+
+test('every button and Save in the settings page calls this plugin under its manifest type', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'volumio-plugin.json'), 'utf8'));
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'UIConfig.json'), 'utf8');
+  const endpoints = [...ui.matchAll(/"endpoint":\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(endpoints.length >= 2);
+  endpoints.forEach((e) => assert.strictEqual(e, manifest.type + '/' + manifest.id));
+});

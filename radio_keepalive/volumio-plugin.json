@@ -1,6 +1,6 @@
 {
   "id": "radio_keepalive",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "type": "system_controller",
   "function": "stream-watchdog",
   "title": "Radio Keepalive",
@@ -14,7 +14,7 @@
     "amd64",
     "armhf"
   ],
-  "changelog": "Stops are now classified by MPD stream errors and recent network trouble instead of wrapping Volumio commands; resume goes through executeOnPlugin; recovery cancels on pause or station change.",
+  "changelog": "Fixed Save and Refresh on the settings page, which called the plugin under its old type. Stops are now classified by MPD stream errors and recent network trouble instead of wrapping Volumio commands; resume goes through executeOnPlugin; recovery cancels on pause or station change.",
   "permissions": [],
   "network": [
     "1.1.1.1",
