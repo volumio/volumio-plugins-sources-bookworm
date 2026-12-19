@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 Versions before 0.9.0 were development builds and are not listed (this includes an earlier variant built on the Volumio plugin SDK, which was dropped in favour of the classic plugin).
 
+## [1.0.0] - 2026-12-19
+
+Major release: the plugin id is `media_tag_manager`, as in 0.13.1. Read *Upgrading* if an older copy is installed.
+
+### Fixed
+- **A rejected save no longer changes anything.** The MusicBrainz contact was written before the Discogs token was checked, so a save that ended in an error could still change one value. Every field is now checked first, and values are written only when all of them pass.
+
+### Added
+- A test that fails when the plugin id in the manifest, `package.json`, the log prefix and the settings page endpoints (Save and rescan) differ. Volumio drops a call to an unknown plugin name without any message, so a mismatch shows as a Save button that does nothing.
+
+### Upgrading
+- Versions up to 0.13.0 were installed as `media_tags_manager` (with an "s"). That copy's settings page sends Save to `media_tag_manager`, so **Save does nothing there**. Uninstall the old copy in Settings → Plugins, then install this version. Settings are not carried over: they live in `/data/configuration/user_interface/media_tags_manager/`, and this version uses `/data/configuration/user_interface/media_tag_manager/`.
+
 ## [0.13.1] - 2026-12-18
 
 ### Changed

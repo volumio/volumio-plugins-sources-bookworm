@@ -144,13 +144,14 @@ class ControllerMediaTagManager {
       this.commandRouter.pushToastMessage('error', 'Media Tag Manager', 'The MusicBrainz contact must be an email address or a web address (https://...), or empty.');
       return libQ.resolve();
     }
-    this._setConf('mbContact', 'string', contact);
     const useDeezer = data.useDeezer === undefined ? current.useDeezer : (data.useDeezer === true || data.useDeezer === 'true');
     const token = data.discogsToken === undefined ? current.discogsToken : String(data.discogsToken || '').trim();
     if (token && !/^[A-Za-z0-9]{16,64}$/.test(token)) {
       this.commandRouter.pushToastMessage('error', 'Media Tag Manager', 'The Discogs token looks wrong: it has only letters and digits, 16 to 64 characters. Leave it empty to switch Discogs off.');
       return libQ.resolve();
     }
+    // every value is checked above; only now is anything written, so a rejected save changes nothing
+    this._setConf('mbContact', 'string', contact);
     this._setConf('useDeezer', 'boolean', useDeezer);
     this._setConf('discogsToken', 'string', token);
     this._setConf('autoRw', 'boolean', autoRw);

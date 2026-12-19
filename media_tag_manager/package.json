@@ -1,6 +1,6 @@
 {
   "name": "media_tag_manager",
-  "version": "0.13.1",
+  "version": "1.0.0",
   "description": "Browse music on USB and NAS storage and edit tags, cover art and file names from a web interface",
   "main": "index.js",
   "scripts": {
@@ -16,7 +16,7 @@
     "plugin_type": "user_interface",
     "prettyName": "Media Tag Manager",
     "details": "Browse music on USB and NAS storage and edit tags, cover art and file names from a web interface",
-    "changelog": "SDK compliance: manifest, v-conf loaded by its literal path.",
+    "changelog": "A save that fails validation no longer changes any stored value. Upgrading from an install named media_tags_manager: uninstall it first.",
     "architectures": [
       "armhf",
       "amd64"
