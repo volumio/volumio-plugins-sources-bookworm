@@ -1,0 +1,62 @@
+{
+  "id": "fusiondsp",
+  "version": "3.2.2",
+  "type": "audio_interface",
+  "function": "dsp",
+  "title": "FusionDsp",
+  "description": "A complete DSP centre for Volumio",
+  "changelog": "3.2.2: Refresh apt package indexes and declare shipped binaries.",
+  "icon": "fa-sliders fa-rotate-90",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0",
+    "api": "1"
+  },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["aampp", "ui:toast"],
+  "hardware": ["audio"],
+  "system": {
+    "apt": ["python3-venv", "drc"],
+    "services": ["fusiondsp.service"],
+    "writes": ["/etc/systemd/system/fusiondsp.service"],
+    "binaries": [
+      {
+        "path": "c/hw_params_arm",
+        "sha256": {
+          "armhf": "fcfd2913e356f9df9d44a24dcfdcaf6c106286003ef6da7fefacfc1baf1fae79"
+        }
+      },
+      {
+        "path": "c/hw_params_armv6l",
+        "sha256": {
+          "armhf": "10d904b297f4b6741e919772615bfb54a5d7bccced888b18c1d903284b33a233"
+        }
+      },
+      {
+        "path": "c/hw_params_amd64",
+        "sha256": {
+          "amd64": "04f992369173aa3a78ff8a739ac1e55d8e5fc45e895611c28c84e0a8de263351"
+        }
+      },
+      {
+        "path": "lib/arm/libasound_module_pcm_cdsp.so",
+        "sha256": {
+          "armhf": "f84a0d0edd2e628fdec1121ef76911729ffa61392389928ca5fbc0fa6609b8d3"
+        }
+      },
+      {
+        "path": "lib/armv6l/libasound_module_pcm_cdsp.so",
+        "sha256": {
+          "armhf": "f84a0d0edd2e628fdec1121ef76911729ffa61392389928ca5fbc0fa6609b8d3"
+        }
+      },
+      {
+        "path": "lib/x86_amd64/libasound_module_pcm_cdsp.so",
+        "sha256": {
+          "amd64": "cfbee89e4716506696d145ee3414de7ae6179f022aad30ca9709714a647d4606"
+        }
+      }
+    ]
+  },
+  "network": ["github.com", "raw.githubusercontent.com"],
+  "license": "GPL-3.0"
+}
