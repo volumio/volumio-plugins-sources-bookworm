@@ -1,0 +1,70 @@
+{
+  "browseName": {
+    "type": "string",
+    "value": "Metadata Browser"
+  },
+  "ignoreArticles": {
+    "type": "boolean",
+    "value": true
+  },
+  "recentDays": {
+    "type": "number",
+    "value": 30
+  },
+  "mpdHost": {
+    "type": "string",
+    "value": "127.0.0.1"
+  },
+  "mpdPort": {
+    "type": "number",
+    "value": 6600
+  },
+  "tag_Composer": {
+    "type": "boolean",
+    "value": true
+  },
+  "tag_Conductor": {
+    "type": "boolean",
+    "value": true
+  },
+  "tag_Performer": {
+    "type": "boolean",
+    "value": true
+  },
+  "tag_Ensemble": {
+    "type": "boolean",
+    "value": false
+  },
+  "tag_Work": {
+    "type": "boolean",
+    "value": false
+  },
+  "tag_Genre": {
+    "type": "boolean",
+    "value": true
+  },
+  "tag_Mood": {
+    "type": "boolean",
+    "value": false
+  },
+  "tag_Date": {
+    "type": "boolean",
+    "value": true
+  },
+  "tag_OriginalDate": {
+    "type": "boolean",
+    "value": false
+  },
+  "tag_Label": {
+    "type": "boolean",
+    "value": true
+  },
+  "tag_Grouping": {
+    "type": "boolean",
+    "value": false
+  },
+  "tag_AlbumArtist": {
+    "type": "boolean",
+    "value": false
+  }
+}
