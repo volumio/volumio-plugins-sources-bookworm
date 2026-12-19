@@ -343,3 +343,15 @@ test('a failing update is only logged', async () => {
   await plugin._updateLibrary(['/mnt/NAS/A/1.flac']);
   assert.ok(logs.some(([level, m]) => level === 'warn' && /Library update failed: socket exploded/.test(m)));
 });
+
+test('a save that fails validation changes no stored value', async () => {
+  const { plugin, sent } = makePlugin();
+  await plugin.saveConfig({ port: '6543', roots: '/mnt/NAS', themeMode: 'dark', accentColor: '', mbContact: 'me@example.org' }).promise;
+  assert.strictEqual(plugin.config.get('mbContact'), 'me@example.org');
+  const toasts = sent.toasts.length;
+  await plugin.saveConfig({ port: '6543', roots: '/mnt/NAS', themeMode: 'dark', accentColor: '', mbContact: 'other@example.org', discogsToken: 'bad token' }).promise;
+  assert.strictEqual(sent.toasts.length, toasts + 1);
+  assert.strictEqual(sent.toasts.at(-1)[0], 'error');
+  assert.strictEqual(plugin.config.get('mbContact'), 'me@example.org'); // was changed before the token check
+  await plugin.onStop().promise; // the first, valid save started the web server
+});
