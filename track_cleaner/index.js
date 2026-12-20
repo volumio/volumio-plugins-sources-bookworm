@@ -4,7 +4,7 @@ const libQ = require('kew');
 const vConf = require('v-conf');
 const fs = require('fs');
 const path = require('path');
-const execFileSync = require('child_process').execFileSync;
+const execFile = require('child_process').execFile;
 const { Store } = require('./lib/store');
 const checker = require('./lib/checker');
 const track = require('./lib/track');
@@ -17,6 +17,10 @@ const MAX_CHECK_PER_RUN = 1500;
 const WRAP_TRIES = 8;
 const WRAP_RETRY_MS = 15000;
 const WRAPPED = ['handleBrowseUri', 'search', 'explodeUri'];
+const SETTLE_MS = 300;          // pause before the queue is cleaned after the player moved on
+const DB_UPDATE_DELAY_MS = 4000; // one library update for a series of deletions
+const PLAYLIST_DIR = '/data/playlist';
+const QUIET_TAIL_MS = 800;      // Volumio's own queue messages may arrive a moment after the call returns
 
 // station scan: the radio root and one level below it, nothing deeper
 const STATION_TYPES = ['webradio', 'mywebradio'];
@@ -40,6 +44,9 @@ function TrackCleaner(context) {
   this.checkTimer = null;
   this.scanTimer = null;
   this.wrapTimer = null;
+  this.dbTimer = null;
+  this.muted = 0;
+  this.quietOrig = null;
   this.strings = {};
   this.fallbackStrings = {};
 }
@@ -120,14 +127,24 @@ TrackCleaner.prototype.onStart = function () {
 };
 
 TrackCleaner.prototype.onStop = function () {
+  const self = this;
   const defer = libQ.defer();
-  this.stopped = true;
-  clearTimeout(this.checkTimer);
-  clearTimeout(this.scanTimer);
-  clearTimeout(this.wrapTimer);
-  this.unwrapWebradio();
-  try { if (this.store) this.store.flush(); } catch (e) { this.logger.error('[track_cleaner] flush failed: ' + e); }
-  defer.resolve();
+  self.stopped = true;
+  clearTimeout(self.checkTimer);
+  clearTimeout(self.scanTimer);
+  clearTimeout(self.wrapTimer);
+  clearTimeout(self.dbTimer);
+  self.unmuteToasts();
+  self.unwrapWebradio();
+  // The final write runs in the background: stopping the plugin must not freeze Volumio.
+  if (self.store) {
+    self.store.flushAsync().catch(e => {
+      self.logger.error('[track_cleaner] flush failed: ' + e);
+      try { self.store.flush(); } catch (e2) { self.logger.error('[track_cleaner] flush failed: ' + e2); }
+    }).then(() => defer.resolve(), () => defer.resolve());
+  } else {
+    defer.resolve();
+  }
   return defer.promise;
 };
 
@@ -323,7 +340,7 @@ TrackCleaner.prototype.scanRadio = function () {
     self.scanning = false;
     self.scanPromise = null;
     if (self.stopped) return 0;
-    self.store.flush();
+    self.saveStore();
     const added = Math.max(0, self.store.counts().known - before);
     self.logger.info('[track_cleaner] radio scan: opened ' + opened + ' of ' + folders +
       ' folder(s), saw ' + stations + ' station(s), ' + added + ' new, ' +
@@ -348,6 +365,13 @@ TrackCleaner.prototype.scheduleScan = function () {
 
 // ---------- helpers for the actions ----------
 
+// Writes the data files in the background. Nothing on a button path waits for the disk.
+TrackCleaner.prototype.saveStore = function () {
+  const self = this;
+  if (!self.store) return;
+  self.store.flushAsync().catch(e => self.logger.error('[track_cleaner] flush failed: ' + e));
+};
+
 function sleep(ms) {
   const d = libQ.defer();
   setTimeout(() => d.resolve(), ms);
@@ -362,23 +386,58 @@ TrackCleaner.prototype.currentTarget = function () {
   return { state: state, queue: queue, pos: pos, current: queue[pos], hasNext: pos + 1 < queue.length };
 };
 
-// leave the current item (next if there is one, otherwise stop), then let the player settle
+// leave the current item (next if there is one, otherwise stop) at once
 TrackCleaner.prototype.moveAway = function (hasNext) {
   const cr = this.commandRouter;
-  return libQ.resolve(hasNext ? cr.volumioNext() : cr.volumioStop()).then(() => sleep(500));
+  return libQ.resolve(hasNext ? cr.volumioNext() : cr.volumioStop());
 };
 
 // removes queue items for which test(item.uri) is true, from the end so indexes stay valid
+// Volumio announces "removed from queue" for every item taken out of the queue. Here that message
+// only repeats what the person has just been told (file deleted / station blocked), so it is muted
+// while the plugin cleans the queue. Everything else is shown as usual.
+TrackCleaner.prototype.muteToasts = function () {
+  const self = this;
+  const cr = self.commandRouter;
+  if (!self.muted) {
+    self.quietOrig = cr.pushToastMessage;
+    self.quietOwn = Object.prototype.hasOwnProperty.call(cr, 'pushToastMessage');
+    cr.pushToastMessage = function () { /* muted */ };
+  }
+  self.muted = (self.muted || 0) + 1;
+  let done = false;
+  return function release() {
+    if (done) return;
+    done = true;
+    if (--self.muted <= 0) self.unmuteToasts();
+  };
+};
+
+TrackCleaner.prototype.unmuteToasts = function () {
+  const cr = this.commandRouter;
+  if (this.quietOrig) {
+    if (this.quietOwn) cr.pushToastMessage = this.quietOrig; else delete cr.pushToastMessage;
+  }
+  this.quietOrig = null;
+  this.muted = 0;
+};
+
 TrackCleaner.prototype.dropFromQueue = function (test) {
   const cr = this.commandRouter;
   const queue = cr.volumioGetQueue() || [];
   let chain = libQ.resolve();
+  let release = null;
   for (let i = queue.length - 1; i >= 0; i--) {
     if (queue[i] && test(queue[i].uri)) {
+      if (!release) release = this.muteToasts();
       chain = chain.then(() => cr.volumioRemoveQueueItem({ value: i }));
     }
   }
-  return chain;
+  if (!release) return chain;
+  const unmute = () => { const t = setTimeout(release, QUIET_TAIL_MS); if (t.unref) t.unref(); };
+  const safety = setTimeout(release, 8000); // never stay muted
+  if (safety.unref) safety.unref();
+  return chain.then(v => { unmute(); return v; }, e => { unmute(); throw e; });
 };
 
 // ---------- action: block the playing web radio station ----------
@@ -403,10 +462,11 @@ TrackCleaner.prototype.blockStationAsync = function () {
   if (cur.current) add(self.store.listUriFor(cur.current.uri));
   const title = cur.state.title || cur.state.uri;
   self.store.blockManual(uris);
-  self.store.flush();
+  self.saveStore();
+  self.toast('success', 'TOAST_BLOCKED', { title: title }); // the station is blocked: say so at once
   return self.moveAway(cur.hasNext)
-    .then(() => self.dropFromQueue(u => self.store.isBlocked(u)))
-    .then(() => self.toast('success', 'TOAST_BLOCKED', { title: title }));
+    .then(() => sleep(SETTLE_MS))
+    .then(() => self.dropFromQueue(u => self.store.isBlocked(u)));
 };
 
 // ---------- action: delete the playing file from disk ----------
@@ -424,24 +484,32 @@ TrackCleaner.prototype.removeCurrentTrack = function () {
 // "sudo -n" never asks for a password: if the rule is missing, it fails at once.
 TrackCleaner.prototype.deleteFile = function (target) {
   const self = this;
-  try {
-    fs.unlinkSync(target);
-    self.logger.info('[track_cleaner] deleted ' + target);
-    return libQ.resolve();
-  } catch (e) {
-    const code = e && e.code ? e.code : String(e);
-    self.logger.error('[track_cleaner] unlink failed: ' + target + ': ' + code);
-    if (e && (e.code === 'EACCES' || e.code === 'EPERM')) {
-      try {
-        execFileSync('/usr/bin/sudo', ['-n', '/bin/rm', '-f', '--', target], { timeout: 10000, stdio: 'ignore' });
-        self.logger.info('[track_cleaner] deleted with sudo ' + target);
-        return libQ.resolve();
-      } catch (e2) {
-        self.logger.error('[track_cleaner] sudo rm failed: ' + target + ': ' + (e2 && e2.message ? e2.message : e2));
-      }
+  const d = libQ.defer();
+  fs.unlink(target, err => {
+    if (!err) {
+      self.logger.info('[track_cleaner] deleted ' + target);
+      d.resolve();
+      return;
     }
-    return libQ.reject(e);
-  }
+    const code = err && err.code ? err.code : String(err);
+    self.logger.error('[track_cleaner] unlink failed: ' + target + ': ' + code);
+    if (err && (err.code === 'EACCES' || err.code === 'EPERM')) {
+      // "-n" never asks for a password, and the helper runs off the event loop so
+      // the rest of Volumio keeps answering while the disk is busy.
+      execFile('/usr/bin/sudo', ['-n', '/bin/rm', '-f', '--', target], { timeout: 10000 }, e2 => {
+        if (!e2) {
+          self.logger.info('[track_cleaner] deleted with sudo ' + target);
+          d.resolve();
+          return;
+        }
+        self.logger.error('[track_cleaner] sudo rm failed: ' + target + ': ' + (e2 && e2.message ? e2.message : e2));
+        d.reject(err);
+      });
+      return;
+    }
+    d.reject(err);
+  });
+  return d.promise;
 };
 
 TrackCleaner.prototype.removeTrackAsync = function () {
@@ -480,31 +548,19 @@ TrackCleaner.prototype.removeTrackAsync = function () {
   const uris = [cur.state.uri];
   cur.queue.forEach(q => { if (q && q.uri && track.matches(q.uri, target) && uris.indexOf(q.uri) === -1) uris.push(q.uri); });
   const name = cur.state.title || path.basename(target);
-  const cr = self.commandRouter;
 
-  // The file itself goes first: queue and playlist cleanup must never be able to
-  // stop the actual deletion.
+  // The player moves on, the file goes, the message is shown at once. Queue, playlists,
+  // favourites and the library update follow in the background: they must never be able to
+  // stop the actual deletion, and the person does not have to wait for them.
   return self.moveAway(cur.hasNext)
     .then(() => self.deleteFile(target))
-    .then(() => {
-      try { return self.dropFromQueue(u => track.matches(u, target)).fail(() => null); } catch (e) { return null; }
+    .fail(e => {
+      if (e && e.code === 'EBUSY') return sleep(400).then(() => self.deleteFile(target)); // still open for a moment
+      return libQ.reject(e);
     })
     .then(() => {
-      try { return libQ.resolve(cr.playListManager.listPlaylist()).fail(() => []); } catch (e) { return []; }
-    })
-    .then(names => {
-      let chain = libQ.resolve();
-      (names || []).forEach(n => uris.forEach(u => {
-        chain = chain.then(() => libQ.resolve(cr.playListManager.removeFromPlaylist(n, 'mpd', u)).fail(() => null));
-      }));
-      uris.forEach(u => {
-        chain = chain.then(() => libQ.resolve(cr.playListManager.removeFromFavourites('', 'mpd', u)).fail(() => null));
-      });
-      return chain.fail(() => null);
-    })
-    .then(() => {
-      try { cr.executeOnPlugin('music_service', 'mpd', 'updateDb'); } catch (e) { /* the database refresh is best effort */ }
       self.toast('success', 'TOAST_REMOVED', { title: name });
+      self.cleanupAfterRemove(target, uris);
     })
     .fail(e => {
       self.logger.error('[track_cleaner] remove failed: ' + target + ': ' + (e && e.message ? e.message : e));
@@ -512,17 +568,67 @@ TrackCleaner.prototype.removeTrackAsync = function () {
     });
 };
 
+// true when the playlist file lists the track; when it cannot be read, Volumio is asked as before
+TrackCleaner.prototype.playlistHasTrack = function (name, uris, target) {
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(PLAYLIST_DIR, String(name)), 'utf8'));
+    if (!Array.isArray(list)) return true;
+    return list.some(it => it && typeof it.uri === 'string' &&
+      (uris.indexOf(it.uri) !== -1 || track.matches(it.uri, target)));
+  } catch (e) {
+    return true;
+  }
+};
+
+// a series of deletions leads to one library update, a few seconds after the last one
+TrackCleaner.prototype.scheduleDbUpdate = function () {
+  const self = this;
+  clearTimeout(self.dbTimer);
+  self.dbTimer = setTimeout(() => {
+    try { self.commandRouter.executeOnPlugin('music_service', 'mpd', 'updateDb'); } catch (e) { /* best effort */ }
+  }, DB_UPDATE_DELAY_MS);
+  if (self.dbTimer.unref) self.dbTimer.unref();
+};
+
+TrackCleaner.prototype.cleanupAfterRemove = function (target, uris) {
+  const self = this;
+  const cr = self.commandRouter;
+  sleep(SETTLE_MS)
+    .then(() => { try { return self.dropFromQueue(u => track.matches(u, target)).fail(() => null); } catch (e) { return null; } })
+    .then(() => { try { return libQ.resolve(cr.playListManager.listPlaylist()).fail(() => []); } catch (e) { return []; } })
+    .then(names => {
+      // only the playlists that really contain the file, each one handled on its own
+      const jobs = (names || []).filter(n => self.playlistHasTrack(n, uris, target)).map(n => {
+        let chain = libQ.resolve();
+        uris.forEach(u => {
+          chain = chain.then(() => libQ.resolve(cr.playListManager.removeFromPlaylist(n, 'mpd', u)).fail(() => null));
+        });
+        return chain;
+      });
+      return libQ.all(jobs).fail(() => null);
+    })
+    .then(() => {
+      let chain = libQ.resolve();
+      uris.forEach(u => {
+        chain = chain.then(() => libQ.resolve(cr.playListManager.removeFromFavourites('', 'mpd', u)).fail(() => null));
+      });
+      return chain.fail(() => null);
+    })
+    .then(() => self.scheduleDbUpdate())
+    .fail(e => self.logger.error('[track_cleaner] cleanup after delete failed: ' + (e && e.message ? e.message : e)));
+};
+
 // ---------- action: unblock ----------
 
 TrackCleaner.prototype.unblockManual = function () {
   const n = this.store.unblockManual();
-  this.store.flush();
+  this.saveStore();
   this.toast('success', 'TOAST_UNBLOCKED', { n: n });
 };
 
 TrackCleaner.prototype.unblockDead = function () {
   const n = this.store.unblockDead();
-  this.store.flush();
+  this.saveStore();
   this.toast('success', 'TOAST_UNBLOCKED', { n: n });
 };
 
@@ -570,7 +676,7 @@ TrackCleaner.prototype.runCheck = function (manual) {
       if (out === 'dead') sum.dead++;
       if (out === 'revived') sum.revived++;
     });
-    self.store.flush();
+    self.saveStore();
     if (manual || sum.dead || sum.revived) self.toast('success', 'TOAST_CHECK_DONE', sum);
     return sum;
   }).catch(e => {

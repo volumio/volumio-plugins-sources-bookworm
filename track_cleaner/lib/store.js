@@ -14,6 +14,24 @@ function atomicWrite(file, text) {
   fs.renameSync(tmp, file);
 }
 
+// The same write, done off the event loop: a slow SD card or USB disk must never
+// freeze the Volumio server (and with it the web interface) while a button answers.
+async function atomicWriteAsync(file, text) {
+  await fs.promises.mkdir(path.dirname(file), { recursive: true });
+  const tmp = file + '.' + process.pid + '.tmp';
+  await fs.promises.writeFile(tmp, text);
+  let fh = null;
+  try {
+    fh = await fs.promises.open(tmp, 'r');
+    await fh.sync();
+  } catch (e) {
+    // fsync is best effort: the rename below is still atomic
+  } finally {
+    if (fh) { try { await fh.close(); } catch (e) { /* already closed */ } }
+  }
+  await fs.promises.rename(tmp, file);
+}
+
 function readJson(file, fallback) {
   try {
     const v = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -53,6 +71,7 @@ class Store {
     this.maxStreamMap = o.maxStreamMap || 500;
     this.flushMs = o.flushMs === undefined ? 5000 : o.flushMs;
     this.timer = null;
+    this.queue = null;
     this.blockDirty = false;
     this.stateDirty = false;
     this.load();
@@ -235,15 +254,46 @@ class Store {
     if (this.timer || this.flushMs <= 0) return;
     this.timer = setTimeout(() => {
       this.timer = null;
-      try {
-        this.flush();
-      } catch (e) {
-        // Keep the dirty flags: the next write or onStop will retry.
-      }
+      this.flushAsync().catch(() => {
+        // Keep the dirty flags: the next edit or onStop retries the write.
+      });
     }, this.flushMs);
     if (this.timer.unref) this.timer.unref();
   }
 
+  // Writes whatever is dirty, serialized, without blocking the event loop.
+  // Flags are cleared before the write and restored on failure, so edits made
+  // while a write is in flight are not lost: they schedule the next flush.
+  flushAsync() {
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    const prev = this.queue || Promise.resolve();
+    const next = prev.then(() => this.writeDirty());
+    this.queue = next.then(() => {}, () => {});
+    return next;
+  }
+
+  writeDirty() {
+    const jobs = [];
+    if (this.blockDirty) {
+      this.blockDirty = false;
+      const text = JSON.stringify({ manual: this.manual, dead: this.dead }, null, 2);
+      jobs.push(atomicWriteAsync(this.blockFile, text).catch(e => { this.blockDirty = true; throw e; }));
+    }
+    if (this.stateDirty) {
+      this.stateDirty = false;
+      const text = JSON.stringify({
+        legacyImported: this.legacyImported,
+        seen: this.seen,
+        streamMap: this.streamMap,
+        checks: this.checks
+      });
+      jobs.push(atomicWriteAsync(this.stateFile, text).catch(e => { this.stateDirty = true; throw e; }));
+    }
+    if (!jobs.length) return Promise.resolve();
+    return Promise.all(jobs).then(() => undefined);
+  }
+
+  // synchronous fallback for the very end of a stop, when the async write failed
   flush() {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     if (this.blockDirty) {
