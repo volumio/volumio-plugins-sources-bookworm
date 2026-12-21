@@ -1,6 +1,10 @@
 name: Publish
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - '*/volumio-plugin.json'
   workflow_dispatch:
     inputs:
       plugin:
@@ -19,32 +23,90 @@ on:
 permissions: {}
 
 concurrency:
-  group: publish-${{ inputs.plugin }}
+  group: publish-${{ inputs.plugin || github.sha }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  plan:
     if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
-    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.7.0
+      pull-requests: read
+    outputs:
+      plugins: ${{ steps.plan.outputs.plugins }}
+      pr: ${{ steps.plan.outputs.pr }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: sources
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: volumio/volumio-plugin-sdk
+          ref: v0.7.1
+          path: sdk
+          persist-credentials: false
+      - id: plan
+        working-directory: sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PLUGIN: ${{ inputs.plugin }}
+          PR: ${{ inputs.pr }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            plugins=$(jq -cn --arg plugin "$PLUGIN" --arg version "$VERSION" '[{plugin: $plugin, version: $version}]')
+            pr="$PR"
+          else
+            folders=$(../sdk/scripts/changed-plugins.sh "$BEFORE" "$GITHUB_SHA")
+            plugins=$(jq -r '.[]' <<< "$folders" | while IFS= read -r folder; do
+              if [ -f "$folder/volumio-plugin.json" ]; then
+                jq -c --arg plugin "$folder" '{plugin: $plugin, version: .version}' "$folder/volumio-plugin.json"
+              fi
+            done | jq -cs .)
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].number // ""')
+          fi
+          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.plugins != '[]'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.plugins) }}
+    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.7.1
     with:
-      path: ${{ inputs.plugin }}
-      artifact: ${{ inputs.plugin }}
+      path: ${{ matrix.plugin }}
+      artifact: ${{ matrix.plugin }}
 
   publish:
-    needs: build
-    if: github.ref == 'refs/heads/master'
+    needs: [plan, build]
+    if: needs.plan.outputs.plugins != '[]'
     runs-on: ubuntu-24.04
     environment: plugin-store
     permissions:
       contents: read
       pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.plugins) }}
+    concurrency:
+      group: store-${{ matrix.plugin }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: volumio/volumio-plugin-sdk
-          ref: v0.7.0
+          ref: v0.7.1
           path: sdk
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -58,11 +120,11 @@ jobs:
       - run: npm ci --prefix sdk --omit=dev --no-audit --no-fund
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: ${{ inputs.plugin }}-*
+          pattern: ${{ matrix.plugin }}-*
           path: artifacts
       - env:
-          PLUGIN: ${{ inputs.plugin }}
-          VERSION: ${{ inputs.version }}
+          PLUGIN: ${{ matrix.plugin }}
+          VERSION: ${{ matrix.version }}
           VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
           VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
           VOLUMIO_STORE_PASSWORD: ${{ secrets.VOLUMIO_STORE_PASSWORD }}
@@ -85,14 +147,16 @@ jobs:
       - if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr }}
+          PR: ${{ needs.plan.outputs.pr }}
           OUTCOME: ${{ job.status }}
         run: |
+          if [ -z "$PR" ]; then exit 0; fi
           if [ ! -f publish.log ]; then
             echo "Publishing failed: the build or the download did not finish. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > comment.md
           elif [ "$OUTCOME" = "success" ]; then
             HEADING="Published to beta:"
             if grep -q '^Superseded:' publish.log; then HEADING="Not published: a later merge of this plugin superseded this version."; fi
+            if grep -q '^Not published:' publish.log; then HEADING="Not published:"; fi
             { echo "$HEADING"; echo; echo '```'; cat publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
           else
             { echo "Publishing failed:"; echo; echo '```'; tail -n 20 publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
@@ -100,14 +164,14 @@ jobs:
           gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body-file comment.md
 
   report-build-failure:
-    needs: build
-    if: failure() && github.ref == 'refs/heads/master'
+    needs: [plan, build]
+    if: failure() && needs.plan.outputs.pr != ''
     runs-on: ubuntu-24.04
     permissions:
       pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
-      PR: ${{ inputs.pr }}
+      PR: ${{ needs.plan.outputs.pr }}
     steps:
       - run: |
           gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body "Publishing failed: the build or its gates failed. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
