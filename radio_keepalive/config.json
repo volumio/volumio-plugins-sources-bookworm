@@ -1,0 +1,34 @@
+{
+  "enabled": {
+    "type": "boolean",
+    "value": true
+  },
+  "check_host": {
+    "type": "string",
+    "value": ""
+  },
+  "check_port": {
+    "type": "number",
+    "value": 443
+  },
+  "check_interval": {
+    "type": "number",
+    "value": 5
+  },
+  "retry_delay": {
+    "type": "number",
+    "value": 5
+  },
+  "max_attempts": {
+    "type": "number",
+    "value": 60
+  },
+  "stall_watchdog": {
+    "type": "boolean",
+    "value": false
+  },
+  "stall_seconds": {
+    "type": "number",
+    "value": 30
+  }
+}

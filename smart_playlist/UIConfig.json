@@ -1,0 +1,119 @@
+{
+  "page": {
+    "label": "Smart Playlist"
+  },
+  "sections": [
+    {
+      "id": "section_web",
+      "element": "section",
+      "label": "TRANSLATE.WEB_TITLE",
+      "description": "TRANSLATE.WEB_DESC",
+      "icon": "fa-random",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "miscellanea/smart_playlist",
+        "method": "saveConfig"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "web_port"
+        ]
+      },
+      "content": [
+        {
+          "id": "builder_url",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.URL_LABEL",
+          "doc": "TRANSLATE.URL_DOC",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "open_builder",
+          "element": "button",
+          "label": "TRANSLATE.BTN_OPEN",
+          "onClick": {
+            "type": "openUrl",
+            "url": ""
+          }
+        },
+        {
+          "id": "web_port",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.PORT_LABEL",
+          "doc": "TRANSLATE.PORT_DOC",
+          "value": 3410
+        }
+      ]
+    },
+    {
+      "id": "section_result",
+      "element": "section",
+      "label": "TRANSLATE.RESULT_TITLE",
+      "icon": "fa-info-circle",
+      "content": [
+        {
+          "id": "last_summary",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.RESULT_SUMMARY_LABEL",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "btn_generate",
+          "element": "button",
+          "label": "TRANSLATE.BTN_REGENERATE",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": {
+              "endpoint": "miscellanea/smart_playlist",
+              "method": "generate",
+              "data": ""
+            }
+          }
+        },
+        {
+          "id": "btn_play",
+          "element": "button",
+          "label": "TRANSLATE.BTN_PLAY",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": {
+              "endpoint": "miscellanea/smart_playlist",
+              "method": "playLast",
+              "data": ""
+            }
+          }
+        },
+        {
+          "id": "btn_test",
+          "element": "button",
+          "label": "TRANSLATE.BTN_TEST",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": {
+              "endpoint": "miscellanea/smart_playlist",
+              "method": "testLibrary",
+              "data": ""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

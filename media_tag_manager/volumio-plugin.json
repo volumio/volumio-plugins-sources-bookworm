@@ -1,0 +1,34 @@
+{
+  "id": "media_tag_manager",
+  "version": "1.0.0",
+  "type": "user_interface",
+  "function": "media-tag-manager",
+  "title": "Media Tag Manager",
+  "description": "Browse music on USB and NAS storage and edit tags, cover art and file names from a web interface",
+  "license": "MIT",
+  "engines": {
+    "api": "1",
+    "volumio": ">=4.0.0"
+  },
+  "arch": [
+    "armhf",
+    "amd64"
+  ],
+  "changelog": "A save that fails validation no longer changes any stored value. Upgrading from an install named media_tags_manager: uninstall it first.",
+  "permissions": [],
+  "network": [
+    "127.0.0.1",
+    "musicbrainz.org",
+    "coverartarchive.org",
+    "archive.org",
+    "*.archive.org",
+    "*.deezer.com",
+    "*.dzcdn.net",
+    "*.discogs.com"
+  ],
+  "system": {
+    "apt": [
+      "python3-mutagen"
+    ]
+  }
+}

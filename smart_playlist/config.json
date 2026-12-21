@@ -1,0 +1,62 @@
+{
+  "genres": {
+    "type": "string",
+    "value": ""
+  },
+  "exclude_genres": {
+    "type": "string",
+    "value": ""
+  },
+  "genre_contains": {
+    "type": "boolean",
+    "value": false
+  },
+  "year_from": {
+    "type": "number",
+    "value": 0
+  },
+  "year_to": {
+    "type": "number",
+    "value": 0
+  },
+  "original_year": {
+    "type": "boolean",
+    "value": true
+  },
+  "track_count": {
+    "type": "number",
+    "value": 50
+  },
+  "max_per_artist": {
+    "type": "number",
+    "value": 3
+  },
+  "max_per_album": {
+    "type": "number",
+    "value": 2
+  },
+  "max_albums_per_artist": {
+    "type": "number",
+    "value": 2
+  },
+  "min_duration": {
+    "type": "number",
+    "value": 0
+  },
+  "spread_artists": {
+    "type": "boolean",
+    "value": true
+  },
+  "playlist_name": {
+    "type": "string",
+    "value": "Smart Playlist"
+  },
+  "web_port": {
+    "type": "number",
+    "value": 3410
+  },
+  "avoid_recent": {
+    "type": "number",
+    "value": 3
+  }
+}

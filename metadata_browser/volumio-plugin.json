@@ -1,0 +1,27 @@
+{
+  "id": "metadata_browser",
+  "version": "0.1.0",
+  "type": "music_service",
+  "function": "metadata-browser",
+  "title": "Metadata Browser",
+  "description": "Browse your local library by composer, conductor, performer, genre, year, label and other tags",
+  "icon": "fa-tags",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0",
+    "api": "1"
+  },
+  "arch": [
+    "armhf",
+    "amd64"
+  ],
+  "permissions": [
+    "browse-source",
+    "playback",
+    "ui:toast"
+  ],
+  "network": [
+    "127.0.0.1"
+  ],
+  "license": "MIT",
+  "changelog": "First release: browse by composer, conductor, performer, genre, year, label and recently added."
+}

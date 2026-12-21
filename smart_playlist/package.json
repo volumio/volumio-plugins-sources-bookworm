@@ -1,0 +1,32 @@
+{
+  "name": "smart_playlist",
+  "version": "2.2.2",
+  "description": "Builds a playlist from your music library with rules for genres, years and how often artists and albums repeat.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/plugin.test.js"
+  },
+  "author": "WheatenSudo",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "user_interface",
+    "prettyName": "Smart Playlist",
+    "details": "Builds a playlist from your music library with rules for genres, years and how often artists and albums repeat.",
+    "changelog": "Builder address also shown as plain text in the settings page; SDK compliance: manifest, tests, translated plugin name, no use of Volumio internals; playing a saved playlist now goes through Volumio's REST API on this device.",
+    "architectures": [
+      "amd64",
+      "armhf"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "smart-playlist"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0"
+  }
+}

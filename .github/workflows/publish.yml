@@ -1,0 +1,113 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin folder
+        required: true
+        type: string
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+      version:
+        description: Plugin version
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ inputs.plugin }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.7.0
+    with:
+      path: ${{ inputs.plugin }}
+      artifact: ${{ inputs.plugin }}
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    environment: plugin-store
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: volumio/volumio-plugin-sdk
+          ref: v0.7.0
+          path: sdk
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          path: sources
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm ci --prefix sdk --omit=dev --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ${{ inputs.plugin }}-*
+          path: artifacts
+      - env:
+          PLUGIN: ${{ inputs.plugin }}
+          VERSION: ${{ inputs.version }}
+          VOLUMIO_STORE_API_KEY: ${{ secrets.VOLUMIO_STORE_API_KEY }}
+          VOLUMIO_STORE_EMAIL: ${{ secrets.VOLUMIO_STORE_EMAIL }}
+          VOLUMIO_STORE_PASSWORD: ${{ secrets.VOLUMIO_STORE_PASSWORD }}
+          VOLUMIO_STORE_URL: ${{ vars.VOLUMIO_STORE_URL }}
+        run: |
+          set -o pipefail
+          {
+            archs=$(node sdk/bin/volumio-plugin.js arch "sources/$PLUGIN") || exit 1
+            dirs=()
+            for arch in $(jq -r '.[]' <<< "$archs"); do
+              dir="artifacts/$PLUGIN-$arch"
+              if [ ! -d "$dir" ]; then
+                echo "Missing build artifact $PLUGIN-$arch for a declared architecture."
+                exit 1
+              fi
+              dirs+=("$dir")
+            done
+            node sdk/bin/volumio-plugin.js publish "${dirs[@]}" --version "$VERSION"
+          } 2>&1 | tee publish.log
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          if [ ! -f publish.log ]; then
+            echo "Publishing failed: the build or the download did not finish. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > comment.md
+          elif [ "$OUTCOME" = "success" ]; then
+            HEADING="Published to beta:"
+            if grep -q '^Superseded:' publish.log; then HEADING="Not published: a later merge of this plugin superseded this version."; fi
+            { echo "$HEADING"; echo; echo '```'; cat publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
+          else
+            { echo "Publishing failed:"; echo; echo '```'; tail -n 20 publish.log; echo '```'; echo; echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > comment.md
+          fi
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body-file comment.md
+
+  report-build-failure:
+    needs: build
+    if: failure() && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - run: |
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body "Publishing failed: the build or its gates failed. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

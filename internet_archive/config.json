@@ -1,0 +1,4 @@
+{
+  "browse_name": { "type": "string", "value": "Internet Archive" },
+  "lossless": { "type": "boolean", "value": true }
+}

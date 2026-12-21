@@ -1,0 +1,32 @@
+{
+  "name": "metadata_browser",
+  "version": "0.1.0",
+  "author": "WheatenSudo",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "description": "Browse your local library by composer, conductor, performer, genre, year, label and other tags",
+  "license": "MIT",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "volumio_info": {
+    "plugin_type": "music_service",
+    "prettyName": "Metadata Browser",
+    "details": "Browse your local library by composer, conductor, performer, genre, year, label and other tags",
+    "icon": "fa-tags",
+    "changelog": "First release: browse by composer, conductor, performer, genre, year, label and recently added.",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "metadata-browser"
+  }
+}

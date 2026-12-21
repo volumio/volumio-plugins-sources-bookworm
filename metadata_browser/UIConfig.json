@@ -1,0 +1,132 @@
+{
+  "page": {
+    "label": "TRANSLATE.PLUGIN_NAME"
+  },
+  "sections": [
+    {
+      "id": "section_general",
+      "element": "section",
+      "label": "TRANSLATE.SECTION_GENERAL",
+      "icon": "fa-tags",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "music_service/metadata_browser",
+        "method": "saveSettings"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "browseName",
+          "ignoreArticles",
+          "recentDays",
+          "tag_Composer",
+          "tag_Conductor",
+          "tag_Performer",
+          "tag_Ensemble",
+          "tag_Work",
+          "tag_Genre",
+          "tag_Mood",
+          "tag_Date",
+          "tag_OriginalDate",
+          "tag_Label",
+          "tag_Grouping",
+          "tag_AlbumArtist"
+        ]
+      },
+      "content": [
+        {
+          "id": "browseName",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.BROWSE_NAME",
+          "value": ""
+        },
+        {
+          "id": "ignoreArticles",
+          "element": "switch",
+          "label": "TRANSLATE.IGNORE_ARTICLES",
+          "value": true
+        },
+        {
+          "id": "recentDays",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.RECENT_DAYS",
+          "value": 30
+        },
+        {
+          "id": "tag_Composer",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Composer",
+          "value": false
+        },
+        {
+          "id": "tag_Conductor",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Conductor",
+          "value": false
+        },
+        {
+          "id": "tag_Performer",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Performer",
+          "value": false
+        },
+        {
+          "id": "tag_Ensemble",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Ensemble",
+          "value": false
+        },
+        {
+          "id": "tag_Work",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Work",
+          "value": false
+        },
+        {
+          "id": "tag_Genre",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Genre",
+          "value": false
+        },
+        {
+          "id": "tag_Mood",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Mood",
+          "value": false
+        },
+        {
+          "id": "tag_Date",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Date",
+          "value": false
+        },
+        {
+          "id": "tag_OriginalDate",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_OriginalDate",
+          "value": false
+        },
+        {
+          "id": "tag_Label",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Label",
+          "value": false
+        },
+        {
+          "id": "tag_Grouping",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_Grouping",
+          "value": false
+        },
+        {
+          "id": "tag_AlbumArtist",
+          "element": "switch",
+          "label": "TRANSLATE.TAG_AlbumArtist",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

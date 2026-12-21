@@ -1,0 +1,13 @@
+{
+  "PLUGIN_NAME": "NTS Radio",
+  "SETTINGS": "Impostazioni",
+  "SAVE": "Salva",
+  "BROWSE_NAME": "Nome in Sfoglia",
+  "BROWSE_NAME_DOC": "Il nome di questa sorgente nella pagina Sfoglia di Volumio",
+  "SAVED": "Impostazioni salvate",
+  "LIVE": "In diretta",
+  "MIXTAPES": "Infinite Mixtapes",
+  "CHANNEL_1": "NTS 1",
+  "CHANNEL_2": "NTS 2",
+  "NTS_UNREACHABLE": "Impossibile raggiungere NTS. I canali in diretta funzionano comunque; riprova più tardi per l'elenco completo."
+}

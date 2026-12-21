@@ -1,0 +1,50 @@
+{
+  "port": {
+    "type": "number",
+    "value": 6543
+  },
+  "roots": {
+    "type": "string",
+    "value": "/mnt/NAS,/media"
+  },
+  "readOnly": {
+    "type": "boolean",
+    "value": false
+  },
+  "autoRescan": {
+    "type": "boolean",
+    "value": true
+  },
+  "themeMode": {
+    "type": "string",
+    "value": "auto"
+  },
+  "accentColor": {
+    "type": "string",
+    "value": ""
+  },
+  "autoRw": {
+    "type": "boolean",
+    "value": true
+  },
+  "rwIdleMinutes": {
+    "type": "number",
+    "value": 5
+  },
+  "mbContact": {
+    "type": "string",
+    "value": ""
+  },
+  "useDeezer": {
+    "type": "boolean",
+    "value": true
+  },
+  "discogsToken": {
+    "type": "string",
+    "value": ""
+  },
+  "libraryAutoScan": {
+    "type": "boolean",
+    "value": false
+  }
+}

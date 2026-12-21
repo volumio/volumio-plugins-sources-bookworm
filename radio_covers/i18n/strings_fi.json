@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Extended Cover Finder"
+	},
+	"SECTION": {
+		"LABEL": "Nettiradio"
+	},
+	"SAVE": "Tallenna",
+	"COVERS": {
+		"LABEL": "Albumien kannet",
+		"DOC": "Täydentää kannet, kun Volumiolla ei ole niitä: omat musiikkitiedostot artistin ja albumin mukaan, nettiradio ja muut lähteet artistin ja nimen mukaan. Volumion omia kansia ei koskaan korvata. iTunesiin tai Deezeriin lähetetään vain artisti, nimi ja albumi."
+	},
+	"SPLIT": {
+		"LABEL": "Siisti nimi",
+		"DOC": "Näytä streamin nimi muodossa \"Nimi - Artisti\" oikeassa järjestyksessä ja kirjoitusasussa (myös asemilla, jotka lähettävät \"Nimi - ARTISTI\"), aseman nimen kanssa."
+	},
+	"CLEAR": {
+		"LABEL": "Hae kannet uudelleen",
+		"DOC": "Unohda tähän mennessä löydetyt kannet."
+	},
+	"STATION": {
+		"LABEL": "Aseman nimi",
+		"DOC": "\"Kappaleen alla\": \"Nimi - Artisti\" ja asema alla olevalla rivillä, jossa Volumio itse näyttää aseman nimen. \"Nimi ja artisti erikseen\": asema albumina. Mainosten aikana nimi on \"Ad break\", kuten Volumiossa.",
+		"BELOW": "Kappaleen alla",
+		"SPLIT": "Nimi ja artisti erikseen"
+	}
+}

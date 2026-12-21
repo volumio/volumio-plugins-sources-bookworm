@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Extended Cover Finder"
+	},
+	"SECTION": {
+		"LABEL": "Ràdio web"
+	},
+	"SAVE": "Desa",
+	"COVERS": {
+		"LABEL": "Portades d'àlbum",
+		"DOC": "Completa les portades on Volumio no en té: els teus fitxers de música per artista i àlbum, la ràdio web i altres fonts per artista i títol. Les portades pròpies de Volumio no se substitueixen mai. Només s'envien l'artista, el títol i l'àlbum a iTunes o Deezer."
+	},
+	"SPLIT": {
+		"LABEL": "Títol endreçat",
+		"DOC": "Mostra el títol del flux com a \"Títol - Artista\" en l'ordre i l'ortografia correctes (també per a emissores que envien \"Títol - ARTISTA\"), amb el nom de l'emissora."
+	},
+	"CLEAR": {
+		"LABEL": "Torna a cercar les portades",
+		"DOC": "Oblida les portades trobades fins ara."
+	},
+	"STATION": {
+		"LABEL": "Nom de l'emissora",
+		"DOC": "\"Sota la cançó\": \"Títol - Artista\" amb l'emissora a la línia de sota, on Volumio mostra el nom d'una emissora. \"Títol i artista separats\": l'emissora com a àlbum. Durant els anuncis el títol és \"Ad break\", com mostra Volumio.",
+		"BELOW": "Sota la cançó",
+		"SPLIT": "Títol i artista separats"
+	}
+}

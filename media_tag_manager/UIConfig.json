@@ -1,0 +1,190 @@
+{
+  "page": {
+    "label": "TRANSLATE.PAGE_TITLE"
+  },
+  "sections": [
+    {
+      "id": "section_general",
+      "element": "section",
+      "label": "TRANSLATE.GENERAL",
+      "icon": "fa-cog",
+      "description": "",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/media_tag_manager",
+        "method": "saveConfig"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "port",
+          "roots",
+          "readOnly",
+          "autoRescan",
+          "libraryAutoScan",
+          "themeMode",
+          "accentColor",
+          "autoRw",
+          "rwIdleMinutes",
+          "mbContact",
+          "useDeezer",
+          "discogsToken"
+        ]
+      },
+      "content": [
+        {
+          "id": "openNewTab",
+          "element": "button",
+          "label": "TRANSLATE.OPEN_NEW_TAB",
+          "description": "TRANSLATE.OPEN_NEW_TAB_DOC",
+          "onClick": {
+            "type": "openUrl",
+            "url": "http://volumio.local:6543"
+          }
+        },
+        {
+          "id": "port",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.PORT",
+          "value": 6543
+        },
+        {
+          "id": "roots",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.ROOTS",
+          "doc": "TRANSLATE.ROOTS_DOC",
+          "value": "/mnt/NAS,/media"
+        },
+        {
+          "id": "readOnly",
+          "element": "switch",
+          "label": "TRANSLATE.READ_ONLY",
+          "value": false
+        },
+        {
+          "id": "autoRescan",
+          "element": "switch",
+          "label": "TRANSLATE.AUTO_RESCAN",
+          "value": true
+        },
+        {
+          "id": "libraryAutoScan",
+          "element": "switch",
+          "label": "TRANSLATE.LIBRARY_AUTO_SCAN",
+          "doc": "TRANSLATE.LIBRARY_AUTO_SCAN_DOC",
+          "value": false
+        },
+        {
+          "id": "autoRw",
+          "element": "switch",
+          "label": "TRANSLATE.AUTO_RW",
+          "doc": "TRANSLATE.AUTO_RW_DOC",
+          "value": true
+        },
+        {
+          "id": "rwIdleMinutes",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.RW_IDLE",
+          "doc": "TRANSLATE.RW_IDLE_DOC",
+          "value": 5
+        },
+        {
+          "id": "themeMode",
+          "element": "select",
+          "label": "TRANSLATE.THEME",
+          "doc": "TRANSLATE.THEME_DOC",
+          "value": {
+            "value": "auto",
+            "label": "TRANSLATE.THEME_AUTO"
+          },
+          "options": [
+            {
+              "value": "auto",
+              "label": "TRANSLATE.THEME_AUTO"
+            },
+            {
+              "value": "manifest",
+              "label": "TRANSLATE.THEME_MANIFEST"
+            },
+            {
+              "value": "contemporary",
+              "label": "TRANSLATE.THEME_CONTEMPORARY"
+            },
+            {
+              "value": "classic",
+              "label": "TRANSLATE.THEME_CLASSIC"
+            },
+            {
+              "value": "nova",
+              "label": "TRANSLATE.THEME_NOVA"
+            },
+            {
+              "value": "light",
+              "label": "TRANSLATE.THEME_LIGHT"
+            },
+            {
+              "value": "browser",
+              "label": "TRANSLATE.THEME_BROWSER"
+            }
+          ]
+        },
+        {
+          "id": "accentColor",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.ACCENT",
+          "doc": "TRANSLATE.ACCENT_DOC",
+          "value": ""
+        },
+        {
+          "id": "mbContact",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.MB_CONTACT",
+          "doc": "TRANSLATE.MB_CONTACT_DOC",
+          "value": ""
+        },
+        {
+          "id": "useDeezer",
+          "element": "switch",
+          "label": "TRANSLATE.USE_DEEZER",
+          "doc": "TRANSLATE.USE_DEEZER_DOC",
+          "value": true
+        },
+        {
+          "id": "discogsToken",
+          "type": "password",
+          "element": "input",
+          "label": "TRANSLATE.DISCOGS_TOKEN",
+          "doc": "TRANSLATE.DISCOGS_TOKEN_DOC",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "section_actions",
+      "element": "section",
+      "label": "TRANSLATE.ACTIONS",
+      "icon": "fa-refresh",
+      "content": [
+        {
+          "id": "rescan",
+          "element": "button",
+          "label": "TRANSLATE.RESCAN",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": {
+              "endpoint": "user_interface/media_tag_manager",
+              "method": "rescanLibrary",
+              "data": ""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

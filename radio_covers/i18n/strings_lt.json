@@ -1,0 +1,27 @@
+{
+	"PAGE": {
+		"LABEL": "Extended Cover Finder"
+	},
+	"SECTION": {
+		"LABEL": "Interneto radijas"
+	},
+	"SAVE": "Išsaugoti",
+	"COVERS": {
+		"LABEL": "Albumų viršeliai",
+		"DOC": "Papildo viršelius ten, kur Volumio jų neturi: savus muzikos failus pagal atlikėją ir albumą, interneto radiją ir kitus šaltinius pagal atlikėją ir pavadinimą. Paties Volumio viršeliai niekada nekeičiami. Į iTunes arba Deezer siunčiami tik atlikėjas, pavadinimas ir albumas."
+	},
+	"SPLIT": {
+		"LABEL": "Tvarkingas pavadinimas",
+		"DOC": "Rodo srauto pavadinimą kaip \"Pavadinimas - Atlikėjas\" teisinga tvarka ir rašyba (taip pat stotims, kurios siunčia \"Pavadinimas - ATLIKĖJAS\"), su stoties pavadinimu."
+	},
+	"CLEAR": {
+		"LABEL": "Ieškoti viršelių iš naujo",
+		"DOC": "Pamiršta iki šiol rastus viršelius."
+	},
+	"STATION": {
+		"LABEL": "Stoties pavadinimas",
+		"DOC": "\"Po daina\": \"Pavadinimas - Atlikėjas\" su stotimi eilutėje žemiau, kur Volumio rodo stoties pavadinimą. \"Pavadinimas ir atlikėjas atskirai\": stotis kaip albumas. Reklamos metu pavadinimas yra \"Ad break\", kaip ir Volumio.",
+		"BELOW": "Po daina",
+		"SPLIT": "Pavadinimas ir atlikėjas atskirai"
+	}
+}
