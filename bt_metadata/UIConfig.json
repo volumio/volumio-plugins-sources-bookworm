@@ -1,0 +1,29 @@
+{
+  "page": { "label": "TRANSLATE.PLUGIN_NAME" },
+  "sections": [
+    {
+      "id": "settings",
+      "element": "section",
+      "label": "TRANSLATE.SETTINGS",
+      "icon": "fa-cog",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "system_controller/bt_metadata",
+        "method": "saveSettings"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": ["albumart"]
+      },
+      "content": [
+        {
+          "id": "albumart",
+          "element": "switch",
+          "label": "TRANSLATE.ALBUMART",
+          "doc": "TRANSLATE.ALBUMART_DOC",
+          "value": true
+        }
+      ]
+    }
+  ]
+}
