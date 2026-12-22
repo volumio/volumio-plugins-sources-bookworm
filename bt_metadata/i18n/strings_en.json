@@ -1,0 +1,8 @@
+{
+  "PLUGIN_NAME": "Bluetooth Track Metadata",
+  "SETTINGS": "Settings",
+  "SAVE": "Save",
+  "ALBUMART": "Send Album Art",
+  "ALBUMART_DOC": "Include album artwork URL in MPRIS metadata (note: car head units requiring AVRCP OBEX BIP image transfer may not display cover art)",
+  "SAVED": "Settings saved"
+}

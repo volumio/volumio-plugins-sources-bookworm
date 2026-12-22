@@ -1,0 +1,33 @@
+{
+  "name": "bt_metadata",
+  "version": "0.2.0",
+  "private": true,
+  "author": "Redlawd",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "description": "Sends current Volumio track metadata to a connected Bluetooth receiver over AVRCP",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "system_controller",
+    "prettyName": "Bluetooth Track Metadata",
+    "details": "Sends current Volumio track metadata to a connected Bluetooth receiver over AVRCP",
+    "changelog": "Added album art MPRIS metadata support with settings toggle, added AVRCP uinput media key support, and removed unused greeting setting",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "bluetooth-metadata"
+  }
+}
