@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: volumio/volumio-plugin-sdk
-          ref: v0.7.1
+          ref: v0.7.2
           path: sdk
           persist-credentials: false
       - id: plan
@@ -82,7 +82,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.plugins) }}
-    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.7.1
+    uses: volumio/volumio-plugin-sdk/.github/workflows/build.yml@v0.7.2
     with:
       path: ${{ matrix.plugin }}
       artifact: ${{ matrix.plugin }}
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: volumio/volumio-plugin-sdk
-          ref: v0.7.1
+          ref: v0.7.2
           path: sdk
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
