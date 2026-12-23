@@ -2631,7 +2631,10 @@ async function main() {
       isEnabled: (category, name) => registry.get(category + '.' + name + '.enabled') === true,
     };
     // As the backend does: stop, then write the flag; write the flag, then read it to load.
+    let loading = true;
+    const stoppedWhileLoading = [];
     p.commandRouter.disableAndStopPlugin = (category, name) => {
+      if (loading) stoppedWhileLoading.push(name);
       registry.set(category + '.' + name + '.enabled', false);
       return libQ.resolve('ok');
     };
@@ -2646,6 +2649,15 @@ async function main() {
 
     toasts.length = 0;
     logs.length = 0;
+    // The backend loads every plugin in one go, waits for onVolumioStart, then starts them.
+    p.commandRouter.pluginManager.getConfigurationFile = () => path.join(__dirname, '..', 'config.json');
+    const config = p.config;
+    const loaded = p.onVolumioStart();
+    p.config = config;
+    loading = false;
+    await loaded;
+    check('the others are turned off before any plugin starts, once all are loaded',
+      !isOn('spotifyconnect') && !isOn('spop') && stoppedWhileLoading.length === 0);
     await p.onStart();
     check('starting turns the other Spotify plugins off, and only those',
       !isOn('spotifyconnect') && !isOn('spop') && isOn('mpd') && isOn('soloist_connect'));
