@@ -1,0 +1,20 @@
+{
+  "id": "radio_france",
+  "version": "2.0.1",
+  "type": "music_service",
+  "function": "radio-france",
+  "title": "Radio France",
+  "description": "Radio France streams: national radios, France Musique channels and ICI locales, with live metadata",
+  "icon": "fa-music",
+  "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["ui:toast", "browse-source", "playback"],
+  "network": [
+    "api.radiofrance.fr",
+    "www.radiofrance.fr",
+    "stream.radiofrance.fr",
+    "icecast.radiofrance.fr"
+  ],
+  "license": "GPL-3.0",
+  "changelog": "2.0.0: Rebuilt for the Volumio 4 plugin SDK: manifest, kew-only lifecycle, MPD playback, tests"
+}

@@ -1,32 +1,38 @@
 {
-	"name": "radio_france",
-	"version": "1.0.3",
-	"description": "Radio France plugin for Volumio",
-	"main": "index.js",
-	"author": "balbuze",
-	"license": "GPL-3.0",
-	"repository": "",
-	"volumio_info": {
-		"prettyName": "Radio France",
-		"icon": "fa-music",
-		"plugin_type": "music_service",
-		"os": [
-			"bookworm"
-		],
-		"architectures": [
-			"armhf",
-			"amd64"
-		],
-		"details": "Radio France for Volumio 4",
-		"changelog": "Icons and categories for radio stations"
-	},
-	"engines": {
-		"volumio": ">=4",
-		"node": ">=14.0.0"
-	},
-	"dependencies": {
-		"fs-extra": "*",
-		"kew": "*",
-		"v-conf": "*"
-	}
+  "name": "radio_france",
+  "version": "2.0.1",
+  "private": true,
+  "author": "balbuze",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "dependencies": {
+    "fs-extra": "11.4.1",
+    "kew": "0.7.0"
+  },
+  "devDependencies": {
+    "v-conf": "1.4.3"
+  },
+  "description": "Radio France streams: national radios, France Musique channels and ICI locales, with live metadata",
+  "license": "GPL-3.0",
+  "volumio_info": {
+    "plugin_type": "music_service",
+    "prettyName": "Radio France",
+    "details": "Radio France streams: national radios, France Musique channels and ICI locales, with live metadata",
+    "icon": "fa-music",
+    "changelog": "2.0.0: Rebuilt for the Volumio 4 plugin SDK: manifest, kew-only lifecycle, MPD playback, tests",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "radio-france"
+  }
 }
