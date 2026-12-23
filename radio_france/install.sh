@@ -1,6 +1,4 @@
-#!/bin/bash
-set -e
-
-echo "Installing radio_france dependencies"
-
+#!/bin/sh
+# Volumio runs this with sh (dash) as root: POSIX sh only, no pipefail.
+set -eu
 echo "plugininstallend"

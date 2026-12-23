@@ -32,6 +32,14 @@
         "logo": "france-musique.svg"
     },
     {
+        "id": "france-musique-webradio",
+        "title": "France Musique",
+        "stream": "https://stream.radiofrance.fr/francemusique/francemusique_hifi.m3u8",
+        "metadataId": 4,
+        "metadataType": "webradio",
+        "logo": "france-musique.svg"
+    },
+    {
         "id": "france-musique-classique-easy",
         "title": "France Musique Classique Easy",
         "stream": "https://icecast.radiofrance.fr/francemusiqueeasyclassique-hifi.aac",
