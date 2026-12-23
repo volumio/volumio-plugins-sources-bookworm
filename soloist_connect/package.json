@@ -1,7 +1,7 @@
 {
   "name": "soloist_connect",
-  "version": "0.9.11",
-  "description": "Spotify Connect on Volumio 4 via Spotify Soloist, playing through pcm.volumio (ALSA, no Pulse)",
+  "version": "0.9.12",
+  "description": "Turns Volumio 4 into a Spotify Connect device using Spotify Soloist. Audio goes through pcm.volumio via an in-tree Pulse shim (0.2.13), with no PulseAudio or PipeWire. Requires your own Soloist token from the Spotify for Developers dashboard. Unofficial and not affiliated with Spotify AB. The Soloist binary is downloaded from Spotify at install time and is not bundled.",
   "main": "index.js",
   "scripts": {
     "test": "node test/queue-mode.test.js"
@@ -10,25 +10,29 @@
   "license": "MIT",
   "repository": "https://github.com/foonerd/alsa_soloist_connect",
   "volumio_info": {
-    "prettyName": "Spotify Soloist Connect",
     "plugin_type": "music_service",
+    "prettyName": "Spotify Soloist Connect",
+    "details": "Turns Volumio 4 into a Spotify Connect device using Spotify Soloist. Audio goes through pcm.volumio via an in-tree Pulse shim (0.2.13), with no PulseAudio or PipeWire. Requires your own Soloist token from the Spotify for Developers dashboard. Unofficial and not affiliated with Spotify AB. The Soloist binary is downloaded from Spotify at install time and is not bundled.",
     "icon": "fa-spotify",
+    "changelog": "0.9.12: Turning the plugin on without a token opens a window that says how to get one and takes it. Only one Spotify plugin can be on: this one turns the others off, and back on when it goes. The device has the name of the player. Soloist updates itself by default. Tidier settings.",
     "architectures": [
-      "armhf"
+      "armhf",
+      "amd64"
     ],
     "os": [
       "bookworm"
     ],
-    "details": "Stable. Turns Volumio 4 into a Spotify Connect device using Spotify Soloist. Audio goes through pcm.volumio via an in-tree Pulse shim (0.2.13), with no PulseAudio or PipeWire. Requires your own Soloist API key from the Spotify for Developers dashboard. Unofficial and not affiliated with Spotify AB. The Soloist binary is downloaded from Spotify at install time and is not bundled. This repository is the cutting-edge line; an accepted build is published to the store separately.",
-    "changelog": "0.9.11: Next keeps the Volumio playlist in queue mode. The pause from the row just stopped is no longer taken as another session."
+    "function": "spotify-connect"
   },
   "engines": {
     "node": ">=20",
-    "volumio": ">=4"
+    "volumio": ">=4.0.0 <5.0.0"
   },
   "dependencies": {
     "kew": "^0.7.0",
-    "v-conf": "^1.4.2",
     "ws": "^8.13.0"
+  },
+  "devDependencies": {
+    "v-conf": "^1.4.3"
   }
 }

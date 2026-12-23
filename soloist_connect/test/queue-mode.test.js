@@ -100,7 +100,6 @@ function newPlugin(config) {
 function writablePlugin(config, backupDir) {
   const settings = Object.assign({
     api_key: 'spak_test',
-    device_name: 'Volumio',
     retain_api_key: true,
     initial_volume: 50,
     align_volume: false,
@@ -692,7 +691,7 @@ async function main() {
   {
     const p = newPlugin();
     const stored = {
-      api_key: 'k', device_name: 'Volumio', initial_volume: 50,
+      api_key: 'k', initial_volume: 50,
       cache_size_mb: 1024, cache_location: 'disk', buffer_ms: 500,
       output_trim_db: 0, verbose_logging: false, align_volume: false,
       loudness_normalization: true, crossfade: false, crossfade_ms: 2000,
@@ -730,7 +729,7 @@ async function main() {
   {
     const p = newPlugin();
     const stored = {
-      api_key: 'k', device_name: 'Test', initial_volume: 35,
+      api_key: 'k', initial_volume: 35,
       cache_size_mb: 1024, cache_location: 'disk', buffer_ms: 300,
       output_trim_db: 4, verbose_logging: true, loudness_normalization: true,
       crossfade: false, crossfade_ms: 2000,
@@ -1109,7 +1108,7 @@ async function main() {
       browseAdds[0].uri !== 'spotify');
     check('add browse uses sourceicon',
       browseAdds[0].albumart ===
-        '/albumart?sourceicon=music_service/soloist_connect/assets/spotify.svg',
+        '/albumart?sourceicon=music_service/soloist_connect/assets/spotify.png',
       String(browseAdds[0].albumart));
     check('add browse does not rely on font-awesome',
       browseAdds[0].icon === undefined);
@@ -1824,7 +1823,7 @@ async function main() {
       const p = writablePlugin({
         retain_api_key: false,
         api_key: 'spak_live',
-        device_name: 'Speaker',
+        initial_volume: 33,
         peppy_metering: true,
       }, dir);
       toasts.length = 0;
@@ -1836,17 +1835,17 @@ async function main() {
         browsePushes.some((b) => b.emit === 'pushUiConfig'),
         JSON.stringify(browsePushes));
       p.config.set('api_key', 'spak_kept');
-      p.config.set('device_name', 'Other');
+      p.config.set('initial_volume', 77);
       toasts.length = 0;
       logs.length = 0;
       p.restoreSettingsBackup({ selected_backup: 'no-key' });
       check('restore without key keeps live api_key', p.config.get('api_key') === 'spak_kept');
-      check('restore without key applies device_name', p.config.get('device_name') === 'Speaker');
+      check('restore without key applies the settings', p.config.get('initial_volume') === 33);
       check('restore does not write peppy_metering', p.config.get('peppy_metering') === true);
     }
 
     {
-      const p = writablePlugin({ peppy_metering: true, device_name: 'Live' }, dir);
+      const p = writablePlugin({ peppy_metering: true, initial_volume: 77 }, dir);
       fs.writeFileSync(path.join(dir, 'with-peppy.json'), JSON.stringify({
         schema_version: 1,
         values: {
@@ -1872,8 +1871,9 @@ async function main() {
       p.restoreSettingsBackup({ selected_backup: 'with-peppy' });
       check('crafted peppy_metering in backup is ignored',
         p.config.get('peppy_metering') === true);
-      check('crafted backup still applies device_name',
-        p.config.get('device_name') === 'FromBak');
+      check('crafted backup still applies the settings', p.config.get('initial_volume') === 50);
+      check('the device name of a backup made before 0.9.12 is ignored',
+        p.config.get('device_name') === undefined);
     }
 
     {
@@ -1888,15 +1888,15 @@ async function main() {
     }
 
     {
-      const p = writablePlugin({ device_name: 'Unchanged' }, dir);
+      const p = writablePlugin({ initial_volume: 77 }, dir);
       fs.writeFileSync(path.join(dir, 'bad-schema.json'), JSON.stringify({
         schema_version: 2,
-        values: { device_name: 'Evil' },
+        values: { initial_volume: 5 },
       }));
       toasts.length = 0;
       p.restoreSettingsBackup({ selected_backup: 'bad-schema' });
       check('bad schema is rejected', toasts.some((t) => t.type === 'error'));
-      check('bad schema leaves live config', p.config.get('device_name') === 'Unchanged');
+      check('bad schema leaves live config', p.config.get('initial_volume') === 77);
     }
 
     {
@@ -2445,6 +2445,279 @@ async function main() {
     fs.unlinkSync(file);
     check('missing fusion file is ignored', p.readFusionStreamParams(Date.now()) === null);
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 50. no token: a window asks for it, on every UI that connects, until it is given
+  {
+    const EventEmitter = require('events');
+    const sockets = new EventEmitter();
+    const promptPlugin = () => {
+      const p = writablePlugin({ api_key: '' });
+      p.commandRouter.pluginManager = {
+        getPlugin: (category, name) => (name === 'websocket' ? { libSocketIO: sockets } : null),
+        config: { registerCallback: () => {} },
+        isEnabled: () => false,
+      };
+      const shared = { 'system.name': 'Motivo', language_code: 'en' };
+      p.commandRouter.sharedVars = {
+        get: (key) => shared[key],
+        registerCallback: (key, callback) => { p.onRename = (name) => { shared[key] = name; callback(name); }; },
+      };
+      p.commandRouter.addCallback = () => {};
+      p.armFreshnessTimer = () => {};
+      return p;
+    };
+    const modals = () => browsePushes.filter((b) => b.emit === 'openModal').map((b) => b.payload);
+    const reset = () => { browsePushes.length = 0; toasts.length = 0; logs.length = 0; };
+
+    reset();
+    let p = promptPlugin();
+    p.onStart();
+    const first = modals()[0];
+    const field = (m) => ((m.steps || []).find((s) => s.input) || {}).input;
+    check('start without a token opens the window', modals().length === 1 && !!field(first));
+    check('window opens the Spotify page',
+      first.steps[0].button.url === 'https://developer.spotify.com/dashboard/soloist');
+    check('window has a field and a confirm button that sends it',
+      field(first).id === 'api_key' && field(first).error === '' &&
+      first.submit.payload.method === 'submitApiKey');
+    check('start without a token leaves the daemon alone', !logs.includes('startDaemon'));
+
+    const greeted = [];
+    const client = { emit: (e, d) => greeted.push({ e, d }) };
+    sockets.emit('connection', client);
+    check('a UI that connects later gets the window too',
+      greeted.length === 1 && greeted[0].e === 'openModal' && !!field(greeted[0].d));
+
+    reset();
+    ['', 'abc', 'spak_', 'spak_a b', 'spak_$(reboot)', 'spak_`id`'].forEach((bad) => {
+      p.submitApiKey({ api_key: bad });
+    });
+    check('a malformed token is refused and asked again',
+      p.config.get('api_key') === '' && modals().length === 6 &&
+      modals().every((m) => /spak_/.test(field(m).error)) && !logs.includes('startDaemon'));
+
+    reset();
+    p.submitApiKey({ api_key: ' spak_Abc-123_x ' });
+    await new Promise((r) => setImmediate(r));
+    check('a token is stored and starts the daemon',
+      p.config.get('api_key') === 'spak_Abc-123_x' &&
+      logs.includes('startDaemon') && logs.includes('connectWebSocket'));
+    check('a token is asked no more, and the window waits for Soloist without toasts',
+      !logs.includes('closeModals') && toasts.length === 0 &&
+      sockets.listenerCount('connection') === 0);
+    check('the token never reaches the log', !logs.some((l) => /spak_Abc/.test(l)));
+
+    reset();
+    p.announceIfReady();
+    p.announceIfReady();
+    check('the window says once that Soloist is ready, with the device name',
+      modals().length === 1 && modals()[0].success === true && /Motivo/.test(modals()[0].message));
+
+    // The name Spotify shows is the player's, and follows a rename.
+    reset();
+    p.onRename('Salotto');
+    await new Promise((r) => setImmediate(r));
+    check('a rename restarts the daemon under the new name',
+      p.playerName() === 'Salotto' && logs.includes('startDaemon') && logs.includes('connectWebSocket'));
+    reset();
+    p.isRunning = false;
+    p.onRename('Cucina');
+    check('a rename while the plugin is off starts nothing', !logs.includes('startDaemon'));
+    p.onRename('Motivo');
+    p.isRunning = true;
+
+    reset();
+    p.submitApiKey({ api_key: 'spak_Abc-123_x' });
+    check('the same token sent again is answered at once',
+      modals().length === 1 && modals()[0].success === true && !logs.includes('startDaemon'));
+
+    reset();
+    p = promptPlugin();
+    p.onStart();
+    p.startDaemon = () => libQ.reject(new Error('no'));
+    p.submitApiKey({ api_key: 'spak_fails' });
+    await new Promise((r) => setImmediate(r));
+    check('a daemon that does not start closes the window', logs.includes('closeModals'));
+
+    // Saving the token on the settings page ends the prompt as well.
+    reset();
+    p = promptPlugin();
+    p.onStart();
+    p.saveSoloistSettings({ api_key: 'spak_page', retain_api_key: true });
+    p.announceIfReady();
+    check('a token saved on the settings page ends the prompt and is told in a toast',
+      sockets.listenerCount('connection') === 0 && logs.includes('closeModals') &&
+      toasts.some((t) => t.type === 'success' && /Motivo/.test(t.msg)));
+
+    reset();
+    p = promptPlugin();
+    p.onStart();
+    p.dismissTokenPrompt();
+    check('cancel stops asking until the next start',
+      sockets.listenerCount('connection') === 0 && p.config.get('api_key') === '');
+
+    // What every UI draws, Nova before it knew steps included, works on its own.
+    reset();
+    p = promptPlugin();
+    p.onStart();
+    const plain = modals()[0];
+    check('a UI without steps is sent to the settings page',
+      /href="https:\/\/developer\.spotify\.com\/dashboard\/soloist"/.test(plain.message) &&
+      /href="\/plugin\/music_service-soloist_connect"/.test(plain.message));
+    check('and gets no button that needs the field',
+      plain.buttons.length === 1 && plain.buttons[0].payload.method === 'dismissTokenPrompt');
+
+    // Its link loads the settings page anew, which would bring the window back over the field.
+    reset();
+    p.commandRouter.i18nJson = () => libQ.reject(new Error('not under test'));
+    p.getUIConfig().fail(() => {});
+    check('opening the settings page closes the window, and the token is still owed',
+      logs.includes('closeModals') && sockets.listenerCount('connection') === 1);
+    p.dismissTokenPrompt();
+  }
+
+  // 51. without a token the settings page is the token section, plus Restore if a backup exists
+  {
+    const conf = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'UIConfig.json'), 'utf8'));
+    const ids = (p, playlists) => p.sectionsFor(conf.sections, playlists || []).map((s) => s.id);
+    const dir = makeBackupDir();
+    check('no token shows the token section only',
+      ids(writablePlugin({ api_key: '' }, dir)).join() === 'soloist_spotify');
+    writablePlugin({ api_key: 'spak_test' }, dir).createSettingsBackup({ backup_name: 'one' });
+    check('no token keeps Restore when there is a backup',
+      ids(writablePlugin({ api_key: '' }, dir)).join() === 'soloist_spotify,soloist_backup_restore');
+    check('with a token every section is there',
+      ids(writablePlugin({ api_key: 'spak_test' }, dir), [{ value: 'a', label: 'a' }]).length === conf.sections.length);
+    const empty = makeBackupDir();
+    const bare = ids(writablePlugin({ api_key: 'spak_test' }, empty), []);
+    check('sections with nothing to act on are left out',
+      !bare.includes('soloist_convert') && !bare.includes('soloist_backup_restore') &&
+      !bare.includes('soloist_backup_delete') && bare.includes('soloist_backup_create'));
+    fs.rmSync(empty, { recursive: true, force: true });
+    // A field that depends on a switch names one of its own section.
+    const lost = conf.sections.flatMap((s) => s.content
+      .filter((c) => c.visibleIf && !s.content.some((o) => o.id === c.visibleIf.field)).map((c) => c.id));
+    check('every condition names a field of its section', lost.length === 0, lost.join());
+    const posted = conf.sections.flatMap((s) => s.saveButton.data);
+    const defaults = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
+    const unposted = Object.keys(defaults)
+      .filter((k) => !['peppy_metering', 'stopped_plugins'].includes(k) && !posted.includes(k));
+    check('every setting is on the page', unposted.length === 0, unposted.join());
+    check('Soloist updates itself by default', defaults.auto_update_binary.value === true);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 50b. one Spotify plugin at a time
+  {
+    const VConf = require('v-conf');
+    const on = { music_service: {
+      soloist_connect: { enabled: { type: 'boolean', value: true } },
+      spotifyconnect: { enabled: { type: 'boolean', value: true } },
+      spop: { enabled: { type: 'boolean', value: true } },
+      volspotconnect2: { enabled: { type: 'boolean', value: false } },
+      mpd: { enabled: { type: 'boolean', value: true } },
+    } };
+    const registry = new VConf();
+    registry.data = on;
+    const isOn = (name) => registry.get('music_service.' + name + '.enabled');
+    const started = [];
+    const p = writablePlugin({ api_key: 'spak_test', stopped_plugins: '' });
+    p.commandRouter.pluginManager = {
+      config: registry,
+      getPlugin: () => null,
+      isEnabled: (category, name) => registry.get(category + '.' + name + '.enabled') === true,
+    };
+    // As the backend does: stop, then write the flag; write the flag, then read it to load.
+    p.commandRouter.disableAndStopPlugin = (category, name) => {
+      registry.set(category + '.' + name + '.enabled', false);
+      return libQ.resolve('ok');
+    };
+    p.commandRouter.enableAndStartPlugin = (category, name) => {
+      registry.set(category + '.' + name + '.enabled', true);
+      if (isOn(name)) started.push(name);
+      return libQ.resolve('ok');
+    };
+    p.commandRouter.addCallback = () => {};
+    p.commandRouter.sharedVars = { get: () => 'en', registerCallback: () => {} };
+    p.armFreshnessTimer = () => {};
+
+    toasts.length = 0;
+    logs.length = 0;
+    await p.onStart();
+    check('starting turns the other Spotify plugins off, and only those',
+      !isOn('spotifyconnect') && !isOn('spop') && isOn('mpd') && isOn('soloist_connect'));
+    check('they are remembered', p.config.get('stopped_plugins') === 'spotifyconnect,spop');
+    check('it says so', toasts.length === 1 && toasts[0].type === 'info');
+    check('the daemon starts after them', logs.includes('startDaemon'));
+
+    toasts.length = 0;
+    p.commandRouter.enableAndStartPlugin('music_service', 'spotifyconnect');
+    p.commandRouter.enableAndStartPlugin('music_service', 'volspotconnect2');
+    check('while Soloist is on no other one can be turned on',
+      !isOn('spotifyconnect') && !isOn('volspotconnect2') && started.length === 0);
+    check('and it says why', toasts.length === 2 && toasts.every((t) => t.type === 'warning'));
+
+    // A restart of the backend finds them off already: the list stays.
+    p.config.set('stopped_plugins', 'spotifyconnect,spop');
+    await p.stopOtherSpotify();
+    check('a restart keeps the list', p.config.get('stopped_plugins') === 'spotifyconnect,spop');
+
+    // The user turns Soloist off: stop, then the flag.
+    p.isRunning = false;
+    registry.set('music_service.soloist_connect.enabled', false);
+    check('turning Soloist off brings back the ones it had turned off',
+      started.join() === 'spotifyconnect,spop' && isOn('spotifyconnect') && !isOn('volspotconnect2'));
+    check('and forgets them', p.config.get('stopped_plugins') === '');
+    p.commandRouter.enableAndStartPlugin('music_service', 'volspotconnect2');
+    check('with Soloist off the others can be turned on', isOn('volspotconnect2'));
+  }
+
+  // 51a. the daemon, not the crash handler of the same name (lines read on a Motivo)
+  {
+    const isDaemon = SoloistConnect.isDaemonStat;
+    check('the session leader is the daemon', isDaemon('2304 (soloist) S 1 2304 2304 0 -1 4194304'));
+    check('the crash handler is not', !isDaemon('2331 (soloist) S 1 2330 2330 0 -1 4194304'));
+    check('another program is not', !isDaemon('900 (mpd) S 1 900 900 0 -1 4194304'));
+  }
+
+  // 51aa. the launcher sources the env file: a player name is text there, never a command
+  {
+    const { execFileSync } = require('child_process');
+    const name = 'Rock $HOME `id` $(id) "x" \\ end';
+    const read = execFileSync('bash', ['-c', `N="${SoloistConnect.shellText(name)}"; printf '%s' "$N"`], { encoding: 'utf8' });
+    check('a player name with shell characters reaches the daemon as written', read === name, read);
+  }
+
+  // 51b. the units and hosts the manifest declares are the ones the package has
+  {
+    const root = path.join(__dirname, '..');
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'volumio-plugin.json'), 'utf8'));
+    check('every declared unit ships and is installed',
+      manifest.system.services.every((unit) =>
+        fs.existsSync(path.join(root, 'service', unit)) &&
+        fs.readFileSync(path.join(root, 'install.sh'), 'utf8').includes('service/' + unit) &&
+        fs.readFileSync(path.join(root, 'uninstall.sh'), 'utf8').includes('/etc/systemd/system/' + unit)));
+    // The plugin manager unpacks without execute bits.
+    check('no unit runs a script by its execute bit',
+      manifest.system.services.every((unit) =>
+        !/^Exec\w+=\+?\/data/m.test(fs.readFileSync(path.join(root, 'service', unit), 'utf8'))));
+  }
+
+  // 52. every language has every string, with its placeholders
+  {
+    const dir = path.join(__dirname, '..', 'i18n');
+    const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const en = read('strings_en.json');
+    const marks = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
+    const bad = [];
+    fs.readdirSync(dir).forEach((f) => {
+      const d = read(f);
+      Object.keys(en).forEach((k) => {
+        if (!d[k] || marks(d[k]) !== marks(en[k])) bad.push(f + ':' + k);
+      });
+    });
+    check('every language is complete', bad.length === 0, bad.join(' '));
   }
 
   console.log(failures === 0 ? 'ALL PASS' : failures + ' FAILURES');

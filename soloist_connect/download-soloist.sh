@@ -25,7 +25,7 @@ mkdir -p "$BIN_DIR" "$STAGING"
 # (recipes/devices/pi.sh) even on a 64-bit kernel; the stock Spotify
 # plugin only ships armhf+amd64.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ARCH="$("$HERE/detect-arch.sh")"
+ARCH="$(bash "$HERE/detect-arch.sh")"
 case "$ARCH" in
   arm64)
     URL="https://soloist-builds.spotifycdn.com/soloist_release_arm64.tar.gz"

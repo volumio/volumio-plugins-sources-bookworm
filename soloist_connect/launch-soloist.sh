@@ -36,7 +36,7 @@ fi
 # load 32-bit libc and die ("symbol lookup error ... libc.so.6").
 unset LD_LIBRARY_PATH
 
-APULSE_ARCH="$("$PLUGIN_DIR/detect-arch.sh")"
+APULSE_ARCH="$(bash "$PLUGIN_DIR/detect-arch.sh")"
 APULSE_DIR="$PLUGIN_DIR/alsa-lib/$APULSE_ARCH"
 
 # Diagnostic override. APULSE_DIR_OVERRIDE points the daemon at a different

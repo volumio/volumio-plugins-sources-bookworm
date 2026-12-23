@@ -33,9 +33,10 @@ read_env_value() {
 
 systemctl stop soloist.service 2>/dev/null || true
 systemctl disable soloist.service 2>/dev/null || true
-rm -f /etc/systemd/system/soloist.service
+rm -f /etc/systemd/system/soloist.service /etc/systemd/system/soloist-update.service
 systemctl daemon-reload
 
+# Written by versions before 0.9.12.
 rm -f /etc/sudoers.d/soloist_connect
 rm -f /etc/sudoers.d/volumio-user-soloist_connect
 

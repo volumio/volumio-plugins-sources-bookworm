@@ -1,0 +1,107 @@
+{
+  "id": "soloist_connect",
+  "version": "0.9.12",
+  "type": "music_service",
+  "function": "spotify-connect",
+  "title": "Spotify Soloist Connect",
+  "description": "Turns Volumio 4 into a Spotify Connect device using Spotify Soloist. Audio goes through pcm.volumio via an in-tree Pulse shim (0.2.13), with no PulseAudio or PipeWire. Requires your own Soloist token from the Spotify for Developers dashboard. Unofficial and not affiliated with Spotify AB. The Soloist binary is downloaded from Spotify at install time and is not bundled.",
+  "changelog": "0.9.12: Turning the plugin on without a token opens a window that says how to get one and takes it. Only one Spotify plugin can be on: this one turns the others off, and back on when it goes. The device has the name of the player. Soloist updates itself by default. Tidier settings.",
+  "icon": "fa-spotify",
+  "engines": {
+    "volumio": ">=4.0.0 <5.0.0",
+    "api": "1"
+  },
+  "arch": [
+    "armhf",
+    "amd64"
+  ],
+  "permissions": [
+    "playback",
+    "browse-source",
+    "ui:toast",
+    "ui:modal",
+    "plugin:peppy_screensaver.soloistMeteringWanted"
+  ],
+  "system": {
+    "apt": [
+      "libatomic1",
+      "patchelf"
+    ],
+    "services": [
+      "soloist.service",
+      "soloist-update.service"
+    ],
+    "writes": [
+      "/etc/systemd/system/soloist.service",
+      "/etc/systemd/system/soloist-update.service"
+    ],
+    "binaries": [
+      {
+        "path": "alsa-lib/armhf/libpulse.so.0",
+        "sha256": {
+          "armhf": "89512519b91bb08503b3c884f808be460524f667cfe3e70982cda8c8d6d30be4"
+        }
+      },
+      {
+        "path": "alsa-lib/amd64/libpulse.so.0",
+        "sha256": {
+          "amd64": "33877e12d6c982add527b04295adc16566e613bbdf3803807261c87f1440eb22"
+        }
+      },
+      {
+        "path": "glibc/libc6.deb",
+        "url": {
+          "armhf": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/glibc/libc6_2.41-12+deb13u5_armhf.deb",
+          "amd64": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/glibc/libc6_2.41-12+deb13u5_amd64.deb"
+        },
+        "sha256": {
+          "armhf": "2061abc005d078226a3be33e11e2e422f712827833eedd81fae55b203f792604",
+          "amd64": "b59b0625cd1a791375d40dab23a4d5d3d0641e3d0a773501becdc3725b7f99cf"
+        }
+      },
+      {
+        "path": "glibc/libgcc-s1.deb",
+        "url": {
+          "armhf": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-19_armhf.deb",
+          "amd64": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-19_amd64.deb"
+        },
+        "sha256": {
+          "armhf": "25910c3a0bce3985e388de445244578b7922dc670c9bba1c8673779b89447873",
+          "amd64": "3c71917b490d1a17aed43196a2787a256ecf060526cdb20216a74bedc061b150"
+        }
+      },
+      {
+        "path": "glibc/libstdc++6.deb",
+        "url": {
+          "armhf": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-19_armhf.deb",
+          "amd64": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-19_amd64.deb"
+        },
+        "sha256": {
+          "armhf": "9c82eecc30961a3da3e062c0dba8ce076736059f4b8e7794c803985e75aea48b",
+          "amd64": "ab1fa05837aa7a92aae748fd07a18a35f7d18bb4a71c4724fe2bbf0e32089de0"
+        }
+      },
+      {
+        "path": "glibc/libatomic1.deb",
+        "url": {
+          "armhf": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-19_armhf.deb",
+          "amd64": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-19_amd64.deb"
+        },
+        "sha256": {
+          "armhf": "e4a4dc17913ded43f2a8571f9c8c214d05534632fc5a41705d6b39acd8d5f4a4",
+          "amd64": "212b399aae2f7299203d261a57e49372e09565a9a5ea971905f94a3960366c05"
+        }
+      }
+    ]
+  },
+  "network": [
+    "soloist-builds.spotifycdn.com",
+    "*.spotify.com",
+    "*.spotifycdn.com",
+    "*.scdn.co"
+  ],
+  "license": "MIT",
+  "exclude": [
+    "alsa-lib/arm64"
+  ]
+}

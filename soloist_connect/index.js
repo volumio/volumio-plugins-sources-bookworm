@@ -3,11 +3,22 @@
 const libQ = require('kew');
 const fs = require('fs');
 const path = require('path');
-const { exec, execSync } = require('child_process');
+const { execFile } = require('child_process');
 const WebSocket = require('ws');
-const VConf = require('v-conf');
+
+// v-conf is GPL-3.0: the plugin loads Volumio's copy rather than ship one. The tests use the devDependency.
+const VConf = (() => {
+  try {
+    return require('/volumio/node_modules/v-conf');
+  } catch (e) {
+    return require('v-conf');
+  }
+})();
 
 const SERVICE_UNIT = 'soloist.service';
+// Runs download-soloist.sh as root. Its own TimeoutStartSec is 300 s.
+const UPDATE_UNIT = 'soloist-update.service';
+const UPDATE_TIMEOUT_MS = 310000;
 const WS_HOST = '127.0.0.1';
 const WS_PORT = 9878; // fixed local port for the Soloist WebSocket API
 const ENV_FILE = '/data/soloist/soloist.env';
@@ -17,13 +28,21 @@ const YIELD_PATH = '/data/soloist/alsa.yield';
 // status=stop drops volatileService, re-pushes the last play frame, then
 // skips us against the leftover queue row. Set to 'stop' to undo this step.
 const CONNECT_LEAVE_STATUS = 'pause';
+const API_KEY_URL = 'https://developer.spotify.com/dashboard/soloist';
+// The key ends up in soloist.env, which the launcher sources: nothing a shell
+// would expand gets through here.
+const API_KEY_RE = /^spak_[A-Za-z0-9._~+/=-]+$/;
+const SPOTIFY_URL = 'https://open.spotify.com';
+const SETTINGS_PAGE = '/plugin/music_service-soloist_connect';
+// The other plugins that make this player a Spotify device: Volumio's built-in
+// one, the store's, and the two older ones.
+const OTHER_SPOTIFY_PLUGINS = ['spotifyconnect', 'spop', 'volspotconnect2', 'spotify_connect'];
 const SETTINGS_BACKUP_DIR = '/data/INTERNAL/soloist_connect/backups';
 const SETTINGS_BACKUP_SCHEMA = 1;
 const SETTINGS_BACKUP_NAME_RE = /^[A-Za-z0-9._ -]{1,64}$/;
 // Stored settings only. peppy_metering is Peppy's, not this page.
 // api_key is added only when retain_api_key is on.
 const SETTINGS_BACKUP_KEYS = [
-  'device_name',
   'retain_api_key',
   'initial_volume',
   'align_volume',
@@ -116,7 +135,7 @@ const BROWSE_NAME = 'Spotify Queue';
 // Home tiles do not render Font Awesome. They load albumart through
 // Volumio's albumart server, same path rtlsdr_radio uses for radio.svg.
 const BROWSE_ALBUMART =
-  '/albumart?sourceicon=music_service/soloist_connect/assets/spotify.svg';
+  '/albumart?sourceicon=music_service/soloist_connect/assets/spotify.png';
 // Spotify kills a Soloist build 90 days after its build date. The plugin
 // process timer (not cron, not a unit) inspects once a day while we stay up.
 const BINARY_LIFE_DAYS = 90;
@@ -202,6 +221,8 @@ function SoloistConnect(context) {
   this.queueWaiters = [];
   this.freshnessTimer = null;
   this.binaryUpdateBusy = false;
+  this.tokenPromptListener = null; // set while the token window is owed
+  this.announceReadyIn = ''; // first token given: 'modal' or 'toast' when Soloist answers
 }
 
 // ---------------------------------------------------------------------------
@@ -246,12 +267,6 @@ SoloistConnect.prototype.restoreRetainedApiKey = function () {
 
   this.logger.info('SoloistConnect: restoring retained API key from ' + ENV_FILE);
   this.config.set('api_key', key);
-
-  const name = env.match(/^DEVICE_NAME="((?:[^"\\]|\\.)*)"$/m);
-  if (name) {
-    const deviceName = name[1].replace(/\\(.)/g, '$1').trim();
-    if (deviceName) this.config.set('device_name', deviceName);
-  }
 };
 
 // Volumio copies the shipped config.json into /data/configuration only when no
@@ -326,24 +341,25 @@ SoloistConnect.prototype.onStart = function () {
     this.volumeCallbackRegistered = true;
   }
 
-  this.unpinPlaybackDevice();
-  this.warnIfSpopStarted();
+  this.isRunning = true;
+  if (!this.nameCallbackRegistered) {
+    this.commandRouter.sharedVars.registerCallback('system.name', () => self.onPlayerRenamed());
+    this.nameCallbackRegistered = true;
+  }
 
-  const apiKey = (this.config.get('api_key') || '').trim();
-  if (!apiKey) {
-    this.commandRouter.pushToastMessage(
-      'info',
-      'Spotify Soloist',
-      'Please enter your Soloist API key in the plugin settings (Spotify for Developers dashboard).'
-    );
+  this.guardSpotify();
+  const othersOff = this.stopOtherSpotify();
+
+  if (!this.hasApiKey()) {
+    this.startTokenPrompt();
     // Start "successfully" so the user can open settings; the daemon starts after saving.
-    defer.resolve();
-    return defer.promise;
+    return othersOff;
   }
 
   this.clearAlsaYield();
   this.setMpdIgnoreUpdate(false);
-  this.startDaemon()
+  othersOff
+    .then(() => self.startDaemon())
     .then(() => {
       self.connectWebSocket();
       defer.resolve();
@@ -357,12 +373,13 @@ SoloistConnect.prototype.onStart = function () {
 };
 
 SoloistConnect.prototype.onStop = function () {
-  const defer = libQ.defer();
+  this.isRunning = false;
   this.clearPendingSeek();
   this.clearInactiveHold();
   this.clearQualityRetry();
   this.clearQueueStartTimer();
   this.clearFreshnessTimer();
+  this.dismissTokenPrompt();
   this.leaveQueueMode('plugin stop', false);
   this.removeFromBrowseSources();
   this.disconnectWebSocket();
@@ -371,14 +388,202 @@ SoloistConnect.prototype.onStop = function () {
   // Stop and unpin from boot. start/restart from onStart still work on a
   // disabled unit. disable without this left WantedBy=multi-user.target
   // able to bring the daemon back with the plugin off.
-  exec(`/usr/bin/sudo /bin/systemctl stop ${SERVICE_UNIT}`, () => {
-    exec(`/usr/bin/sudo /bin/systemctl disable ${SERVICE_UNIT}`, () => defer.resolve());
-  });
-  return defer.promise;
+  const disable = () => this.systemctl('disable', SERVICE_UNIT).fail(() => libQ.resolve());
+  return this.systemctl('stop', SERVICE_UNIT).then(disable, disable);
 };
 
 SoloistConnect.prototype.onRestart = function () {
   return this.onStop().then(() => this.onStart());
+};
+
+// ---------------------------------------------------------------------------
+// One Spotify plugin at a time
+// ---------------------------------------------------------------------------
+
+const enabledKey = (name) => 'music_service.' + name + '.enabled';
+
+// v-conf calls back inside set(), and the backend reads the flag again before it
+// loads a plugin: one refused here never starts.
+SoloistConnect.prototype.guardSpotify = function () {
+  if (this.spotifyGuarded) return;
+  this.spotifyGuarded = true;
+  const flags = this.commandRouter.pluginManager.config;
+  OTHER_SPOTIFY_PLUGINS.forEach((name) => {
+    flags.registerCallback(enabledKey(name), (enabled) => {
+      if (!enabled || !this.isRunning) return;
+      flags.set(enabledKey(name), false);
+      this.commandRouter.pushToastMessage('warning', 'Spotify Soloist', this.i18nText('OTHERS_BLOCKED'));
+    });
+  });
+  // Written when the user turns this plugin off or removes it, not at shutdown.
+  flags.registerCallback(enabledKey('soloist_connect'), (enabled) => {
+    if (!enabled) this.bringBackSpotify();
+  });
+};
+
+SoloistConnect.prototype.stopOtherSpotify = function () {
+  const manager = this.commandRouter.pluginManager;
+  const on = OTHER_SPOTIFY_PLUGINS.filter((name) => manager.isEnabled('music_service', name));
+  if (!on.length) return libQ.resolve();
+  this.config.set('stopped_plugins', on.join(','));
+  this.logger.info('SoloistConnect: turning off ' + on.join(', '));
+  this.commandRouter.pushToastMessage('info', 'Spotify Soloist', this.i18nText('OTHERS_STOPPED'));
+  const stops = on.map((name) => this.commandRouter.disableAndStopPlugin('music_service', name)
+    .fail((e) => this.logger.error('SoloistConnect: cannot turn off ' + name + ': ' + e)));
+  return libQ.all(stops);
+};
+
+SoloistConnect.prototype.bringBackSpotify = function () {
+  const names = (this.config.get('stopped_plugins') || '').split(',').filter(Boolean);
+  if (!names.length) return;
+  this.config.set('stopped_plugins', '');
+  // One removed meanwhile has no flag left.
+  names.filter((name) => this.commandRouter.pluginManager.config.has('music_service.' + name))
+    .forEach((name) => this.commandRouter.enableAndStartPlugin('music_service', name)
+      .fail((e) => this.logger.error('SoloistConnect: cannot turn on ' + name + ' again: ' + e)));
+};
+
+// The name Spotify shows is the player's own, from System settings.
+SoloistConnect.prototype.playerName = function () {
+  return this.commandRouter.sharedVars.get('system.name') || 'Volumio';
+};
+
+// The daemon reads its name only at start.
+SoloistConnect.prototype.onPlayerRenamed = function () {
+  if (!this.isRunning || !this.hasApiKey()) return;
+  this.startDaemon()
+    .then(() => this.connectWebSocket())
+    .fail((e) => this.logger.error('SoloistConnect: restart after a rename failed: ' + e));
+};
+
+// ---------------------------------------------------------------------------
+// Token prompt
+// ---------------------------------------------------------------------------
+
+SoloistConnect.prototype.hasApiKey = function () {
+  return !!(this.config.get('api_key') || '').trim();
+};
+
+SoloistConnect.prototype.i18nText = function (key, values) {
+  const read = (lang) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', `strings_${lang}.json`), 'utf8'));
+    } catch (e) {
+      return {}; // no such language: English below
+    }
+  };
+  const text = read(this.commandRouter.sharedVars.get('language_code'))[key] || read('en')[key];
+  return text.replace(/\{(\w+)\}/g, (mark, name) => values[name]);
+};
+
+// The backend closes every modal on a new connection, so a window sent once is
+// gone after a reload, or on a phone back from the Spotify page. Each UI gets it
+// as it connects, until there is a token or the user cancels.
+SoloistConnect.prototype.startTokenPrompt = function () {
+  const sockets = this.uiSockets();
+  if (sockets && !this.tokenPromptListener) {
+    this.tokenPromptListener = (client) => client.emit('openModal', this.tokenPrompt());
+    sockets.on('connection', this.tokenPromptListener);
+  }
+  this.commandRouter.broadcastMessage('openModal', this.tokenPrompt());
+};
+
+SoloistConnect.prototype.uiSockets = function () {
+  const websocket = this.commandRouter.pluginManager.getPlugin('user_interface', 'websocket');
+  return websocket && websocket.libSocketIO;
+};
+
+// Also the Cancel button. Returns nothing: callMethod emits whatever comes back.
+SoloistConnect.prototype.dismissTokenPrompt = function () {
+  if (!this.tokenPromptListener) return;
+  this.stopTokenPrompt();
+  this.commandRouter.closeModals();
+};
+
+SoloistConnect.prototype.stopTokenPrompt = function () {
+  if (!this.tokenPromptListener) return;
+  this.uiSockets().removeListener('connection', this.tokenPromptListener);
+  this.tokenPromptListener = null;
+};
+
+// One window for every UI. `title`, `message` and `buttons` are what they all draw:
+// there the token goes in the settings page, which holds nothing else until then.
+// Nova draws `intro`, `steps` and `submit` in place of the message; an older one,
+// like the other UIs, does not know them.
+SoloistConnect.prototype.tokenPrompt = function (error) {
+  const intro = this.i18nText('TOKEN_INTRO');
+  return {
+    title: this.i18nText('TOKEN_TITLE'),
+    message: [
+      intro,
+      '',
+      '1. ' + this.i18nText('TOKEN_STEP_CREATE', {
+        url: `<a href="${API_KEY_URL}" target="_blank">${API_KEY_URL}</a>`,
+      }),
+      '2. ' + this.i18nText('TOKEN_STEP_SETTINGS', {
+        settings: `<a href="${SETTINGS_PAGE}">${this.i18nText('TOKEN_SETTINGS_LINK')}</a>`,
+      }),
+    ].join('<br>'),
+    buttons: [this.promptButton(this.coreI18n('COMMON.CANCEL', 'Cancel'), 'dismissTokenPrompt')],
+    icon: 'fa-spotify',
+    intro: intro,
+    steps: [
+      {
+        title: this.i18nText('TOKEN_CREATE_TITLE'),
+        text: this.i18nText('TOKEN_CREATE_TEXT'),
+        button: { name: this.i18nText('TOKEN_CREATE_BUTTON'), url: API_KEY_URL },
+      },
+      {
+        title: this.i18nText('TOKEN_PASTE_TITLE'),
+        input: { id: 'api_key', placeholder: 'spak_...', error: error || '' },
+      },
+    ],
+    submit: this.promptButton(this.i18nText('TOKEN_CONFIRM'), 'submitApiKey'),
+  };
+};
+
+SoloistConnect.prototype.promptButton = function (name, method) {
+  return {
+    name: name,
+    class: 'btn btn-info',
+    emit: 'callMethod',
+    payload: { endpoint: 'music_service/soloist_connect', method: method, data: {} },
+  };
+};
+
+// The Confirm button. Soloist takes any key and says nothing: Spotify checks it
+// only when the device is picked in its app. So the shape is all there is to check.
+SoloistConnect.prototype.submitApiKey = function (data) {
+  const key = String((data && data.api_key) || '').trim();
+  if (!API_KEY_RE.test(key)) {
+    this.commandRouter.broadcastMessage('openModal', this.tokenPrompt(this.i18nText('TOKEN_INVALID')));
+    return;
+  }
+  this.saveSoloistSettings({ api_key: key }, true);
+};
+
+// The first token was given and Soloist answers: say it where it was given.
+SoloistConnect.prototype.announceIfReady = function () {
+  const where = this.announceReadyIn;
+  if (!where) return;
+  this.announceReadyIn = '';
+  const title = this.i18nText('TOKEN_READY_TITLE');
+  const text = this.i18nText('TOKEN_READY_TEXT', {
+    device: this.playerName(),
+  });
+  if (where === 'toast') {
+    this.commandRouter.pushToastMessage('success', title, text);
+    return;
+  }
+  this.commandRouter.broadcastMessage('openModal', {
+    title: title,
+    message: text,
+    success: true,
+    buttons: [
+      { name: this.coreI18n('COMMON.CLOSE', 'Close'), class: 'btn btn-info', emit: '', payload: '' },
+      { name: this.i18nText('TOKEN_OPEN_SPOTIFY'), class: 'btn btn-warning', url: SPOTIFY_URL },
+    ],
+  });
 };
 
 // ---------------------------------------------------------------------------
@@ -399,11 +604,19 @@ SoloistConnect.prototype.runPath = function () {
   return this.binaryPath();
 };
 
-SoloistConnect.prototype.downloadScript = function () {
-  return (
-    '/usr/bin/sudo /bin/bash ' +
-    path.join(this.pluginPath(), 'download-soloist.sh')
-  );
+// volumio may run systemctl as root without a password; anything else that needs
+// root is a unit of this plugin.
+SoloistConnect.prototype.systemctl = function (verb, unit, timeoutMs) {
+  const defer = libQ.defer();
+  execFile('sudo', ['-n', 'systemctl', verb, unit], { timeout: timeoutMs || 30000 }, (error) => {
+    if (error) defer.reject(error);
+    else defer.resolve();
+  });
+  return defer.promise;
+};
+
+SoloistConnect.prototype.downloadBinary = function () {
+  return this.systemctl('start', UPDATE_UNIT, UPDATE_TIMEOUT_MS);
 };
 
 SoloistConnect.prototype.startDaemon = function () {
@@ -414,20 +627,16 @@ SoloistConnect.prototype.startDaemon = function () {
     .then(() => {
       self.syncPeppyMeteringFromPeppy();
       self.writeEnvFile();
-      exec(
-        `/usr/bin/sudo /bin/systemctl restart ${SERVICE_UNIT}`,
-        { timeout: 30000 },
-        (error) => {
-          if (error) {
-            self.logger.error('SoloistConnect: systemctl restart failed: ' + error);
-            self.commandRouter.pushToastMessage('error', 'Spotify Soloist', 'systemctl failed: ' + error);
-            defer.reject(error);
-          } else {
-            self.logger.info('SoloistConnect: soloist daemon started');
-            defer.resolve();
-          }
-        }
-      );
+      self.systemctl('restart', SERVICE_UNIT)
+        .then(() => {
+          self.logger.info('SoloistConnect: soloist daemon started');
+          defer.resolve();
+        })
+        .fail((error) => {
+          self.logger.error('SoloistConnect: systemctl restart failed: ' + error);
+          self.commandRouter.pushToastMessage('error', 'Spotify Soloist', 'systemctl failed: ' + error);
+          defer.reject(error);
+        });
     })
     .fail((e) => {
       const msg = (e && e.message) || String(e);
@@ -447,19 +656,9 @@ SoloistConnect.prototype.ensureBinaryFresh = function () {
   const self = this;
   const bin = this.binaryPath();
 
-  const download = () => {
-    exec(self.downloadScript(), { timeout: 300000 }, (error) => {
-      if (error) defer.reject(error);
-      else defer.resolve();
-    });
-  };
+  if (!fs.existsSync(bin)) return this.downloadBinary();
 
-  if (!fs.existsSync(bin)) {
-    download();
-    return defer.promise;
-  }
-
-  exec(`${this.runPath()} --version`, { timeout: 15000 }, (error) => {
+  execFile(this.runPath(), ['--version'], { timeout: 15000 }, (error) => {
     if (error && error.code === 10) {
       self.logger.info('SoloistConnect: build expired, re-downloading');
       self.commandRouter.pushToastMessage(
@@ -467,7 +666,7 @@ SoloistConnect.prototype.ensureBinaryFresh = function () {
         'Spotify Soloist',
         'Installed Soloist build has expired. Downloading a fresh build from Spotify...'
       );
-      download();
+      self.downloadBinary().then(() => defer.resolve()).fail((e) => defer.reject(e));
     } else {
       // Any other failure mode: let the daemon itself surface it via systemd
       defer.resolve();
@@ -522,7 +721,7 @@ SoloistConnect.prototype.binaryFreshnessRemaining = function (done) {
     done(null, null);
     return;
   }
-  exec(this.runPath() + ' --version', { timeout: 15000 }, (error, stdout) => {
+  execFile(this.runPath(), ['--version'], { timeout: 15000 }, (error, stdout) => {
     const code = error && typeof error.code === 'number' ? error.code : 0;
     done(null, this.remainingBinaryDays(stdout, code));
   });
@@ -664,8 +863,11 @@ SoloistConnect.prototype.ramCacheSizeMb = function () {
 // Config values are validated at the boundary by validateSettings() before they
 // reach the store, and v-conf enforces the types declared in config.json. This
 // writer therefore trusts the config and does no revalidation.
+// Text between double quotes in a file the launcher sources.
+SoloistConnect.shellText = (v) => String(v == null ? '' : v).replace(/[\\"$`]/g, '\\$&');
+
 SoloistConnect.prototype.writeEnvFile = function () {
-  const esc = (v) => String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const esc = SoloistConnect.shellText;
 
   // Resolved here, not in the shell: cache-location.sh runs before the daemon
   // and must be handed a decided number, and the same number is what the
@@ -697,7 +899,7 @@ SoloistConnect.prototype.writeEnvFile = function () {
 
   const lines = [
     `API_KEY="${esc(this.config.get('api_key'))}"`,
-    `DEVICE_NAME="${esc(this.config.get('device_name'))}"`,
+    `DEVICE_NAME="${esc(this.playerName())}"`,
     `INITIAL_VOLUME="${this.initialVolumeForDaemon()}"`,
     `CACHE_SIZE="${cacheSize}"`,
     // Read by cache-location.sh from the unit's ExecStartPre. "ram" is written
@@ -830,20 +1032,17 @@ SoloistConnect.prototype.restartForMetering = function () {
   this.leaveQueueMode('metering restart', false);
   const defer = libQ.defer();
   this.meteringRestart = defer.promise;
-  exec(
-    `/usr/bin/sudo /bin/systemctl restart ${SERVICE_UNIT}`,
-    { timeout: 30000 },
-    (error) => {
+  this.systemctl('restart', SERVICE_UNIT)
+    .then(() => {
       self.meteringRestart = null;
-      if (error) {
-        self.logger.error('SoloistConnect: restart for metering failed: ' + error);
-        defer.reject(error);
-      } else {
-        self.connectWebSocket();
-        defer.resolve();
-      }
-    }
-  );
+      self.connectWebSocket();
+      defer.resolve();
+    })
+    .fail((error) => {
+      self.meteringRestart = null;
+      self.logger.error('SoloistConnect: restart for metering failed: ' + error);
+      defer.reject(error);
+    });
   return this.meteringRestart;
 };
 
@@ -861,39 +1060,6 @@ SoloistConnect.prototype.syncPeppyMeteringFromPeppy = function () {
   if (typeof want === 'boolean' && this.config.get('peppy_metering') !== want) {
     this.config.set('peppy_metering', want);
   }
-};
-
-SoloistConnect.prototype.unpinPlaybackDevice = function () {
-  const unit = '/etc/systemd/system/soloist.service';
-  let text;
-  try {
-    text = fs.readFileSync(unit, 'utf8');
-  } catch (e) {
-    return;
-  }
-  if (!/^\s*Environment=APULSE_PLAYBACK_DEVICE=/m.test(text)) return;
-  try {
-    execSync(
-      '/usr/bin/sudo /bin/bash ' + path.join(this.pluginPath(), 'unpin-playback-device.sh'),
-      { timeout: 15000 }
-    );
-  } catch (e) {
-    this.logger.warn('SoloistConnect: cannot unpin unit playback device: ' + e);
-  }
-};
-
-SoloistConnect.prototype.warnIfSpopStarted = function () {
-  try {
-    const plugins = new VConf();
-    plugins.loadFile('/data/configuration/plugins.json');
-    if (plugins.get('music_service.spop.status') === 'STARTED') {
-      this.commandRouter.pushToastMessage(
-        'warning',
-        'Spotify Soloist',
-        'Stock Spotify Connect is also enabled. Use Soloist or Spotify Connect, not both.'
-      );
-    }
-  } catch (e) { /* plugins.json unreadable */ }
 };
 
 // ---------------------------------------------------------------------------
@@ -916,6 +1082,7 @@ SoloistConnect.prototype.connectWebSocket = function () {
 
   this.ws.on('open', () => {
     self.logger.info('SoloistConnect: WebSocket connected');
+    self.announceIfReady();
     self.fetchAudioSpec();
     // Tile only after the daemon answers, and only when queue playback is
     // on. A dead source with no WS is what Volumio's music-service docs
@@ -1045,8 +1212,29 @@ SoloistConnect.prototype.readFusionStreamParams = function (now) {
   return SoloistConnect.parseFusionStreamParams(text);
 };
 
+// /proc/asound/card*/pcm*p/sub*/<file> of every playback stream, one after the other.
+SoloistConnect.prototype.readPlaybackPcms = function (file) {
+  const list = (dir, name) => {
+    try {
+      return fs.readdirSync(dir).filter((n) => name.test(n)).map((n) => path.join(dir, n));
+    } catch (e) {
+      return []; // no such card, or it has just gone
+    }
+  };
+  return list('/proc/asound', /^card\d+$/)
+    .flatMap((card) => list(card, /^pcm.*p$/))
+    .flatMap((pcm) => list(pcm, /^sub/))
+    .map((sub) => {
+      try {
+        return fs.readFileSync(path.join(sub, file), 'utf8');
+      } catch (e) {
+        return '';
+      }
+    })
+    .join('\n');
+};
+
 SoloistConnect.prototype.fetchAudioSpec = function () {
-  const self = this;
   const fusion = this.readFusionStreamParams(Date.now());
   if (fusion) {
     this.audioSpec = fusion;
@@ -1054,22 +1242,16 @@ SoloistConnect.prototype.fetchAudioSpec = function () {
       fusion.samplerate + ' ' + fusion.bitdepth + ' ' + fusion.channels + ' ch');
     return;
   }
-  exec(
-    'sh -c "cat /proc/asound/card*/pcm*p/sub*/hw_params 2>/dev/null"',
-    { timeout: 5000 },
-    (error, stdout) => {
-      if (error || !stdout) return;
-      const rateM = stdout.match(/rate:\s*(\d+)/);
-      const fmtM = stdout.match(/format:\s*(\S+)/);
-      const chM = stdout.match(/channels:\s*(\d+)/);
-      if (!rateM && !fmtM) return;
+  const params = this.readPlaybackPcms('hw_params');
+  const rateM = params.match(/rate:\s*(\d+)/);
+  const fmtM = params.match(/format:\s*(\S+)/);
+  const chM = params.match(/channels:\s*(\d+)/);
+  if (!rateM && !fmtM) return;
 
-      const rate = rateM ? parseInt(rateM[1], 10) : 0;
-      const fmt = fmtM ? fmtM[1] : '';
-      const channels = chM ? parseInt(chM[1], 10) : 2;
-      self.audioSpec = audioSpecFrom(rate, fmt, channels, 0, 'alsa');
-    }
-  );
+  const rate = rateM ? parseInt(rateM[1], 10) : 0;
+  const fmt = fmtM ? fmtM[1] : '';
+  const channels = chM ? parseInt(chM[1], 10) : 2;
+  this.audioSpec = audioSpecFrom(rate, fmt, channels, 0, 'alsa');
 };
 
 // ---------------------------------------------------------------------------
@@ -1289,17 +1471,25 @@ SoloistConnect.prototype.resetQuality = function () {
   this.qualitySize = 0;
 };
 
+// /proc/<pid>/stat: pid (comm) state ppid pgrp session. The process systemd started
+// leads its session; Soloist's crash handler has the same name and parent, and does not.
+SoloistConnect.isDaemonStat = (stat) => /^(\d+) \(soloist\) \S \d+ \d+ \1 /.test(stat);
+
 SoloistConnect.prototype.daemonPid = function () {
+  let pids;
   try {
-    const out = execSync(
-      '/bin/systemctl show -p MainPID --value ' + SERVICE_UNIT,
-      { encoding: 'utf8', timeout: 2000 }
-    ).trim();
-    const pid = parseInt(out, 10);
-    return pid > 0 ? pid : 0;
+    pids = fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name));
   } catch (e) {
     return 0;
   }
+  const main = pids.find((pid) => {
+    try {
+      return SoloistConnect.isDaemonStat(fs.readFileSync('/proc/' + pid + '/stat', 'utf8'));
+    } catch (e) {
+      return false; // process gone
+    }
+  });
+  return main ? parseInt(main, 10) : 0;
 };
 
 // ---------------------------------------------------------------------------
@@ -1439,24 +1629,13 @@ SoloistConnect.prototype.clearAlsaYield = function () {
 SoloistConnect.prototype.waitAlsaReleasedSync = function (timeoutMs) {
   const deadline = Date.now() + (timeoutMs || 2000);
   while (this.alsaHeldByUs() && Date.now() < deadline) {
-    try {
-      execSync('sleep 0.02', { timeout: 200 });
-    } catch (e) {
-      break;
-    }
+    // Core calls the volatile callback synchronously and opens the device right after.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
   }
 };
 
 SoloistConnect.prototype.alsaOwnerPids = function () {
-  let out = '';
-  try {
-    out = execSync('sh -c "cat /proc/asound/card*/pcm*p/sub*/status 2>/dev/null"', {
-      encoding: 'utf8',
-      timeout: 500,
-    });
-  } catch (e) {
-    return [];
-  }
+  const out = this.readPlaybackPcms('status');
   const pids = [];
   const re = /owner_pid\s*:\s*(\d+)/g;
   let m;
@@ -1465,19 +1644,8 @@ SoloistConnect.prototype.alsaOwnerPids = function () {
 };
 
 SoloistConnect.prototype.daemonPids = function () {
-  const pids = [];
-  try {
-    const main = parseInt(
-      execSync('systemctl show -p MainPID --value ' + SERVICE_UNIT, {
-        encoding: 'utf8',
-        timeout: 500,
-      }).trim(),
-      10
-    );
-    if (main > 0) pids.push(main);
-  } catch (e) {
-    /* unit not running */
-  }
+  const main = this.daemonPid();
+  const pids = main ? [main] : [];
   const owners = this.alsaOwnerPids();
   for (let i = 0; i < owners.length; i++) {
     if (pids.indexOf(owners[i]) >= 0) continue;
@@ -1550,12 +1718,8 @@ SoloistConnect.prototype.requestHolderRelease = function (h) {
     return;
   }
   if (h.comm === 'vtcs') {
-    const self = this;
-    exec('/usr/bin/sudo /bin/systemctl stop vtcs.service', { timeout: 5000 }, (error) => {
-      if (error) {
-        self.logger.warn('SoloistConnect: cannot release vtcs: ' + error);
-      }
-    });
+    this.systemctl('stop', 'vtcs.service', 5000)
+      .fail((error) => this.logger.warn('SoloistConnect: cannot release vtcs: ' + error));
   }
 };
 
@@ -3508,10 +3672,26 @@ SoloistConnect.prototype.updateUIConfig = function () {
     });
 };
 
+// Only the sections that can do something. Without a token that is the token's own,
+// and bringing back a backup, which may hold one.
+SoloistConnect.prototype.sectionsFor = function (sections, playlists) {
+  const hasBackups = this.listSettingsBackups().length > 0;
+  const idle = [];
+  if (!hasBackups) idle.push('soloist_backup_restore', 'soloist_backup_delete');
+  if (!playlists.length) idle.push('soloist_convert');
+  const useful = sections.filter((s) => !idle.includes(s.id));
+  if (this.hasApiKey()) return useful;
+  return useful.filter((s) => s.id === 'soloist_spotify' || s.id === 'soloist_backup_restore');
+};
+
 SoloistConnect.prototype.getUIConfig = function () {
   const defer = libQ.defer();
   const self = this;
   const langCode = this.commandRouter.sharedVars.get('language_code');
+
+  // The page has the token's field: the window would only stand over it. Closed, not
+  // dismissed: Nova's settings search reads this page too.
+  if (this.tokenPromptListener) this.commandRouter.closeModals();
 
   this.commandRouter
     .i18nJson(
@@ -3552,7 +3732,6 @@ SoloistConnect.prototype.getUIConfig = function () {
 
       set('api_key', self.config.get('api_key') || '');
       set('retain_api_key', self.config.get('retain_api_key') === true);
-      set('device_name', self.config.get('device_name') || 'Volumio');
       set('initial_volume', self.config.get('initial_volume'));
       set('align_volume', self.config.get('align_volume') === true);
       set('cache_size_mb', self.config.get('cache_size_mb'));
@@ -3600,8 +3779,9 @@ SoloistConnect.prototype.getUIConfig = function () {
               ? { value: backups[0].value, label: backups[0].label }
               : { value: none.value, label: none.label };
           });
-          self.warnIfSpopStarted();
-          defer.resolve(uiconf);
+          defer.resolve(Object.assign({}, uiconf, {
+            sections: self.sectionsFor(uiconf.sections, options),
+          }));
         })
         .fail((e) => defer.reject(new Error('Failed loading UIConfig: ' + e)));
     })
@@ -3745,9 +3925,6 @@ SoloistConnect.prototype.validateSettings = function (data) {
       api_key: data.api_key === undefined
         ? (this.config.get('api_key') || '')
         : (data.api_key || '').trim(),
-      device_name: data.device_name === undefined
-        ? (this.config.get('device_name') || 'Volumio')
-        : ((data.device_name || '').trim() || 'Volumio'),
       initial_volume: initialVolume.value,
       align_volume: this.postedOrStoredBool(
         data, 'align_volume', this.config.get('align_volume')
@@ -3814,7 +3991,6 @@ SoloistConnect.prototype.parseOptionalMs = function (raw, key, fallback, max) {
 // this process at runtime, so changing only those must not restart playback.
 const DAEMON_SETTINGS = [
   'api_key',
-  'device_name',
   'cache_size_mb',
   'cache_location',
   'buffer_ms',
@@ -3843,9 +4019,9 @@ SoloistConnect.prototype.applyValidatedSettings = function (values, opts) {
   opts = opts || {};
   const self = this;
   const restartNeeded = this.daemonSettingsChanged(values);
+  const isFirstKey = !this.hasApiKey() && !!values.api_key;
 
   this.config.set('api_key', values.api_key);
-  this.config.set('device_name', values.device_name);
   this.config.set('initial_volume', values.initial_volume);
   this.config.set('align_volume', values.align_volume);
   this.config.set('cache_size_mb', values.cache_size_mb);
@@ -3867,6 +4043,15 @@ SoloistConnect.prototype.applyValidatedSettings = function (values, opts) {
   this.config.set('auto_update_binary', values.auto_update_binary);
   this.clearPendingSeek();
   this.syncBrowseSource();
+  if (opts.fromPrompt) {
+    // The window stays up, waiting, until announceIfReady.
+    this.stopTokenPrompt();
+    this.announceReadyIn = 'modal';
+  } else if (isFirstKey) {
+    this.dismissTokenPrompt();
+    this.announceReadyIn = 'toast';
+  }
+  if (isFirstKey) this.updateUIConfig();
 
   // Say what was actually applied. The requested size is clamped against
   // MemTotal in RAM mode, and RAM mode is refused outright on a board too small
@@ -3893,22 +4078,28 @@ SoloistConnect.prototype.applyValidatedSettings = function (values, opts) {
   // daemon is actually reading something that changed; the queue switches are
   // read by this process on the next track.
   const savedToast = opts.savedToast || 'Settings saved.';
-  const restartToast = opts.restartToast || 'Settings saved. Restarting Soloist...';
+  const restartToast = opts.restartToast ||
+    (isFirstKey ? this.i18nText('TOKEN_SAVED') : 'Settings saved. Restarting Soloist...');
   if (!restartNeeded) {
-    this.commandRouter.pushToastMessage('success', 'Spotify Soloist', savedToast);
+    if (opts.fromPrompt) this.announceIfReady();
+    else this.commandRouter.pushToastMessage('success', 'Spotify Soloist', savedToast);
     return libQ.resolve();
   }
 
-  this.commandRouter.pushToastMessage('success', 'Spotify Soloist', restartToast);
+  if (!opts.fromPrompt) {
+    this.commandRouter.pushToastMessage('success', 'Spotify Soloist', restartToast);
+  }
   return this.startDaemon()
     .then(() => self.connectWebSocket())
     .fail((e) => {
       self.logger.error('SoloistConnect: save/restart failed: ' + e);
+      self.announceReadyIn = '';
+      if (opts.fromPrompt) self.commandRouter.closeModals();
       return libQ.resolve(); // keep UI responsive; error already toasted
     });
 };
 
-SoloistConnect.prototype.saveSoloistSettings = function (data) {
+SoloistConnect.prototype.saveSoloistSettings = function (data, fromPrompt) {
   const result = this.validateSettings(data);
   if (!result.ok) {
     this.logger.error('SoloistConnect: rejected settings: ' + result.message);
@@ -3918,6 +4109,7 @@ SoloistConnect.prototype.saveSoloistSettings = function (data) {
 
   return this.applyValidatedSettings(result.values, {
     cachePosted: data.cache_location !== undefined || data.cache_size_mb !== undefined,
+    fromPrompt: fromPrompt === true,
   });
 };
 
@@ -4085,7 +4277,7 @@ SoloistConnect.prototype.deleteSettingsBackup = function (data) {
 };
 
 SoloistConnect.prototype.runDownloadScript = function (callback) {
-  exec(this.downloadScript(), { timeout: 300000 }, callback);
+  this.downloadBinary().then(() => callback()).fail((error) => callback(error));
 };
 
 SoloistConnect.prototype.coreI18n = function (key, fallback) {
@@ -4171,11 +4363,7 @@ SoloistConnect.prototype.finishUpdateReboot = function () {
     this.commandRouter.closeModals();
   }
   this.logger.info('SoloistConnect: rebooting after Soloist binary update');
-  if (typeof this.commandRouter.reboot === 'function') {
-    this.commandRouter.reboot();
-  } else {
-    exec('/usr/bin/sudo /sbin/reboot', { timeout: 15000 }, () => {});
-  }
+  this.commandRouter.reboot();
 };
 
 SoloistConnect.prototype.initUpdateRebootCountdown = function () {

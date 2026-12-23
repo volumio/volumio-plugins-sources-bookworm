@@ -1,7 +1,8 @@
 #!/bin/bash
 # The official Soloist binaries are built against a recent glibc (>= 2.38).
-# Volumio's Debian base is older, so this script sideloads a newer glibc from
-# Debian trixie into /data/soloist/sysroot and ELF-patches soloist against it.
+# Volumio's Debian base is older, so this script unpacks the glibc of Debian
+# trixie into /data/soloist/sysroot and ELF-patches soloist against it.
+# The packages ship in glibc/, pinned in volumio-plugin.json.
 # The system glibc is NOT touched.
 set -e
 
@@ -17,11 +18,10 @@ REQUIRED_MINOR=38
 BIN="${1:-$BIN_DIR/soloist}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ARCH="$("$HERE/detect-arch.sh")"
+ARCH="$(bash "$HERE/detect-arch.sh")"
 case "$ARCH" in
-  amd64) DEB_ARCH="amd64"; TRIPLET="x86_64-linux-gnu"; LOADER_NAME="ld-linux-x86-64.so.2" ;;
-  arm64) DEB_ARCH="arm64"; TRIPLET="aarch64-linux-gnu"; LOADER_NAME="ld-linux-aarch64.so.1" ;;
-  armhf) DEB_ARCH="armhf"; TRIPLET="arm-linux-gnueabihf"; LOADER_NAME="ld-linux-armhf.so.3" ;;
+  amd64) LOADER_NAME="ld-linux-x86-64.so.2" ;;
+  armhf) LOADER_NAME="ld-linux-armhf.so.3" ;;
   *) echo "Unsupported architecture: $ARCH"; exit 1 ;;
 esac
 
@@ -47,30 +47,11 @@ fi
 if [ -d "$SYSROOT" ] && have_loader; then
   echo "Sysroot already has $ARCH glibc ($LOADER_NAME)."
 else
-  echo "System glibc is $CUR; sideloading $ARCH glibc from Debian trixie..."
+  echo "System glibc is $CUR; unpacking the $ARCH glibc of Debian trixie..."
   mkdir -p "$SYSROOT"
-  TMP=$(mktemp -d)
-  trap 'rm -rf "$TMP"' EXIT
-
-  MIRROR="http://deb.debian.org/debian"
-  echo "Fetching trixie package index for $DEB_ARCH..."
-  curl -fsSL --retry 3 -o "$TMP/Packages.gz" \
-    "$MIRROR/dists/trixie/main/binary-$DEB_ARCH/Packages.gz"
-
   for PKG in libc6 libgcc-s1 libstdc++6 libatomic1; do
-    FILE=$(zcat "$TMP/Packages.gz" | awk -v p="$PKG" '
-      $1=="Package:" { found = ($2==p) }
-      found && $1=="Filename:" { print $2; exit }')
-    if [ -z "$FILE" ]; then
-      echo "Could not locate package $PKG in trixie index"
-      exit 1
-    fi
-    echo "Downloading $PKG ..."
-    curl -fsSL --retry 3 -o "$TMP/$PKG.deb" "$MIRROR/$FILE"
-    dpkg-deb -x "$TMP/$PKG.deb" "$SYSROOT"
+    dpkg-deb -x "$HERE/glibc/$PKG.deb" "$SYSROOT"
   done
-  trap - EXIT
-  rm -rf "$TMP"
 fi
 
 if ! have_loader; then
