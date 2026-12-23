@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Desa",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Cua de Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Obre Spotify",
   "SECTION_ADVANCED": "Avançat",
   "SHOW_ADVANCED": "Mostra la configuració avançada",
-  "OTHERS_STOPPED": "Només pot estar actiu un connector de Spotify: els altres s'han desactivat.",
-  "OTHERS_BLOCKED": "Primer desactiva Spotify Soloist Connect: només pot estar actiu un connector de Spotify."
+  "OTHERS_BLOCKED": "Primer desactiva Spotify Soloist: només pot estar actiu un connector de Spotify."
 }

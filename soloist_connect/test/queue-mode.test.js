@@ -2461,7 +2461,9 @@ async function main() {
       const shared = { 'system.name': 'Motivo', language_code: 'en' };
       p.commandRouter.sharedVars = {
         get: (key) => shared[key],
-        registerCallback: (key, callback) => { p.onRename = (name) => { shared[key] = name; callback(name); }; },
+        registerCallback: (key, callback) => {
+          if (key === 'system.name') p.onRename = (name) => { shared[key] = name; callback(name); };
+        },
       };
       p.commandRouter.addCallback = () => {};
       p.armFreshnessTimer = () => {};
@@ -2648,7 +2650,7 @@ async function main() {
     check('starting turns the other Spotify plugins off, and only those',
       !isOn('spotifyconnect') && !isOn('spop') && isOn('mpd') && isOn('soloist_connect'));
     check('they are remembered', p.config.get('stopped_plugins') === 'spotifyconnect,spop');
-    check('it says so', toasts.length === 1 && toasts[0].type === 'info');
+    check('without a word', toasts.length === 0);
     check('the daemon starts after them', logs.includes('startDaemon'));
 
     toasts.length = 0;
@@ -2671,6 +2673,86 @@ async function main() {
     check('and forgets them', p.config.get('stopped_plugins') === '');
     p.commandRouter.enableAndStartPlugin('music_service', 'volspotconnect2');
     check('with Soloist off the others can be turned on', isOn('volspotconnect2'));
+  }
+
+  // 50b. another audio output: Soloist restarts on it and stays the Connect device
+  {
+    const p = writablePlugin();
+    const changed = {};
+    let asound = 'card "SPDIF"';
+    let mixer = 'Hardware';
+    const sent = [];
+    p.commandRouter.pluginManager = {
+      config: { registerCallback: () => {} },
+      isEnabled: () => false,
+    };
+    p.commandRouter.addCallback = () => {};
+    p.commandRouter.sharedVars = {
+      get: () => 'en',
+      registerCallback: (key, callback) => { changed[key] = callback; },
+    };
+    p.commandRouter.executeOnPlugin = (type, name, method) => (method === 'getConfigParam' ? mixer : undefined);
+    p.armFreshnessTimer = () => {};
+    p.asoundConf = () => asound;
+    p.sendCommand = (c) => sent.push(c.command);
+    p.ensureBinaryFresh = () => libQ.resolve();
+    p.writeEnvFile = () => {};
+    p.systemctl = (verb, unit) => { logs.push(verb + ' ' + unit); return libQ.resolve(); };
+    p.startDaemon = SoloistConnect.prototype.startDaemon;
+    const restarts = () => logs.filter((l) => l === 'restart soloist.service').length;
+    const settle = () => new Promise((r) => setTimeout(r, 10));
+
+    logs.length = 0;
+    await p.onStart();
+    check('the plugin starts the daemon once', restarts() === 1);
+
+    // The backend announces the output also when it wrote the same asound.conf.
+    logs.length = 0;
+    changed['alsa.outputdevice']('volumio');
+    changed['alsa.outputdevicemixer']('Digital');
+    await settle();
+    check('an output that did not change restarts nothing', restarts() === 0);
+
+    // One change is announced twice.
+    p.handleEvent({ type: 'device_changed', is_active: true });
+    asound = 'card "Headphones"';
+    changed['alsa.outputdevice']('volumio');
+    changed['alsa.outputdevice']('volumio');
+    await settle();
+    check('another output restarts the daemon once', restarts() === 1 && logs.includes('connectWebSocket'));
+
+    sent.length = 0;
+    p.handleEvent({ type: 'auth_state', logged_in: false, is_active: false });
+    check('nothing is asked before Soloist is logged in', !sent.includes('activate'));
+    p.handleEvent({ type: 'auth_state', logged_in: true, is_active: false });
+    p.handleEvent({ type: 'auth_state', logged_in: true, is_active: false });
+    check('the new daemon takes the Connect session back, once',
+      sent.filter((c) => c === 'activate').length === 1);
+    p.clearInactiveHold();
+
+    logs.length = 0;
+    sent.length = 0;
+    p.active = false;
+    asound = 'card "USB"';
+    changed['alsa.outputdevice']('volumio');
+    await settle();
+    p.handleEvent({ type: 'auth_state', logged_in: true, is_active: false });
+    check('a session on another device is left there', restarts() === 1 && !sent.includes('activate'));
+    p.clearInactiveHold();
+
+    // The mixer type decides who applies the volume, and is written after the output.
+    logs.length = 0;
+    mixer = 'None';
+    changed['alsa.outputdevicemixer']('None');
+    await settle();
+    check('another mixer type restarts the daemon', restarts() === 1);
+
+    logs.length = 0;
+    p.isRunning = false;
+    asound = 'card "HDMI"';
+    changed['alsa.outputdevice']('volumio');
+    await settle();
+    check('with the plugin off nothing starts', restarts() === 0);
   }
 
   // 51a. the daemon, not the crash handler of the same name (lines read on a Motivo)

@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Save",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio queue",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Open Spotify",
   "SECTION_ADVANCED": "Advanced",
   "SHOW_ADVANCED": "Show advanced settings",
-  "OTHERS_STOPPED": "Only one Spotify plugin can be on: the others have been turned off.",
-  "OTHERS_BLOCKED": "Turn off Spotify Soloist Connect first: only one Spotify plugin can be on."
+  "OTHERS_BLOCKED": "Turn off Spotify Soloist first: only one Spotify plugin can be on."
 }

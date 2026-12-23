@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "儲存",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio 佇列",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "開啟 Spotify",
   "SECTION_ADVANCED": "進階",
   "SHOW_ADVANCED": "顯示進階設定",
-  "OTHERS_STOPPED": "只能開啟一個 Spotify 外掛：其他外掛已關閉。",
-  "OTHERS_BLOCKED": "請先關閉 Spotify Soloist Connect：只能開啟一個 Spotify 外掛。"
+  "OTHERS_BLOCKED": "請先關閉 Spotify Soloist：只能開啟一個 Spotify 外掛。"
 }

@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "저장",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio 대기열",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Spotify 열기",
   "SECTION_ADVANCED": "고급",
   "SHOW_ADVANCED": "고급 설정 표시",
-  "OTHERS_STOPPED": "Spotify 플러그인은 하나만 켤 수 있습니다. 나머지는 꺼졌습니다.",
-  "OTHERS_BLOCKED": "먼저 Spotify Soloist Connect 을(를) 끄세요. Spotify 플러그인은 하나만 켤 수 있습니다."
+  "OTHERS_BLOCKED": "먼저 Spotify Soloist 을(를) 끄세요. Spotify 플러그인은 하나만 켤 수 있습니다."
 }

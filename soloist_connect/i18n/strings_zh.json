@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "保存",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio 队列",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "打开 Spotify",
   "SECTION_ADVANCED": "高级",
   "SHOW_ADVANCED": "显示高级设置",
-  "OTHERS_STOPPED": "只能开启一个 Spotify 插件：其他插件已关闭。",
-  "OTHERS_BLOCKED": "请先关闭 Spotify Soloist Connect：只能开启一个 Spotify 插件。"
+  "OTHERS_BLOCKED": "请先关闭 Spotify Soloist：只能开启一个 Spotify 插件。"
 }

@@ -1,4 +1,4 @@
-# Spotify Soloist Connect
+# Spotify Soloist
 
 > **Cutting-edge, version 0.9.12.** The store package stays 0.9.1 until this build is accepted.
 > This package tracks the cutting-edge line. An accepted build is published to the Volumio plugin store as a separate process.
@@ -113,6 +113,8 @@ Starting anything else in Volumio, a local album, a web radio, another plugin, t
 
 The player stays in the Spotify app's device list throughout.
 Switching source in Volumio does not end the Connect session, so pressing play on the phone again brings it straight back without re-selecting the device.
+
+Changing the audio output or the mixer type in Volumio's playback options restarts Soloist on the new one. Volumio pauses the music for it, as with any source: press play to go on.
 
 ### Volume
 

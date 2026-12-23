@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Guardar",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Cola de Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Abrir Spotify",
   "SECTION_ADVANCED": "Avanzado",
   "SHOW_ADVANCED": "Mostrar los ajustes avanzados",
-  "OTHERS_STOPPED": "Solo puede estar activo un plugin de Spotify: los demás se han apagado.",
-  "OTHERS_BLOCKED": "Apaga primero Spotify Soloist Connect: solo puede estar activo un plugin de Spotify."
+  "OTHERS_BLOCKED": "Apaga primero Spotify Soloist: solo puede estar activo un plugin de Spotify."
 }

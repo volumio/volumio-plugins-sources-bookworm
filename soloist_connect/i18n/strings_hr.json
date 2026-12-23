@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Spremi",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Red Volumia",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Otvori Spotify",
   "SECTION_ADVANCED": "Napredno",
   "SHOW_ADVANCED": "Prikaži napredne postavke",
-  "OTHERS_STOPPED": "Uključen može biti samo jedan Spotify dodatak: ostali su isključeni.",
-  "OTHERS_BLOCKED": "Najprije isključite Spotify Soloist Connect: uključen može biti samo jedan Spotify dodatak."
+  "OTHERS_BLOCKED": "Najprije isključite Spotify Soloist: uključen može biti samo jedan Spotify dodatak."
 }

@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Išsaugoti",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio eilė",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Atidaryti Spotify",
   "SECTION_ADVANCED": "Išplėstiniai",
   "SHOW_ADVANCED": "Rodyti išplėstinius nustatymus",
-  "OTHERS_STOPPED": "Įjungtas gali būti tik vienas Spotify papildinys: kiti išjungti.",
-  "OTHERS_BLOCKED": "Pirmiausia išjunkite Spotify Soloist Connect: įjungtas gali būti tik vienas Spotify papildinys."
+  "OTHERS_BLOCKED": "Pirmiausia išjunkite Spotify Soloist: įjungtas gali būti tik vienas Spotify papildinys."
 }

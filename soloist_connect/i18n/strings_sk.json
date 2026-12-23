@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Uložiť",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Fronta Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Otvoriť Spotify",
   "SECTION_ADVANCED": "Rozšírené",
   "SHOW_ADVANCED": "Zobraziť rozšírené nastavenia",
-  "OTHERS_STOPPED": "Zapnutý môže byť len jeden plugin Spotify: ostatné boli vypnuté.",
-  "OTHERS_BLOCKED": "Najprv vypnite Spotify Soloist Connect: zapnutý môže byť len jeden plugin Spotify."
+  "OTHERS_BLOCKED": "Najprv vypnite Spotify Soloist: zapnutý môže byť len jeden plugin Spotify."
 }

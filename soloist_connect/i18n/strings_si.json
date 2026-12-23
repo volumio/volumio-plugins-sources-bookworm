@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "surakinna",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio polima",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Spotify wiwurtha karanna",
   "SECTION_ADVANCED": "usas",
   "SHOW_ADVANCED": "usas sakasum penwanna",
-  "OTHERS_STOPPED": "ekawara kriyathmaka wiya hakke eka Spotify plugin ekak pamani: anith ewa akriya karana ladi.",
-  "OTHERS_BLOCKED": "palamuwa Spotify Soloist Connect akriya karanna: kriyathmaka wiya hakke eka Spotify plugin ekak pamani."
+  "OTHERS_BLOCKED": "palamuwa Spotify Soloist akriya karanna: kriyathmaka wiya hakke eka Spotify plugin ekak pamani."
 }

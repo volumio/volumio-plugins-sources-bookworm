@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Spara",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio-kö",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Öppna Spotify",
   "SECTION_ADVANCED": "Avancerat",
   "SHOW_ADVANCED": "Visa avancerade inställningar",
-  "OTHERS_STOPPED": "Bara ett Spotify-tillägg kan vara på: de andra har stängts av.",
-  "OTHERS_BLOCKED": "Stäng först av Spotify Soloist Connect: bara ett Spotify-tillägg kan vara på."
+  "OTHERS_BLOCKED": "Stäng först av Spotify Soloist: bara ett Spotify-tillägg kan vara på."
 }

@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Gem",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio-kø",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Åbn Spotify",
   "SECTION_ADVANCED": "Avanceret",
   "SHOW_ADVANCED": "Vis avancerede indstillinger",
-  "OTHERS_STOPPED": "Kun ét Spotify-plugin kan være slået til: de andre er slået fra.",
-  "OTHERS_BLOCKED": "Slå først Spotify Soloist Connect fra: kun ét Spotify-plugin kan være slået til."
+  "OTHERS_BLOCKED": "Slå først Spotify Soloist fra: kun ét Spotify-plugin kan være slået til."
 }

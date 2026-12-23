@@ -4,7 +4,7 @@
 if [ "$(id -u)" != "0" ]; then
   exec sudo -E bash "$0" "$@"
 fi
-echo "Uninstalling Spotify Soloist Connect..."
+echo "Uninstalling Spotify Soloist..."
 
 ENV_FILE="/data/soloist/soloist.env"
 

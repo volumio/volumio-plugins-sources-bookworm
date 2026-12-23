@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Lưu",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Hàng đợi Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Mở Spotify",
   "SECTION_ADVANCED": "Nâng cao",
   "SHOW_ADVANCED": "Hiện cài đặt nâng cao",
-  "OTHERS_STOPPED": "Chỉ có thể bật một plugin Spotify: các plugin khác đã được tắt.",
-  "OTHERS_BLOCKED": "Hãy tắt Spotify Soloist Connect trước: chỉ có thể bật một plugin Spotify."
+  "OTHERS_BLOCKED": "Hãy tắt Spotify Soloist trước: chỉ có thể bật một plugin Spotify."
 }

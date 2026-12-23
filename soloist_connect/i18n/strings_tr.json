@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Kaydet",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio kuyruğu",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Spotify'ı aç",
   "SECTION_ADVANCED": "Gelişmiş",
   "SHOW_ADVANCED": "Gelişmiş ayarları göster",
-  "OTHERS_STOPPED": "Yalnızca bir Spotify eklentisi açık olabilir: diğerleri kapatıldı.",
-  "OTHERS_BLOCKED": "Önce Spotify Soloist Connect eklentisini kapatın: yalnızca bir Spotify eklentisi açık olabilir."
+  "OTHERS_BLOCKED": "Önce Spotify Soloist eklentisini kapatın: yalnızca bir Spotify eklentisi açık olabilir."
 }

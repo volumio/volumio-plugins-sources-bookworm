@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Αποθήκευση",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Ουρά Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Άνοιγμα Spotify",
   "SECTION_ADVANCED": "Για προχωρημένους",
   "SHOW_ADVANCED": "Εμφάνιση ρυθμίσεων για προχωρημένους",
-  "OTHERS_STOPPED": "Μόνο ένα πρόσθετο Spotify μπορεί να είναι ενεργό: τα άλλα απενεργοποιήθηκαν.",
-  "OTHERS_BLOCKED": "Απενεργοποιήστε πρώτα το Spotify Soloist Connect: μόνο ένα πρόσθετο Spotify μπορεί να είναι ενεργό."
+  "OTHERS_BLOCKED": "Απενεργοποιήστε πρώτα το Spotify Soloist: μόνο ένα πρόσθετο Spotify μπορεί να είναι ενεργό."
 }

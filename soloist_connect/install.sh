@@ -2,7 +2,7 @@
 # Volumio runs this with sh (dash) as root: POSIX sh only, no pipefail.
 set -eu
 
-echo "Installing Spotify Soloist Connect (Volumio 4 ALSA)..."
+echo "Installing Spotify Soloist (Volumio 4 ALSA)..."
 
 PLUGIN_DIR="/data/plugins/music_service/soloist_connect"
 

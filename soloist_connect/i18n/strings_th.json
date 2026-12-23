@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "บันทึก",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "คิว Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "เปิด Spotify",
   "SECTION_ADVANCED": "ขั้นสูง",
   "SHOW_ADVANCED": "แสดงการตั้งค่าขั้นสูง",
-  "OTHERS_STOPPED": "เปิดปลั๊กอิน Spotify ได้ครั้งละหนึ่งตัวเท่านั้น ตัวอื่นถูกปิดแล้ว",
-  "OTHERS_BLOCKED": "ปิด Spotify Soloist Connect ก่อน เปิดปลั๊กอิน Spotify ได้ครั้งละหนึ่งตัวเท่านั้น"
+  "OTHERS_BLOCKED": "ปิด Spotify Soloist ก่อน เปิดปลั๊กอิน Spotify ได้ครั้งละหนึ่งตัวเท่านั้น"
 }

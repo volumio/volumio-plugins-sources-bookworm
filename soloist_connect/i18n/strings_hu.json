@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Mentés",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio várólista",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Spotify megnyitása",
   "SECTION_ADVANCED": "Speciális",
   "SHOW_ADVANCED": "Speciális beállítások megjelenítése",
-  "OTHERS_STOPPED": "Csak egy Spotify-bővítmény lehet bekapcsolva: a többi ki lett kapcsolva.",
-  "OTHERS_BLOCKED": "Előbb kapcsolja ki ezt: Spotify Soloist Connect. Csak egy Spotify-bővítmény lehet bekapcsolva."
+  "OTHERS_BLOCKED": "Előbb kapcsolja ki ezt: Spotify Soloist. Csak egy Spotify-bővítmény lehet bekapcsolva."
 }

@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Зберегти",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Черга Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Відкрити Spotify",
   "SECTION_ADVANCED": "Додатково",
   "SHOW_ADVANCED": "Показати додаткові налаштування",
-  "OTHERS_STOPPED": "Увімкненим може бути лише один плагін Spotify: інші вимкнено.",
-  "OTHERS_BLOCKED": "Спершу вимкніть Spotify Soloist Connect: увімкненим може бути лише один плагін Spotify."
+  "OTHERS_BLOCKED": "Спершу вимкніть Spotify Soloist: увімкненим може бути лише один плагін Spotify."
 }

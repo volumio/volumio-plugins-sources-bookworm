@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Opslaan",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Volumio-wachtrij",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Spotify openen",
   "SECTION_ADVANCED": "Geavanceerd",
   "SHOW_ADVANCED": "Geavanceerde instellingen tonen",
-  "OTHERS_STOPPED": "Er kan maar één Spotify-plugin aan staan: de andere zijn uitgezet.",
-  "OTHERS_BLOCKED": "Zet eerst Spotify Soloist Connect uit: er kan maar één Spotify-plugin aan staan."
+  "OTHERS_BLOCKED": "Zet eerst Spotify Soloist uit: er kan maar één Spotify-plugin aan staan."
 }

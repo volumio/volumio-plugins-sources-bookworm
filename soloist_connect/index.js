@@ -223,6 +223,8 @@ function SoloistConnect(context) {
   this.binaryUpdateBusy = false;
   this.tokenPromptListener = null; // set while the token window is owed
   this.announceReadyIn = ''; // first token given: 'modal' or 'toast' when Soloist answers
+  this.daemonOutput = ''; // audioOutput() when the daemon was last started
+  this.reactivate = false; // the restarted daemon has to take the Connect session back
 }
 
 // ---------------------------------------------------------------------------
@@ -342,9 +344,12 @@ SoloistConnect.prototype.onStart = function () {
   }
 
   this.isRunning = true;
-  if (!this.nameCallbackRegistered) {
-    this.commandRouter.sharedVars.registerCallback('system.name', () => self.onPlayerRenamed());
-    this.nameCallbackRegistered = true;
+  if (!this.playerCallbacksRegistered) {
+    const player = this.commandRouter.sharedVars;
+    player.registerCallback('system.name', () => self.onPlayerRenamed());
+    player.registerCallback('alsa.outputdevice', () => self.onOutputChanged());
+    player.registerCallback('alsa.outputdevicemixer', () => self.onOutputChanged());
+    this.playerCallbacksRegistered = true;
   }
 
   this.guardSpotify();
@@ -374,6 +379,7 @@ SoloistConnect.prototype.onStart = function () {
 
 SoloistConnect.prototype.onStop = function () {
   this.isRunning = false;
+  this.reactivate = false;
   this.clearPendingSeek();
   this.clearInactiveHold();
   this.clearQualityRetry();
@@ -427,7 +433,6 @@ SoloistConnect.prototype.stopOtherSpotify = function () {
   if (!on.length) return libQ.resolve();
   this.config.set('stopped_plugins', on.join(','));
   this.logger.info('SoloistConnect: turning off ' + on.join(', '));
-  this.commandRouter.pushToastMessage('info', 'Spotify Soloist', this.i18nText('OTHERS_STOPPED'));
   const stops = on.map((name) => this.commandRouter.disableAndStopPlugin('music_service', name)
     .fail((e) => this.logger.error('SoloistConnect: cannot turn off ' + name + ': ' + e)));
   return libQ.all(stops);
@@ -454,6 +459,24 @@ SoloistConnect.prototype.onPlayerRenamed = function () {
   this.startDaemon()
     .then(() => this.connectWebSocket())
     .fail((e) => this.logger.error('SoloistConnect: restart after a rename failed: ' + e));
+};
+
+// What the daemon takes from the audio output, at start only: the ALSA chain it
+// plays into and who applies the volume.
+SoloistConnect.prototype.audioOutput = function () {
+  return this.asoundConf() + '\nexternal volume: ' + this.mixerIsExternal();
+};
+
+// The backend announces one change more than once, and also when nothing changed.
+SoloistConnect.prototype.onOutputChanged = function () {
+  if (!this.isRunning || !this.hasApiKey()) return;
+  if (this.audioOutput() === this.daemonOutput) return;
+  this.logger.info('SoloistConnect: audio output changed, restarting Soloist');
+  this.reactivate = this.reactivate || this.active;
+  this.leaveQueueMode('audio output changed', false);
+  this.startDaemon()
+    .then(() => this.connectWebSocket())
+    .fail((e) => this.logger.error('SoloistConnect: restart on the new output failed: ' + e));
 };
 
 // ---------------------------------------------------------------------------
@@ -623,6 +646,7 @@ SoloistConnect.prototype.startDaemon = function () {
   const defer = libQ.defer();
   const self = this;
 
+  this.daemonOutput = this.audioOutput();
   this.ensureBinaryFresh()
     .then(() => {
       self.syncPeppyMeteringFromPeppy();
@@ -972,12 +996,16 @@ SoloistConnect.prototype.resolvePlaybackDevice = function (conf, peppyMetering) 
   return 'plug:volumio';
 };
 
-SoloistConnect.prototype.playbackDevice = function () {
-  let conf = '';
+SoloistConnect.prototype.asoundConf = function () {
   try {
-    conf = fs.readFileSync('/etc/asound.conf', 'utf8');
-  } catch (e) { /* missing asound: plug:volumio */ }
-  return this.resolvePlaybackDevice(conf, this.config.get('peppy_metering') === true);
+    return fs.readFileSync('/etc/asound.conf', 'utf8');
+  } catch (e) {
+    return ''; // missing asound: plug:volumio
+  }
+};
+
+SoloistConnect.prototype.playbackDevice = function () {
+  return this.resolvePlaybackDevice(this.asoundConf(), this.config.get('peppy_metering') === true);
 };
 
 // What the running unit was launched with. Unreadable is not a mismatch:
@@ -1852,6 +1880,11 @@ SoloistConnect.prototype.handleEvent = function (msg) {
     case 'auth_state':
       this.loggedIn = msg.logged_in === true;
       this.updateActive(msg);
+      // Without it, play goes to whichever device holds the session now.
+      if (msg.logged_in && this.reactivate) {
+        this.reactivate = false;
+        this.sendCommand({ command: 'activate' });
+      }
       if (msg.logged_in) this.sendCommand({ command: 'get_state' });
       break;
 

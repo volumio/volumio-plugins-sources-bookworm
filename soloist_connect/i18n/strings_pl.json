@@ -1,5 +1,5 @@
 {
-  "PLUGIN_NAME": "Spotify Soloist Connect",
+  "PLUGIN_NAME": "Spotify Soloist",
   "SAVE": "Zapisz",
   "SECTION_SPOTIFY": "Spotify",
   "SECTION_QUEUE": "Kolejka Volumio",
@@ -85,6 +85,5 @@
   "TOKEN_OPEN_SPOTIFY": "Otwórz Spotify",
   "SECTION_ADVANCED": "Zaawansowane",
   "SHOW_ADVANCED": "Pokaż ustawienia zaawansowane",
-  "OTHERS_STOPPED": "Włączona może być tylko jedna wtyczka Spotify: pozostałe zostały wyłączone.",
-  "OTHERS_BLOCKED": "Najpierw wyłącz Spotify Soloist Connect: włączona może być tylko jedna wtyczka Spotify."
+  "OTHERS_BLOCKED": "Najpierw wyłącz Spotify Soloist: włączona może być tylko jedna wtyczka Spotify."
 }
