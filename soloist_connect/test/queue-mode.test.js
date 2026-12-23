@@ -2780,6 +2780,9 @@ async function main() {
         fs.existsSync(path.join(root, 'service', unit)) &&
         fs.readFileSync(path.join(root, 'install.sh'), 'utf8').includes('service/' + unit) &&
         fs.readFileSync(path.join(root, 'uninstall.sh'), 'utf8').includes('/etc/systemd/system/' + unit)));
+    // Devices match an installed plugin to the store by this name: another one ends their updates.
+    check('the store name is the published one', manifest.title === 'Spotify Soloist Connect' &&
+      require('../package.json').volumio_info.prettyName === manifest.title);
     // The plugin manager unpacks without execute bits.
     check('no unit runs a script by its execute bit',
       manifest.system.services.every((unit) =>
