@@ -35,7 +35,7 @@ if [ -z "$PATCHELF" ] || [ ! -x "$PATCHELF" ]; then
 fi
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ARCH="$("$HERE/detect-arch.sh")"
+ARCH="$(bash "$HERE/detect-arch.sh")"
 case "$ARCH" in
   amd64) TRIPLET="x86_64-linux-gnu"; LOADER_NAME="ld-linux-x86-64.so.2" ;;
   arm64) TRIPLET="aarch64-linux-gnu"; LOADER_NAME="ld-linux-aarch64.so.1" ;;

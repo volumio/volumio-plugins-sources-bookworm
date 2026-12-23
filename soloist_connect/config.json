@@ -3,10 +3,6 @@
     "type": "string",
     "value": ""
   },
-  "device_name": {
-    "type": "string",
-    "value": "Volumio"
-  },
   "initial_volume": {
     "type": "number",
     "value": 50
@@ -81,10 +77,14 @@
   },
   "auto_update_binary": {
     "type": "boolean",
-    "value": false
+    "value": true
   },
   "peppy_metering": {
     "type": "boolean",
     "value": false
+  },
+  "stopped_plugins": {
+    "type": "string",
+    "value": ""
   }
 }

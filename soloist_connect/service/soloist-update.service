@@ -1,0 +1,7 @@
+[Unit]
+Description=Download the current Spotify Soloist build
+
+[Service]
+Type=oneshot
+TimeoutStartSec=300
+ExecStart=/bin/bash /data/plugins/music_service/soloist_connect/download-soloist.sh

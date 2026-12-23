@@ -1,0 +1,18 @@
+[Unit]
+Description=Spotify Soloist daemon (Volumio 4 ALSA)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=volumio
+Group=volumio
+# "+" runs this as root regardless of User=, which a mount requires.
+# It reconciles the tmpfs cache with CACHE_LOCATION in the env file and is a
+# no-op in disk mode, so it is safe on every start.
+ExecStartPre=+/bin/bash /data/plugins/music_service/soloist_connect/cache-location.sh
+ExecStart=/bin/bash /data/plugins/music_service/soloist_connect/launch-soloist.sh
+Restart=on-failure
+RestartSec=5
+# Exit code 10 = build expired; don't loop, the plugin re-downloads on next start
+RestartPreventExitStatus=10
