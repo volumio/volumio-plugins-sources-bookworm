@@ -1,6 +1,6 @@
 # Spotify Soloist
 
-> **Cutting-edge, version 0.9.12.** The store package stays 0.9.1 until this build is accepted.
+> **Cutting-edge, version 0.9.13.** The store package stays 0.9.1 until this build is accepted.
 > This package tracks the cutting-edge line. An accepted build is published to the Volumio plugin store as a separate process.
 
 Turns a Volumio 4 device into a Spotify Connect endpoint using Spotify Soloist.

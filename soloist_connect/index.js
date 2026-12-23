@@ -240,7 +240,13 @@ SoloistConnect.prototype.onVolumioStart = function () {
   this.config.loadFile(configFile);
   this.ensureConfigDefaults();
   this.restoreRetainedApiKey();
-  return libQ.resolve();
+
+  // At boot the backend loads every plugin in one go, waits for this promise,
+  // then starts them. Another Spotify plugin has to go in between: stopped
+  // during its own start, it brings its daemon up again.
+  const loaded = libQ.defer();
+  setImmediate(() => loaded.resolve());
+  return loaded.promise.then(() => this.stopOtherSpotify());
 };
 
 // Uninstall deletes /data/configuration/music_service/soloist_connect wholesale
@@ -353,18 +359,16 @@ SoloistConnect.prototype.onStart = function () {
   }
 
   this.guardSpotify();
-  const othersOff = this.stopOtherSpotify();
 
   if (!this.hasApiKey()) {
     this.startTokenPrompt();
     // Start "successfully" so the user can open settings; the daemon starts after saving.
-    return othersOff;
+    return libQ.resolve();
   }
 
   this.clearAlsaYield();
   this.setMpdIgnoreUpdate(false);
-  othersOff
-    .then(() => self.startDaemon())
+  this.startDaemon()
     .then(() => {
       self.connectWebSocket();
       defer.resolve();
