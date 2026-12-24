@@ -1,7 +1,7 @@
 {
   "id": "smart_playlist",
-  "version": "2.2.2",
-  "type": "user_interface",
+  "version": "2.3.0",
+  "type": "music_service",
   "function": "smart-playlist",
   "title": "Smart Playlist",
   "description": "Builds a playlist from your music library with rules for genres, years and how often artists and albums repeat.",
@@ -14,8 +14,11 @@
     "amd64",
     "armhf"
   ],
-  "changelog": "Builder address also shown as plain text in the settings page; SDK compliance: manifest, tests, translated plugin name, no use of Volumio internals; playing a saved playlist now goes through Volumio's REST API on this device.",
-  "permissions": [],
+  "changelog": "New Smart Playlist source in Volumio's Browse: open a new mix built with your saved rules, play it or save it, and play or open the smart playlists you saved earlier. The plugin is now a music service plugin; see the README to move over from 2.2.x.",
+  "permissions": [
+    "browse-source",
+    "playback"
+  ],
   "network": [
     "127.0.0.1"
   ]

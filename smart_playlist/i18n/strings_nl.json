@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Er waren niet genoeg nieuwe nummers, dus {n} nummers uit recente lijsten zijn gebruikt.",
   "W_FORGET": "Recente lijsten vergeten",
   "W_FORGOT": "Recente lijsten vergeten.",
+  "BR_NEW_MIX": "Nieuwe mix",
+  "BR_SAVED": "Opgeslagen slimme afspeellijsten",
+  "BR_EMPTY": "Nog geen opgeslagen slimme afspeellijsten. Open Nieuwe mix en sla er een op.",
+  "BR_PLAY_ALL": "Alles afspelen",
+  "BR_SAVE_MIX": "Deze mix opslaan als afspeellijst",
+  "BR_TRACKS": "{n} nummers",
+  "BR_NO_TRACKS": "Geen nummers voldoen aan de regels",
+  "BR_GONE": "Deze mix of afspeellijst is niet meer beschikbaar. Open Nieuwe mix opnieuw.",
   "PLUGIN_NAME": "Smart Playlist"
 }

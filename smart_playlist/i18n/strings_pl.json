@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Zabrakło nowych utworów, więc użyto {n} utworów z ostatnich list.",
   "W_FORGET": "Zapomnij ostatnie listy",
   "W_FORGOT": "Ostatnie listy zostały zapomniane.",
+  "BR_NEW_MIX": "Nowy miks",
+  "BR_SAVED": "Zapisane inteligentne playlisty",
+  "BR_EMPTY": "Brak zapisanych inteligentnych playlist. Otwórz Nowy miks i zapisz jeden.",
+  "BR_PLAY_ALL": "Odtwórz wszystko",
+  "BR_SAVE_MIX": "Zapisz ten miks jako playlistę",
+  "BR_TRACKS": "{n} utworów",
+  "BR_NO_TRACKS": "Żaden utwór nie spełnia reguł",
+  "BR_GONE": "Ten miks lub playlista nie jest już dostępna. Otwórz Nowy miks ponownie.",
   "PLUGIN_NAME": "Smart Playlist"
 }

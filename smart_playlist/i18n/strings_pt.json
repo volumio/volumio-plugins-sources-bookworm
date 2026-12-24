@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Não havia faixas novas suficientes, por isso foram usadas {n} faixas de listas recentes.",
   "W_FORGET": "Esquecer listas recentes",
   "W_FORGOT": "As listas recentes foram esquecidas.",
+  "BR_NEW_MIX": "Nova mistura",
+  "BR_SAVED": "Playlists inteligentes guardadas",
+  "BR_EMPTY": "Ainda não há playlists inteligentes guardadas. Abra Nova mistura e guarde uma.",
+  "BR_PLAY_ALL": "Reproduzir tudo",
+  "BR_SAVE_MIX": "Guardar esta mistura como playlist",
+  "BR_TRACKS": "{n} faixas",
+  "BR_NO_TRACKS": "Nenhuma faixa cumpre as regras",
+  "BR_GONE": "Esta mistura ou playlist já não está disponível. Abra Nova mistura novamente.",
   "PLUGIN_NAME": "Smart Playlist"
 }

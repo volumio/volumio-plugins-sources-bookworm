@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Nem volt elég új szám, ezért {n} számot használtunk a legutóbbi listákról.",
   "W_FORGET": "Legutóbbi listák elfelejtése",
   "W_FORGOT": "A legutóbbi listák elfelejtve.",
+  "BR_NEW_MIX": "Új mix",
+  "BR_SAVED": "Mentett okos lejátszási listák",
+  "BR_EMPTY": "Még nincs mentett okos lejátszási lista. Nyisd meg az Új mixet, és ments el egyet.",
+  "BR_PLAY_ALL": "Összes lejátszása",
+  "BR_SAVE_MIX": "Mix mentése lejátszási listaként",
+  "BR_TRACKS": "{n} szám",
+  "BR_NO_TRACKS": "Egy szám sem felel meg a szabályoknak",
+  "BR_GONE": "Ez a mix vagy lejátszási lista már nem érhető el. Nyisd meg újra az Új mixet.",
   "PLUGIN_NAME": "Smart Playlist"
 }

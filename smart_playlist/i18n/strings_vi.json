@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Không đủ bài mới nên đã dùng {n} bài từ các danh sách gần đây.",
   "W_FORGET": "Quên các danh sách gần đây",
   "W_FORGOT": "Đã quên các danh sách gần đây.",
+  "BR_NEW_MIX": "Bản phối mới",
+  "BR_SAVED": "Danh sách phát thông minh đã lưu",
+  "BR_EMPTY": "Chưa có danh sách phát thông minh nào được lưu. Hãy mở Bản phối mới và lưu một danh sách.",
+  "BR_PLAY_ALL": "Phát tất cả",
+  "BR_SAVE_MIX": "Lưu bản phối này thành danh sách phát",
+  "BR_TRACKS": "{n} bài hát",
+  "BR_NO_TRACKS": "Không có bài hát nào khớp với quy tắc",
+  "BR_GONE": "Bản phối hoặc danh sách phát này không còn khả dụng. Hãy mở lại Bản phối mới.",
   "PLUGIN_NAME": "Smart Playlist"
 }
