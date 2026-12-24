@@ -2481,9 +2481,9 @@ async function main() {
     check('window opens the Spotify page',
       first.steps[0].button.url === 'https://developer.spotify.com/dashboard/soloist');
     const help = first.steps[0].help;
-    check('its help names both buttons to press and how the token starts',
-      help.items.length === 5 && help.items[0].includes(first.steps[0].button.name) &&
-      help.items[2].includes('Spotify Soloist API Key') && help.items[3].includes('spak_') &&
+    check('its help links the page, says what to press and how the token starts',
+      help.items.length === 5 && help.items[0].includes(first.steps[0].button.url) &&
+      help.items[2].includes('Soloist API key') && help.items[3].includes('spak_') &&
       !/[{}]/.test(help.title + help.items.join('')));
     check('window has a field and a confirm button that sends it',
       field(first).id === 'api_key' && field(first).error === '' &&

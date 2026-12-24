@@ -29,8 +29,6 @@ const YIELD_PATH = '/data/soloist/alsa.yield';
 // skips us against the leftover queue row. Set to 'stop' to undo this step.
 const CONNECT_LEAVE_STATUS = 'pause';
 const API_KEY_URL = 'https://developer.spotify.com/dashboard/soloist';
-// The button to press on that page, in its own words: Spotify does not translate it.
-const API_KEY_PAGE_BUTTON = 'Spotify Soloist API Key';
 // The key ends up in soloist.env, which the launcher sources: nothing a shell
 // would expand gets through here.
 const API_KEY_RE = /^spak_[A-Za-z0-9._~+/=-]+$/;
@@ -565,9 +563,9 @@ SoloistConnect.prototype.tokenPrompt = function (error) {
         help: {
           title: this.i18nText('TOKEN_HELP_TITLE'),
           items: [
-            this.i18nText('TOKEN_HELP_OPEN', { button: openPage }),
+            this.i18nText('TOKEN_HELP_OPEN', { url: API_KEY_URL }),
             this.i18nText('TOKEN_HELP_LOGIN'),
-            this.i18nText('TOKEN_HELP_PRESS', { button: API_KEY_PAGE_BUTTON }),
+            this.i18nText('TOKEN_HELP_PRESS'),
             this.i18nText('TOKEN_HELP_COPY'),
             this.i18nText('TOKEN_HELP_BACK'),
           ],
