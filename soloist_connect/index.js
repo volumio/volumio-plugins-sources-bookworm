@@ -539,6 +539,7 @@ SoloistConnect.prototype.stopTokenPrompt = function () {
 // like the other UIs, does not know them.
 SoloistConnect.prototype.tokenPrompt = function (error) {
   const intro = this.i18nText('TOKEN_INTRO');
+  const openPage = this.i18nText('TOKEN_CREATE_BUTTON');
   return {
     title: this.i18nText('TOKEN_TITLE'),
     message: [
@@ -558,7 +559,17 @@ SoloistConnect.prototype.tokenPrompt = function (error) {
       {
         title: this.i18nText('TOKEN_CREATE_TITLE'),
         text: this.i18nText('TOKEN_CREATE_TEXT'),
-        button: { name: this.i18nText('TOKEN_CREATE_BUTTON'), url: API_KEY_URL },
+        button: { name: openPage, url: API_KEY_URL },
+        help: {
+          title: this.i18nText('TOKEN_HELP_TITLE'),
+          items: [
+            this.i18nText('TOKEN_HELP_OPEN', { url: API_KEY_URL }),
+            this.i18nText('TOKEN_HELP_LOGIN'),
+            this.i18nText('TOKEN_HELP_PRESS'),
+            this.i18nText('TOKEN_HELP_COPY'),
+            this.i18nText('TOKEN_HELP_BACK'),
+          ],
+        },
       },
       {
         title: this.i18nText('TOKEN_PASTE_TITLE'),
@@ -595,9 +606,8 @@ SoloistConnect.prototype.announceIfReady = function () {
   if (!where) return;
   this.announceReadyIn = '';
   const title = this.i18nText('TOKEN_READY_TITLE');
-  const text = this.i18nText('TOKEN_READY_TEXT', {
-    device: this.playerName(),
-  });
+  const device = this.playerName();
+  const text = this.i18nText('TOKEN_READY_TEXT', { device: device });
   if (where === 'toast') {
     this.commandRouter.pushToastMessage('success', title, text);
     return;
@@ -606,6 +616,8 @@ SoloistConnect.prototype.announceIfReady = function () {
     title: title,
     message: text,
     success: true,
+    // Nova draws where to pick it in Spotify; the other UIs do not know `guide`.
+    guide: { type: 'spotify-connect', device: device },
     buttons: [
       { name: this.coreI18n('COMMON.CLOSE', 'Close'), class: 'btn btn-info', emit: '', payload: '' },
       { name: this.i18nText('TOKEN_OPEN_SPOTIFY'), class: 'btn btn-warning', url: SPOTIFY_URL },
