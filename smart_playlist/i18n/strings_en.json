@@ -104,5 +104,13 @@
   "E_BUSY": "Another playlist is being built, try again in a moment.",
   "E_EXPIRED": "This preview has expired. Generate the playlist again.",
   "E_NOT_FOUND": "Playlist not found",
+  "BR_NEW_MIX": "New mix",
+  "BR_SAVED": "Saved smart playlists",
+  "BR_EMPTY": "No saved smart playlists yet. Open New mix and save one.",
+  "BR_PLAY_ALL": "Play all",
+  "BR_SAVE_MIX": "Save this mix as a playlist",
+  "BR_TRACKS": "{n} tracks",
+  "BR_NO_TRACKS": "No tracks matched the rules",
+  "BR_GONE": "This mix or playlist is no longer available. Open New mix again.",
   "PLUGIN_NAME": "Smart Playlist"
 }

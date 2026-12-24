@@ -11,7 +11,7 @@
       "icon": "fa-random",
       "onSave": {
         "type": "controller",
-        "endpoint": "miscellanea/smart_playlist",
+        "endpoint": "music_service/smart_playlist",
         "method": "saveConfig"
       },
       "saveButton": {
@@ -79,7 +79,7 @@
             "type": "emit",
             "message": "callMethod",
             "data": {
-              "endpoint": "miscellanea/smart_playlist",
+              "endpoint": "music_service/smart_playlist",
               "method": "generate",
               "data": ""
             }
@@ -93,7 +93,7 @@
             "type": "emit",
             "message": "callMethod",
             "data": {
-              "endpoint": "miscellanea/smart_playlist",
+              "endpoint": "music_service/smart_playlist",
               "method": "playLast",
               "data": ""
             }
@@ -107,7 +107,7 @@
             "type": "emit",
             "message": "callMethod",
             "data": {
-              "endpoint": "miscellanea/smart_playlist",
+              "endpoint": "music_service/smart_playlist",
               "method": "testLibrary",
               "data": ""
             }

@@ -620,15 +620,15 @@ footer pre { white-space: pre-wrap; background: var(--card); border: 1px solid v
 
   // 1. ?back=<settings page> given by the plugin's button in Volumio; 2. the address the browser says we came from
   // (browsers often send only its origin, then the plugin's settings page on that origin is used); 3. the address
-  // the plugin worked out itself (<ip>/plugin/miscellanea-smart_playlist).
+  // the plugin worked out itself (<ip>/plugin/music_service-smart_playlist).
   function backTarget() {
     var fromParam = sameHost(QUERY.get('back') || '');
     if (fromParam && fromParam.origin !== location.origin) return fromParam.href;
     var ref = sameHost(document.referrer);
     if (ref && ref.origin !== location.origin) {
-      return ref.pathname.length > 1 ? ref.href : ref.origin + '/plugin/miscellanea-smart_playlist';
+      return ref.pathname.length > 1 ? ref.href : ref.origin + '/plugin/music_service-smart_playlist';
     }
-    return S.settingsUrl || (location.protocol + '//' + location.hostname + '/plugin/miscellanea-smart_playlist');
+    return S.settingsUrl || (location.protocol + '//' + location.hostname + '/plugin/music_service-smart_playlist');
   }
   $('back').addEventListener('click', function () { location.assign(backTarget()); });
 

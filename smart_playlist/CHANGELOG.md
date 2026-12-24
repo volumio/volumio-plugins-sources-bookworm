@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-24
+### Added
+- **Smart Playlist is now a source in Volumio's Browse.** Open it to get a **New mix** built with the rules from the
+  playlist builder, with **Play all**, a track list and **Save this mix as a playlist**, and to see and play the **saved
+  smart playlists** this plugin made. A mix is only written to disk when you save it.
+- The plugin keeps the names of the playlists it saved in `saved.json`, so the Browse list shows only smart playlists.
+  Older installs start from the lists they remember (`history.json`, last result).
+- Icon for the Browse source (`smart_playlist.png`). New texts in all 20 languages. Tests for the Browse source.
+### Changed
+- **The plugin type is now `music_service`** (a plugin must be one to have a Browse source). Volumio therefore installs it
+  in `/data/plugins/music_service/smart_playlist`, its settings page is `<ip>/plugin/music_service-smart_playlist`, and the
+  settings page buttons call `music_service/smart_playlist`. Uninstall 2.2.x first; see the README.
+- The manifest asks for the `browse-source` and `playback` permissions.
+### Fixed
+- The settings page buttons and the Back link of the builder page used the folder `miscellanea` while the manifest said
+  `user_interface`. All of them now agree on `music_service`.
+
 ## [2.2.2] - 2026-12-18
 ### Fixed
 - The playlist builder address is now also written as plain text in the settings page. On some Volumio versions the

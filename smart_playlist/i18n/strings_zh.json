@@ -104,5 +104,13 @@
   "W_RECENT_USED": "新曲目不够，因此使用了最近列表中的 {n} 首曲目。",
   "W_FORGET": "忘记最近的列表",
   "W_FORGOT": "已忘记最近的列表。",
+  "BR_NEW_MIX": "新混音",
+  "BR_SAVED": "已保存的智能播放列表",
+  "BR_EMPTY": "还没有已保存的智能播放列表。请打开“新混音”并保存一个。",
+  "BR_PLAY_ALL": "全部播放",
+  "BR_SAVE_MIX": "将此混音保存为播放列表",
+  "BR_TRACKS": "{n} 首曲目",
+  "BR_NO_TRACKS": "没有符合规则的曲目",
+  "BR_GONE": "此混音或播放列表已不可用。请重新打开“新混音”。",
   "PLUGIN_NAME": "Smart Playlist"
 }

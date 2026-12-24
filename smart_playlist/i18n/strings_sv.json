@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Det fanns inte tillräckligt många nya spår, så {n} spår från senaste listorna användes.",
   "W_FORGET": "Glöm senaste listorna",
   "W_FORGOT": "De senaste listorna glömdes.",
+  "BR_NEW_MIX": "Ny mix",
+  "BR_SAVED": "Sparade smarta spellistor",
+  "BR_EMPTY": "Inga sparade smarta spellistor ännu. Öppna Ny mix och spara en.",
+  "BR_PLAY_ALL": "Spela upp alla",
+  "BR_SAVE_MIX": "Spara den här mixen som spellista",
+  "BR_TRACKS": "{n} spår",
+  "BR_NO_TRACKS": "Inga spår matchade reglerna",
+  "BR_GONE": "Den här mixen eller spellistan finns inte längre. Öppna Ny mix igen.",
   "PLUGIN_NAME": "Smart Playlist"
 }

@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Yeterli yeni parça yoktu, bu yüzden son listelerden {n} parça kullanıldı.",
   "W_FORGET": "Son listeleri unut",
   "W_FORGOT": "Son listeler unutuldu.",
+  "BR_NEW_MIX": "Yeni miks",
+  "BR_SAVED": "Kaydedilen akıllı çalma listeleri",
+  "BR_EMPTY": "Henüz kaydedilmiş akıllı çalma listesi yok. Yeni miks'i açıp bir tane kaydedin.",
+  "BR_PLAY_ALL": "Tümünü çal",
+  "BR_SAVE_MIX": "Bu miksi çalma listesi olarak kaydet",
+  "BR_TRACKS": "{n} parça",
+  "BR_NO_TRACKS": "Hiçbir parça kurallara uymuyor",
+  "BR_GONE": "Bu miks veya çalma listesi artık kullanılamıyor. Yeni miks'i yeniden açın.",
   "PLUGIN_NAME": "Smart Playlist"
 }

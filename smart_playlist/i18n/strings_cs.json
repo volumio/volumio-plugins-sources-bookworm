@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Nebylo dost nových skladeb, proto bylo použito {n} skladeb z posledních seznamů.",
   "W_FORGET": "Zapomenout poslední seznamy",
   "W_FORGOT": "Poslední seznamy byly zapomenuty.",
+  "BR_NEW_MIX": "Nový mix",
+  "BR_SAVED": "Uložené chytré playlisty",
+  "BR_EMPTY": "Zatím žádné uložené chytré playlisty. Otevřete Nový mix a uložte ho.",
+  "BR_PLAY_ALL": "Přehrát vše",
+  "BR_SAVE_MIX": "Uložit tento mix jako playlist",
+  "BR_TRACKS": "{n} skladeb",
+  "BR_NO_TRACKS": "Pravidlům nevyhovuje žádná skladba",
+  "BR_GONE": "Tento mix nebo playlist už není k dispozici. Otevřete Nový mix znovu.",
   "PLUGIN_NAME": "Smart Playlist"
 }

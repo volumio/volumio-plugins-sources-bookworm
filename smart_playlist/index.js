@@ -12,6 +12,9 @@
  * The plugin serves its own small web page (default port 3410) with the controls, because Volumio's settings pages
  * have no multi-select. The page previews the tracks and only writes the playlist (/data/playlist/<name>) when you
  * click Save. The Volumio settings page just links to it.
+ *
+ * It is also a music_service plugin: it adds a "Smart Playlist" source to Volumio's Browse, where you can open a new
+ * mix built from the saved rules, save it, and play or open the smart playlists saved earlier.
  */
 
 var net = require('net');
@@ -34,7 +37,11 @@ var GENRE_CACHE_MS = 10 * 60 * 1000;
 var MAX_BODY = 200 * 1024;
 var MAX_PREVIEWS = 10;
 var HISTORY_MAX = 20;                // how many saved lists are remembered at most
-var PLUGIN_ROUTE = '/plugin/miscellanea-smart_playlist';   // the plugin's settings page inside the Volumio web interface
+var PLUGIN_ROUTE = '/plugin/music_service-smart_playlist';   // the plugin's settings page inside the Volumio web interface
+var BROWSE_ROOT = 'music_service/smart_playlist';            // every URI this plugin hands to Volumio starts with this
+var BROWSE_ICON = 'music_service/smart_playlist/smart_playlist.png';   // icon of the Browse source, relative to /data/plugins
+var MAX_MIXES = 30;                  // mixes opened in Browse that are kept so their tracks can be played or saved
+var SAVED_MAX = 200;                 // smart playlists remembered for the Browse list
 var KEEP_TAGS = { file: 1, Artist: 1, AlbumArtist: 1, Album: 1, Title: 1, Track: 1, Date: 1,
   OriginalDate: 1, Genre: 1, Time: 1, duration: 1, songs: 1 };
 
@@ -66,6 +73,9 @@ function ControllerSmartPlaylist(context) {
   this.last = null;
   this.busy = false;
   this.previews = {};
+  this.mixes = {};
+  this.saved = [];
+  this.browseName = null;
   this.history = [];
   this.genreCache = null;
   this.genrePending = null;
@@ -80,15 +90,18 @@ ControllerSmartPlaylist.prototype.onVolumioStart = function () {
   try { this.config.loadFile(configFile); } catch (e) { this.log('Could not load config, using defaults: ' + e); }
   this.loadLast();
   this.loadHistory();
+  this.loadSaved();
   return libQ.resolve();
 };
 
 ControllerSmartPlaylist.prototype.onStart = function () {
   this.startWeb();
+  this.addToBrowseSources();
   return libQ.resolve();
 };
 
 ControllerSmartPlaylist.prototype.onStop = function () {
+  this.removeFromBrowseSources();
   this.stopWeb();
   return libQ.resolve();
 };
@@ -213,6 +226,54 @@ ControllerSmartPlaylist.prototype.saveLast = function () {
   var dir = this.dataDir();
   if (!dir) return;
   try { fs.writeFileSync(path.join(dir, 'last.json'), JSON.stringify(this.last)); } catch (e) { /* ignore */ }
+};
+
+// The names of the playlists this plugin saved, newest first (saved.json). The Browse source lists only these, so
+// it doesn't repeat every playlist of Volumio. An older install has no saved.json yet: it is filled from the lists the
+// plugin remembers (history.json and the last result).
+ControllerSmartPlaylist.prototype.loadSaved = function () {
+  var dir = this.dataDir();
+  var names = [];
+  var found = false;
+  if (dir) {
+    try {
+      var list = JSON.parse(fs.readFileSync(path.join(dir, 'saved.json'), 'utf8'));
+      if (Array.isArray(list)) { names = list.filter(function (n) { return typeof n === 'string' && n; }); found = true; }
+    } catch (e) { /* none yet */ }
+  }
+  if (!found) {
+    var seen = {};
+    var add = function (n) { if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; names.push(n); } };
+    if (this.last && this.last.name) add(this.last.name);
+    this.history.slice().reverse().forEach(function (e) { add(e.name); });
+  }
+  this.saved = names.slice(0, SAVED_MAX);
+};
+
+ControllerSmartPlaylist.prototype.writeSaved = function () {
+  var dir = this.dataDir();
+  if (!dir) return;
+  try { fs.writeFileSync(path.join(dir, 'saved.json'), JSON.stringify(this.saved)); } catch (e) { /* ignore */ }
+};
+
+ControllerSmartPlaylist.prototype.rememberSaved = function (name) {
+  var key = name.toLowerCase();
+  this.saved = this.saved.filter(function (n) { return n.toLowerCase() !== key; });
+  this.saved.unshift(name);
+  if (this.saved.length > SAVED_MAX) this.saved.length = SAVED_MAX;
+  this.writeSaved();
+};
+
+// Saved smart playlists that still exist in Volumio (one you deleted there is skipped), newest first.
+ControllerSmartPlaylist.prototype.savedLists = function () {
+  var exist = {};
+  this.listPlaylists().forEach(function (n) { exist[n.toLowerCase()] = n; });
+  var out = [];
+  this.saved.forEach(function (n) {
+    var real = exist[n.toLowerCase()];
+    if (real && out.indexOf(real) < 0) out.push(real);
+  });
+  return out;
 };
 
 /* ---------- Rules (what the page sends and what is stored) ---------- */
@@ -695,6 +756,7 @@ ControllerSmartPlaylist.prototype.savePlaylist = function (tracks, wanted, repla
   else if (match) { name = this.uniqueName(base); renamed = true; }
   this.writePlaylist(name, tracks);
   this.recordHistory(name, tracks);
+  this.rememberSaved(name);
 
   var st = statsOf(tracks, candidates || tracks.length);
   this.last = { name: name, tracks: st.tracks, artists: st.artists, albums: st.albums, candidates: st.candidates, at: Date.now() };
@@ -1015,7 +1077,7 @@ ControllerSmartPlaylist.prototype.volumioUiPort = function () {
   });
 };
 
-// Address of the plugin's settings page in Volumio for a given host, e.g. http://192.168.1.96/plugin/miscellanea-smart_playlist
+// Address of the plugin's settings page in Volumio for a given host, e.g. http://192.168.1.96/plugin/music_service-smart_playlist
 ControllerSmartPlaylist.prototype.settingsUrl = function (hostname, uiPort) {
   return hostname ? 'http://' + hostname + (uiPort === 80 ? '' : ':' + uiPort) + PLUGIN_ROUTE : '';
 };
@@ -1092,7 +1154,244 @@ ControllerSmartPlaylist.prototype.apiPlay = function (body) {
   return { played: this.playPlaylist(name) };
 };
 
+/* ---------- Browse source (Volumio: Browse -> Smart Playlist) ---------- */
+
+// Plugin methods must return kew promises; this wraps a native one.
+function toKew(promise) {
+  var defer = libQ.defer();
+  promise.then(function (v) { defer.resolve(v); }, function (e) { defer.reject(e); });
+  return defer.promise;
+}
+
+// "music_service/smart_playlist/mix/ab12/3" -> ['mix', 'ab12', '3'] (parts are decoded); null when the URI isn't ours.
+function browseParts(uri) {
+  var u = String(uri || '').replace(/^\/+|\/+$/g, '');
+  if (u !== BROWSE_ROOT && u.indexOf(BROWSE_ROOT + '/') !== 0) return null;
+  var rest = u.slice(BROWSE_ROOT.length).replace(/^\/+/, '');
+  if (!rest) return [];
+  return rest.split('/').map(function (part) {
+    try { return decodeURIComponent(part); } catch (e) { return part; }
+  });
+}
+
+function browseUri() {
+  var parts = Array.prototype.slice.call(arguments).map(function (p) { return encodeURIComponent(String(p)); });
+  return [BROWSE_ROOT].concat(parts).join('/');
+}
+
+// What Volumio plays for one entry: the file goes to MPD, as in the playlists this plugin saves.
+function explodeItem(e) {
+  var service = e.service || 'mpd';
+  var item = { service: service, type: 'track', uri: e.file, name: e.title, title: e.title, artist: e.artist, album: e.album };
+  var ext = path.extname(String(e.file || '')).slice(1).toLowerCase();
+  if (e.albumart) item.albumart = e.albumart;
+  if (ext && service === 'mpd') item.trackType = ext;
+  if (e.seconds > 0) item.duration = Math.round(e.seconds);
+  return item;
+}
+
+function goneError(self) {
+  return Object.assign(new Error(self.t('BR_GONE')), { status: 410, apiCode: 'GONE', userMessage: self.t('BR_GONE') });
+}
+
+ControllerSmartPlaylist.prototype.browseSource = function () {
+  return {
+    name: this.t('PLUGIN_NAME'),
+    uri: BROWSE_ROOT,
+    plugin_type: 'music_service',
+    plugin_name: 'smart_playlist',
+    albumart: '/albumart?sourceicon=' + BROWSE_ICON
+  };
+};
+
+ControllerSmartPlaylist.prototype.addToBrowseSources = function () {
+  try {
+    var source = this.browseSource();
+    this.commandRouter.volumioAddToBrowseSources(source);
+    this.browseName = source.name;
+  } catch (e) { this.log('Could not add the Browse source: ' + (e && e.message || e)); }
+};
+
+ControllerSmartPlaylist.prototype.removeFromBrowseSources = function () {
+  if (!this.browseName) return;
+  try { this.commandRouter.volumioRemoveToBrowseSources(this.browseName); }
+  catch (e) { this.log('Could not remove the Browse source: ' + (e && e.message || e)); }
+  this.browseName = null;
+};
+
+// The tracks of a saved playlist file, in the same shape as the tracks of a new mix.
+ControllerSmartPlaylist.prototype.readPlaylist = function (name) {
+  var real = this.listPlaylists().filter(function (n) { return n === name; })[0];
+  if (!real) throw goneError(this);
+  var items;
+  try { items = JSON.parse(fs.readFileSync(path.join(this.playlistDir, real), 'utf8')); } catch (e) { throw goneError(this); }
+  if (!Array.isArray(items)) throw goneError(this);
+  return items.filter(function (i) { return i && typeof i.uri === 'string' && i.uri; }).map(function (i) {
+    return { service: i.service || 'mpd', file: i.uri, title: i.title || i.name || path.basename(i.uri),
+      artist: i.artist || '', album: i.album || '', albumart: i.albumart, seconds: 0 };
+  });
+};
+
+ControllerSmartPlaylist.prototype.mixEntries = function (mix) {
+  var self = this;
+  return mix.tracks.map(function (t) {
+    return { service: 'mpd', file: t.file, title: t.title, artist: t.artist, album: t.album,
+      albumart: self.albumArt(t), seconds: t.seconds };
+  });
+};
+
+// Builds a new mix with the rules last used in the playlist builder and keeps it so its tracks can be played or saved.
+// Nothing is written to disk and nothing counts as "recent" until the mix is saved.
+ControllerSmartPlaylist.prototype.newMix = async function () {
+  var self = this;
+  var rules = this.rulesFromConfig();
+  var built = await this.buildList(rules);
+  if (!built.tracks.length) return null;
+  var id = crypto.randomBytes(6).toString('hex');
+  var mix = { tracks: built.tracks, stats: built.stats, name: rules.playlist_name, at: Date.now(), savedAs: null };
+  this.mixes[id] = mix;
+  var ids = Object.keys(this.mixes).sort(function (a, b) { return self.mixes[a].at - self.mixes[b].at; });
+  while (ids.length > MAX_MIXES) delete this.mixes[ids.shift()];
+  return { id: id, mix: mix };
+};
+
+ControllerSmartPlaylist.prototype.browsePage = function (lists, prev) {
+  return { navigation: { prev: { uri: prev || '/' }, lists: lists } };
+};
+
+// Entry page of the source: a new mix, and the smart playlists saved so far.
+ControllerSmartPlaylist.prototype.browseRoot = function () {
+  var self = this;
+  var names = this.savedLists();
+  var lists = [{
+    title: this.t('PLUGIN_NAME'), icon: 'fa fa-random', availableListViews: ['list', 'grid'],
+    items: [{ service: 'smart_playlist', type: 'folder', title: this.t('BR_NEW_MIX'), icon: 'fa fa-random', uri: browseUri('new') }]
+  }];
+  lists.push({
+    title: names.length ? this.t('BR_SAVED') : this.t('BR_EMPTY'), icon: 'fa fa-list', availableListViews: ['list', 'grid'],
+    items: names.map(function (name) {
+      var entries = [];
+      try { entries = self.readPlaylist(name); } catch (e) { /* unreadable: still listed */ }
+      var item = { service: 'smart_playlist', type: 'playlist', title: name,
+        artist: self.t('BR_TRACKS', { n: entries.length }), uri: browseUri('playlist', name) };
+      if (entries.length && entries[0].albumart) item.albumart = entries[0].albumart;
+      return item;
+    })
+  });
+  return this.browsePage(lists, '/');
+};
+
+// A page with the tracks of a mix or a playlist. The first item plays the whole list: an item of type song is played
+// through explodeUri, which returns every track of the list for the "play all" uri.
+ControllerSmartPlaylist.prototype.tracksPage = function (title, entries, playUri, trackUri, saveUri) {
+  var actions = [{ service: 'smart_playlist', type: 'song', title: this.t('BR_PLAY_ALL'), icon: 'fa fa-play',
+    artist: this.t('BR_TRACKS', { n: entries.length }), uri: playUri }];
+  if (saveUri) actions.push({ service: 'smart_playlist', type: 'folder', title: this.t('BR_SAVE_MIX'), icon: 'fa fa-floppy-o', uri: saveUri });
+  var self = this;
+  return this.browsePage([
+    { title: title, availableListViews: ['list'], items: actions },
+    { title: this.t('BR_TRACKS', { n: entries.length }), availableListViews: ['list'],
+      items: entries.map(function (e, i) {
+        var item = { service: 'smart_playlist', type: 'song', title: e.title, artist: e.artist, album: e.album, uri: trackUri(i) };
+        if (e.albumart) item.albumart = e.albumart;
+        return item;
+      }) }
+  ], BROWSE_ROOT);
+};
+
+ControllerSmartPlaylist.prototype.mixPage = function (id) {
+  var mix = this.mixes[id];
+  if (!mix) throw goneError(this);
+  return this.tracksPage(this.t('BR_NEW_MIX'), this.mixEntries(mix), browseUri('mix', id),
+    function (i) { return browseUri('mix', id, i); }, browseUri('mix', id, 'save'));
+};
+
+ControllerSmartPlaylist.prototype.playlistPage = function (name) {
+  var entries = this.readPlaylist(name);
+  return this.tracksPage(name, entries, browseUri('playlist', name), function (i) { return browseUri('playlist', name, i); });
+};
+
+// Opening "Save this mix" saves it once (opening it again shows the same playlist) and shows the saved playlist.
+ControllerSmartPlaylist.prototype.saveMixPage = function (id) {
+  var mix = this.mixes[id];
+  if (!mix) throw goneError(this);
+  if (!mix.savedAs || this.listPlaylists().indexOf(mix.savedAs) < 0) {
+    var res = this.savePlaylist(mix.tracks, mix.name, false, mix.stats.candidates);
+    mix.savedAs = res.name;
+    this.toast('success', this.t('TOAST_DONE', { name: res.name, tracks: mix.stats.tracks, artists: mix.stats.artists }));
+  }
+  return this.playlistPage(mix.savedAs);
+};
+
+ControllerSmartPlaylist.prototype.browse = async function (uri) {
+  var parts = browseParts(uri);
+  if (!parts) throw new Error('Unknown address');
+  if (!parts.length) return this.browseRoot();
+  if (parts[0] === 'new' && parts.length === 1) {
+    var made = await this.newMix();
+    if (!made) return this.browsePage([{ title: this.t('BR_NO_TRACKS'), items: [] }], BROWSE_ROOT);
+    return this.mixPage(made.id);
+  }
+  if (parts[0] === 'mix' && parts.length === 2) return this.mixPage(parts[1]);
+  if (parts[0] === 'mix' && parts.length === 3 && parts[2] === 'save') return this.saveMixPage(parts[1]);
+  if (parts[0] === 'playlist' && parts.length === 2) return this.playlistPage(parts[1]);
+  throw new Error('Unknown address');
+};
+
+// Volumio calls this when the user opens a page of the Smart Playlist source in Browse.
+ControllerSmartPlaylist.prototype.handleBrowseUri = function (uri) {
+  var self = this;
+  return toKew(this.browse(String(uri || '')).catch(function (e) {
+    self.log('Browse ' + uri + ' failed: ' + (e && e.message || e));
+    self.toast(e && e.userMessage ? 'warning' : 'error', (e && e.userMessage) || self.t('TOAST_ERROR', { error: (e && e.message) || e }));
+    throw e;
+  }));
+};
+
+ControllerSmartPlaylist.prototype.explode = async function (uri) {
+  var parts = browseParts(uri);
+  if (!parts || !parts.length) throw new Error('Unknown address');
+  var entries;
+  var index = null;
+  if (parts[0] === 'new' && parts.length === 1) {
+    var made = await this.newMix();
+    entries = made ? this.mixEntries(made.mix) : [];
+  } else if (parts[0] === 'mix' && (parts.length === 2 || parts.length === 3)) {
+    var mix = this.mixes[parts[1]];
+    if (!mix) throw goneError(this);
+    entries = this.mixEntries(mix);
+    if (parts.length === 3) index = parts[2];
+  } else if (parts[0] === 'playlist' && (parts.length === 2 || parts.length === 3)) {
+    entries = this.readPlaylist(parts[1]);
+    if (parts.length === 3) index = parts[2];
+  } else {
+    throw new Error('Unknown address');
+  }
+  if (index !== null) {
+    var i = /^\d+$/.test(index) ? parseInt(index, 10) : -1;
+    if (i < 0 || i >= entries.length) throw goneError(this);
+    entries = [entries[i]];
+  }
+  return entries.map(explodeItem);
+};
+
+// Volumio calls this when the user plays or queues an item of this source: it returns the tracks, which MPD plays.
+ControllerSmartPlaylist.prototype.explodeUri = function (uri) {
+  var self = this;
+  return toKew(this.explode(String(uri || '')).catch(function (e) {
+    self.log('Play ' + uri + ' failed: ' + (e && e.message || e));
+    self.toast(e && e.userMessage ? 'warning' : 'error', (e && e.userMessage) || self.t('TOAST_ERROR', { error: (e && e.message) || e }));
+    throw e;
+  }));
+};
+
+// Volumio asks every music service for search results; this plugin has none to offer.
+ControllerSmartPlaylist.prototype.search = function () {
+  return libQ.resolve(null);
+};
+
 // Exposed for tests
 ControllerSmartPlaylist._internals = { buildFilter: buildFilter, genreMatches: genreMatches, selectTracks: selectTracks,
   spreadArtists: spreadArtists, toTrack: toTrack, normalizeRules: normalizeRules, parseGenreList: parseGenreList,
-  langCandidates: langCandidates, PLUGIN_ROUTE: PLUGIN_ROUTE };
+  langCandidates: langCandidates, PLUGIN_ROUTE: PLUGIN_ROUTE, BROWSE_ROOT: BROWSE_ROOT, browseParts: browseParts,
+  browseUri: browseUri, explodeItem: explodeItem };

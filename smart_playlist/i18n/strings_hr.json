@@ -104,5 +104,13 @@
   "W_RECENT_USED": "Nije bilo dovoljno novih pjesama, pa je upotrijebljeno {n} pjesama iz nedavnih popisa.",
   "W_FORGET": "Zaboravi nedavne popise",
   "W_FORGOT": "Nedavni popisi su zaboravljeni.",
+  "BR_NEW_MIX": "Novi miks",
+  "BR_SAVED": "Spremljene pametne playliste",
+  "BR_EMPTY": "Još nema spremljenih pametnih playlista. Otvorite Novi miks i spremite jedan.",
+  "BR_PLAY_ALL": "Reproduciraj sve",
+  "BR_SAVE_MIX": "Spremi ovaj miks kao playlistu",
+  "BR_TRACKS": "{n} pjesama",
+  "BR_NO_TRACKS": "Nijedna pjesma ne odgovara pravilima",
+  "BR_GONE": "Ovaj miks ili playlista više nije dostupna. Ponovno otvorite Novi miks.",
   "PLUGIN_NAME": "Smart Playlist"
 }

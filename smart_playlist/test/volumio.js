@@ -21,13 +21,15 @@ FakeVConf.prototype.set = function (k, v) { this.data[k] = v; };
 FakeVConf.prototype.save = function () {};
 
 function makeContext() {
-  const calls = { toasts: [] };
+  const calls = { toasts: [], sources: [], removed: [] };
   const commandRouter = {
     calls,
     sharedVars: { get: () => 'en' },
     pluginManager: { getConfigurationFile: () => path.join(TMP, 'config.json') },
     pushToastMessage: (type, title, msg) => calls.toasts.push({ type, title, msg }),
     executeOnPlugin: () => ({ fail() {} }),
+    volumioAddToBrowseSources: (source) => calls.sources.push(source),
+    volumioRemoveToBrowseSources: (name) => calls.removed.push(name),
     i18nJson: (langFile, enFile, uiFile) => {
       const ui = JSON.parse(fs.readFileSync(uiFile, 'utf8'));
       return { then(cb) { cb(ui); return { fail() {} }; } };
