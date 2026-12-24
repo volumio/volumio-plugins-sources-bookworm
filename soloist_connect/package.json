@@ -1,6 +1,6 @@
 {
   "name": "soloist_connect",
-  "version": "0.9.14",
+  "version": "0.9.15",
   "description": "Turns Volumio 4 into a Spotify Connect device using Spotify Soloist. Audio goes through pcm.volumio via an in-tree Pulse shim (0.2.13), with no PulseAudio or PipeWire. Requires your own Soloist token from the Spotify for Developers dashboard. Unofficial and not affiliated with Spotify AB. The Soloist binary is downloaded from Spotify at install time and is not bundled.",
   "main": "index.js",
   "scripts": {
@@ -14,7 +14,7 @@
     "prettyName": "Spotify Soloist Connect",
     "details": "Turns Volumio 4 into a Spotify Connect device using Spotify Soloist. Audio goes through pcm.volumio via an in-tree Pulse shim (0.2.13), with no PulseAudio or PipeWire. Requires your own Soloist token from the Spotify for Developers dashboard. Unofficial and not affiliated with Spotify AB. The Soloist binary is downloaded from Spotify at install time and is not bundled.",
     "icon": "fa-spotify",
-    "changelog": "0.9.14: The token window has a Help button with each step to get the token. The window that says Soloist is ready shows where to choose this device in Spotify.",
+    "changelog": "0.9.15: An update no longer turns this plugin on when it was off, which turned off the Spotify plugin in use.",
     "architectures": [
       "armhf",
       "amd64"

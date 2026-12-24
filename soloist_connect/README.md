@@ -1,6 +1,6 @@
 # Spotify Soloist
 
-> **Cutting-edge, version 0.9.14.** The store package stays 0.9.1 until this build is accepted.
+> **Cutting-edge, version 0.9.15.** The store package stays 0.9.1 until this build is accepted.
 > This package tracks the cutting-edge line. An accepted build is published to the Volumio plugin store as a separate process.
 
 Turns a Volumio 4 device into a Spotify Connect endpoint using Spotify Soloist.
@@ -157,7 +157,7 @@ Volumio 4 (Debian Bookworm base) is required.
 ## Things to know
 
 **Updating the plugin restarts Volumio's backend.**
-Volumio does not start a plugin again after updating it, so the installer schedules a restart of the Volumio service eight seconds after an update of an enabled plugin. The web UI reconnects within about half a minute and Spotify Connect comes back on the new version without a toggle or a reboot. A first install does not restart anything.
+Volumio does not start a plugin again after updating it, so the installer schedules a restart of the Volumio service eight seconds after an update of an enabled plugin. The web UI reconnects within about half a minute and Spotify Connect comes back on the new version without a toggle or a reboot. A first install does not restart anything. An update of the plugin while it is off leaves it off.
 
 **Disabling the plugin stops the Soloist daemon.**
 It is then not a Spotify Connect endpoint. Pause and Volumio Stop do not stop the service; that is so resume stays instant.

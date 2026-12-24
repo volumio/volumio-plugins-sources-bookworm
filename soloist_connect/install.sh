@@ -46,18 +46,26 @@ chown -R volumio:volumio "$PLUGIN_DIR"
 # scheduled a few seconds out, as a transient systemd timer outside the
 # backend's own cgroup, so the plugin manager finishes its bookkeeping first.
 # The backend then loads this version and its onStart brings the daemon up.
+#
+# An update of a disabled plugin leaves it enabled: updatePlugin sets the flag
+# whatever it was. At the next start this plugin would come up and turn off the
+# Spotify plugin in use, so it is disabled again in the same way.
 # ---------------------------------------------------------------------------
 PLUGIN_ENABLED=$(node -e '
   try {
     const d = JSON.parse(require("fs").readFileSync("/data/configuration/plugins.json", "utf8"));
     const p = d.music_service && d.music_service.soloist_connect;
-    console.log(p && p.enabled && p.enabled.value === true ? "true" : "false");
-  } catch (e) { console.log("false"); }
+    console.log(p && p.enabled ? p.enabled.value === true : "new");
+  } catch (e) { console.log("new"); }
 ')
 if [ "$PLUGIN_ENABLED" = "true" ]; then
   echo "Update of an enabled plugin: the Volumio backend restarts in 8 seconds so this version starts."
   systemd-run --quiet --on-active=8 --timer-property=AccuracySec=1s \
     --unit="soloist-connect-backend-restart-$$" /bin/systemctl restart volumio.service
+elif [ "$PLUGIN_ENABLED" = "false" ]; then
+  echo "Update of a disabled plugin: it stays disabled."
+  systemd-run --quiet --on-active=3 --timer-property=AccuracySec=1s --property=RuntimeMaxSec=30 \
+    --unit="soloist-connect-stay-disabled-$$" /usr/bin/node "$PLUGIN_DIR/stay-disabled.js"
 fi
 
 echo "plugininstallend"
