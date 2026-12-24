@@ -2480,6 +2480,11 @@ async function main() {
     check('start without a token opens the window', modals().length === 1 && !!field(first));
     check('window opens the Spotify page',
       first.steps[0].button.url === 'https://developer.spotify.com/dashboard/soloist');
+    const help = first.steps[0].help;
+    check('its help names both buttons to press and how the token starts',
+      help.items.length === 5 && help.items[0].includes(first.steps[0].button.name) &&
+      help.items[2].includes('Spotify Soloist API Key') && help.items[3].includes('spak_') &&
+      !/[{}]/.test(help.title + help.items.join('')));
     check('window has a field and a confirm button that sends it',
       field(first).id === 'api_key' && field(first).error === '' &&
       first.submit.payload.method === 'submitApiKey');
@@ -2515,6 +2520,8 @@ async function main() {
     p.announceIfReady();
     check('the window says once that Soloist is ready, with the device name',
       modals().length === 1 && modals()[0].success === true && /Motivo/.test(modals()[0].message));
+    check('and gives Nova the name to draw in its picture of Spotify',
+      modals()[0].guide.type === 'spotify-connect' && modals()[0].guide.device === p.playerName());
 
     // The name Spotify shows is the player's, and follows a rename.
     reset();
