@@ -1,0 +1,38 @@
+{
+  "name": "monster_eq",
+  "version": "1.0.0",
+  "private": true,
+  "author": "ManuCW",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "devDependencies": {
+    "v-conf": "^1.4.3"
+  },
+  "description": "Graphic equalizer with 15 bands, presets, and a page with sliders for phone and computer that change the sound while the music plays.",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "audio_interface",
+    "prettyName": "Monster EQ",
+    "details": "Graphic equalizer with 15 bands, presets, and a page with sliders for phone and computer that change the sound while the music plays.",
+    "icon": "fa-sliders",
+    "changelog": "1.0.0 - First release.",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "has_alsa_contribution": true,
+    "function": "dsp"
+  }
+}

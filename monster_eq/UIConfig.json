@@ -1,0 +1,32 @@
+{
+  "page": { "label": "TRANSLATE.PLUGIN_NAME" },
+  "sections": [
+    {
+      "id": "section_page",
+      "element": "section",
+      "label": "TRANSLATE.PAGE",
+      "icon": "fa-sliders",
+      "content": [
+        {
+          "id": "open_page",
+          "element": "button",
+          "label": "TRANSLATE.OPEN_PAGE",
+          "description": "TRANSLATE.OPEN_PAGE_DOC",
+          "onClick": { "type": "openUrl", "url": "" }
+        }
+      ]
+    },
+    {
+      "id": "section_settings",
+      "element": "section",
+      "label": "TRANSLATE.SETTINGS",
+      "icon": "fa-cog",
+      "onSave": { "type": "controller", "endpoint": "audio_interface/monster_eq", "method": "saveSettings" },
+      "saveButton": { "label": "TRANSLATE.SAVE", "data": ["enabled", "preset"] },
+      "content": [
+        { "id": "enabled", "element": "switch", "label": "TRANSLATE.ENABLED", "doc": "TRANSLATE.ENABLED_DOC", "value": true },
+        { "id": "preset", "element": "select", "label": "TRANSLATE.PRESET", "doc": "TRANSLATE.PRESET_DOC", "value": { "value": "flat", "label": "" }, "options": [] }
+      ]
+    }
+  ]
+}
