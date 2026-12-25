@@ -1,0 +1,53 @@
+:root { color-scheme: dark; --bg: #181422; --card: #282438; --field: #342f4a; --dim: #aaa0c8; --orange: #ff8228; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: #fff; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+[hidden] { display: none !important; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { margin: 0; font-size: 22px; }
+p { margin: 0; }
+#status, #headroom { color: var(--dim); font-size: 14px; }
+#headroom { min-height: 1.4em; }
+button { border: 0; border-radius: 18px; padding: 10px 16px; font: inherit; font-size: 15px; color: #fff; background: var(--field); cursor: pointer; }
+button.main { background: var(--orange); color: #181422; font-weight: 600; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#enabled { appearance: none; width: 56px; height: 32px; margin: 0; border-radius: 16px; background: #5a5478; position: relative; cursor: pointer; transition: background .15s; }
+#enabled::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
+#enabled:checked { background: var(--orange); }
+#enabled:checked::after { left: 28px; }
+#presets { display: flex; flex-wrap: wrap; gap: 8px; }
+#presets button { padding: 8px 14px; font-size: 14px; }
+#presets .mine { background: #2c2236; box-shadow: inset 0 0 0 1.5px #ff963c; }
+#presets [aria-pressed=true] { background: var(--orange); color: #181422; font-weight: 600; }
+.card { background: var(--card); border-radius: 18px; padding: 14px; }
+#curve { display: block; width: 100%; height: 150px; border-radius: 10px; background: #201c2e; margin-bottom: 14px; }
+#bands { display: grid; grid-template-columns: repeat(15, 1fr); }
+.band { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
+.band output { font-variant-numeric: tabular-nums; }
+.band span { color: var(--dim); }
+.band input { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 100%; max-width: 44px; height: 240px; margin: 0; background: none; cursor: pointer; touch-action: none; }
+.band input::-webkit-slider-runnable-track { width: 6px; border-radius: 3px; background: linear-gradient(to top, #5a5478 49.4%, #aaa0c8 49.4% 50.6%, #5a5478 50.6%); }
+.band input::-moz-range-track { width: 6px; border-radius: 3px; background: #5a5478; }
+.band input::-webkit-slider-thumb { appearance: none; width: 26px; height: 18px; margin-left: -10px; border-radius: 9px; background: var(--c); border: 2px solid #fff; }
+.band input::-moz-range-thumb { width: 22px; height: 14px; border-radius: 9px; background: var(--c); border: 2px solid #fff; }
+.off .card { opacity: .5; }
+footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+#offline { position: fixed; inset: auto 0 0; padding: 12px; text-align: center; background: #8c2f2f; }
+dialog { border: 0; border-radius: 18px; padding: 20px; background: var(--card); color: #fff; width: min(340px, 90vw); }
+dialog::backdrop { background: #000a; }
+dialog form { display: grid; gap: 12px; }
+dialog form div { display: flex; justify-content: flex-end; gap: 10px; }
+dialog input { font: inherit; padding: 10px; border: 0; border-radius: 10px; background: var(--field); color: #fff; }
+/* Phones held upright: the sliders lie down, one per row, wide enough for a finger. */
+@media (max-width: 600px) {
+  #bands { grid-template-columns: 1fr; gap: 4px; }
+  .band { display: grid; grid-template-columns: 44px 1fr 44px; font-size: 14px; min-height: 40px; }
+  .band span { order: -1; }
+  .band output { order: 1; text-align: right; }
+  .band input { writing-mode: horizontal-tb; direction: ltr; max-width: none; height: 40px; touch-action: pan-y; }
+  .band input::-webkit-slider-runnable-track { width: auto; height: 6px; background: linear-gradient(to right, #5a5478 49.7%, #aaa0c8 49.7% 50.3%, #5a5478 50.3%); }
+  .band input::-moz-range-track { width: 100%; height: 6px; }
+  .band input::-webkit-slider-thumb { width: 24px; height: 24px; margin: -9px 0 0; border-radius: 50%; }
+  .band input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; }
+  footer button { flex: 1; }
+}

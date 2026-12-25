@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181422">
+<title>Monster EQ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main hidden>
+  <header>
+    <div>
+      <h1>Monster EQ</h1>
+      <p id="status" role="status"></p>
+    </div>
+    <input type="checkbox" role="switch" id="enabled">
+  </header>
+  <section id="presets"></section>
+  <section class="card">
+    <canvas id="curve" aria-hidden="true"></canvas>
+    <div id="bands"></div>
+  </section>
+  <p id="headroom"></p>
+  <footer>
+    <button id="reset"></button>
+    <button id="delete" hidden></button>
+    <button id="save" class="main"></button>
+  </footer>
+</main>
+<p id="offline" role="alert" hidden></p>
+<dialog id="save-dialog">
+  <form method="dialog">
+    <label for="name"></label>
+    <input id="name" maxlength="30" autocomplete="off" required>
+    <div><button type="button" class="cancel"></button><button class="main"></button></div>
+  </form>
+</dialog>
+<dialog id="delete-dialog">
+  <form method="dialog">
+    <p></p>
+    <div><button type="button" class="cancel"></button><button class="main"></button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

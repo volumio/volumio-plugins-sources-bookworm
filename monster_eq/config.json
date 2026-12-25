@@ -1,0 +1,6 @@
+{
+  "enabled": { "type": "boolean", "value": true },
+  "preset": { "type": "string", "value": "flat" },
+  "gains": { "type": "string", "value": "[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]" },
+  "presets": { "type": "string", "value": "{}" }
+}
