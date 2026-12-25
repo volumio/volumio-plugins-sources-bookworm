@@ -1,0 +1,17 @@
+{
+  "page": { "label": "TRANSLATE.PLUGIN_NAME" },
+  "sections": [
+    {
+      "id": "section_settings",
+      "element": "section",
+      "label": "TRANSLATE.SETTINGS",
+      "icon": "fa-podcast",
+      "onSave": { "type": "controller", "endpoint": "music_service/monster_radio", "method": "saveSettings" },
+      "saveButton": { "label": "TRANSLATE.SAVE", "data": ["max_results", "hires_only"] },
+      "content": [
+        { "id": "max_results", "type": "number", "element": "input", "label": "TRANSLATE.MAX_RESULTS", "doc": "TRANSLATE.MAX_RESULTS_DOC", "value": 100 },
+        { "id": "hires_only", "element": "switch", "label": "TRANSLATE.HIRES_ONLY", "doc": "TRANSLATE.HIRES_ONLY_DOC", "value": false }
+      ]
+    }
+  ]
+}

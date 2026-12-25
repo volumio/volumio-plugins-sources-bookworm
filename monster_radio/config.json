@@ -1,0 +1,4 @@
+{
+  "max_results": { "type": "number", "value": 100 },
+  "hires_only": { "type": "boolean", "value": false }
+}
