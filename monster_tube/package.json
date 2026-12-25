@@ -1,0 +1,31 @@
+{
+  "name": "monster_tube",
+  "version": "2.0.1",
+  "main": "index.js",
+  "author": "ManuCW",
+  "scripts": {},
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "engines": {
+    "node": ">=14",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "description": "Search and play YouTube and Internet Archive from Volumio's search. Internet Archive albums are listed with FLAC first (or MP3, your choice) and stream through a fast local buffer.",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "music_service",
+    "prettyName": "Monster Tube",
+    "details": "Search and play YouTube and Internet Archive from Volumio's search. Internet Archive albums are listed with FLAC first (or MP3, your choice) and stream through a fast local buffer.",
+    "icon": "fa-youtube-play",
+    "changelog": "2.0.1 - Stopping the plugin also stops a search or download in progress; white icon in Browse. 2.0.0 - Monster Tube for Volumio 4: YouTube, YouTube Music albums, Internet Archive with FLAC first or MP3, fast buffer. Follows Monster Tube 1.3.4.",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "monster-tube"
+  }
+}
