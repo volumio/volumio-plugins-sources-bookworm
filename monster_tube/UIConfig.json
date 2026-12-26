@@ -91,6 +91,78 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "section_ytdlp",
+      "element": "section",
+      "label": "TRANSLATE.YTDLP_SECTION",
+      "icon": "fa-refresh",
+      "description": "",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "music_service/monster_tube",
+        "method": "saveUpdateSettings"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "ytdlp_auto_update"
+        ]
+      },
+      "content": [
+        {
+          "id": "ytdlp_auto_update",
+          "element": "switch",
+          "label": "TRANSLATE.YTDLP_AUTO",
+          "doc": "TRANSLATE.YTDLP_AUTO_DOC",
+          "value": true
+        },
+        {
+          "id": "ytdlp_update_now",
+          "element": "button",
+          "label": "TRANSLATE.YTDLP_NOW",
+          "doc": "TRANSLATE.YTDLP_NOW_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "music_service/monster_tube",
+            "method": "updateYtdlpNow",
+            "data": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_cookies",
+      "element": "section",
+      "label": "TRANSLATE.COOKIES_SECTION",
+      "icon": "fa-key",
+      "description": "",
+      "content": [
+        {
+          "id": "cookies_import",
+          "element": "button",
+          "label": "TRANSLATE.COOKIES_IMPORT",
+          "doc": "TRANSLATE.COOKIES_IMPORT_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "music_service/monster_tube",
+            "method": "importCookies",
+            "data": []
+          }
+        },
+        {
+          "id": "cookies_remove",
+          "element": "button",
+          "label": "TRANSLATE.COOKIES_REMOVE",
+          "doc": "TRANSLATE.COOKIES_REMOVE_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "music_service/monster_tube",
+            "method": "removeCookies",
+            "data": []
+          }
+        }
+      ]
     }
   ]
 }

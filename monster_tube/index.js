@@ -36,6 +36,16 @@ const REQUEST_TIMEOUT_MS = 15000;  // every network request has a time limit
 const CHUNK = 1024 * 1024;         // buffer: 1 MB pieces
 const WORKERS = 6;                 // buffer: parallel connections to archive.org
 const CACHE_MAX_BYTES = 700 * 1024 * 1024;
+const BUFFER_PORT = 10026;         // fixed, so that tracks left in the queue still play after a restart
+const YT_URL_MAX_AGE_MS = 4 * 3600 * 1000; // YouTube stream addresses expire after about 6 hours
+const IA_DOWNLOAD = 'https://archive.org/download/';
+const YTDLP_RELEASES = 'https://github.com/yt-dlp/yt-dlp/releases';
+const SHARE = '/data/INTERNAL';     // the "Internal Storage" folder that Volumio shares on the network
+const YTDLP_FIRST_CHECK_MS = 20 * 1000;
+const YTDLP_CHECK_EVERY_MS = 24 * 3600 * 1000;
+const YT_BLOCK_PAUSE_MS = 15 * 60 * 1000; // YouTube asked to stop: no requests for a while
+const KNOWN_VIDEOS = 1000;                // titles kept on disk
+const YTDLP_RETRY_AFTER_MS = 3600 * 1000; // after a failed track: at most one check an hour
 
 // YouTube audio formats: 140 = AAC 128 kbps (plays everywhere), 251 = Opus ~160 kbps
 const YT_FORMATS = {
@@ -159,6 +169,80 @@ function postJson(url, data, headers) {
   return defer.promise;
 }
 
+// GET to a file or, without a file, to a string; follows redirects (native promise)
+function download(url, file, hops) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'MonsterTube-Volumio' }, timeout: 30000 }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && (hops || 0) < 5) {
+        res.resume();
+        const next = new URL(res.headers.location, url);
+        if (next.protocol !== 'https:') { reject(new Error('redirect without https')); return; }
+        download(next.toString(), file, (hops || 0) + 1).then(resolve, reject);
+        return;
+      }
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+      const parts = [];
+      const out = file ? fs.createWriteStream(file) : null;
+      res.on('error', reject);
+      res.on('aborted', () => reject(new Error('download interrupted')));
+      if (out) {
+        out.on('error', reject);
+        out.on('finish', () => resolve(file));
+        res.pipe(out);
+      } else {
+        res.on('data', (c) => parts.push(c));
+        res.on('end', () => resolve(Buffer.concat(parts).toString('utf8')));
+      }
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
+// Version of the latest yt-dlp release, from the redirect of releases/latest
+function latestYtdlp() {
+  return new Promise((resolve, reject) => {
+    const req = https.request(YTDLP_RELEASES + '/latest', { method: 'HEAD', headers: { 'User-Agent': 'MonsterTube-Volumio' }, timeout: REQUEST_TIMEOUT_MS }, (res) => {
+      res.resume();
+      const m = /\/releases\/tag\/(\d{4}\.\d{2}\.\d{2}(?:\.\d+)?)$/.exec(res.headers.location || '');
+      if (m) resolve(m[1]); else reject(new Error('latest version not found (HTTP ' + res.statusCode + ')'));
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+function runFile(file, args, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    execFile(file, args, { timeout: timeoutMs }, (err, stdout, stderr) => {
+      if (err) reject(new Error(String(stderr || err.message).trim().split('\n').pop())); else resolve(String(stdout).trim());
+    });
+  });
+}
+
+// YouTube lines of a cookies.txt (Netscape format), or '' when they hold no login
+function youtubeCookies(text) {
+  const names = {};
+  const lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => {
+    const f = l.split('\t');
+    if (f.length !== 7 || !/^(#HttpOnly_)?\.?([\w-]+\.)*youtube\.com$/.test(f[0])) return false;
+    names[f[5]] = !!f[6];
+    return true;
+  });
+  const login = names.LOGIN_INFO && (names.SAPISID || names['__Secure-1PAPISID'] || names['__Secure-3PAPISID']);
+  return login ? ['# Netscape HTTP Cookie File'].concat(lines, '').join('\n') : '';
+}
+
+function isNewer(a, b) {
+  const x = String(a).split('.').map(Number);
+  const y = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- the plugin
 
 module.exports = class MonsterTube {
@@ -167,13 +251,23 @@ module.exports = class MonsterTube {
     this.commandRouter = context.coreCommand;
     this.logger = context.logger;
     this.ytdlp = path.join(__dirname, 'bin', 'yt-dlp');
+    this.node = path.join(__dirname, 'bin', 'node'); // newer than Volumio's: yt-dlp needs it for YouTube's JavaScript
+    this.share = SHARE;
+    this.cookies = null;    // path of the YouTube cookies, in the plugin's configuration folder
     this.cache = {};        // video id -> { title, artist, album, albumart, duration }
     this.albumCache = {};   // YouTube Music album id -> album
     this.iaCache = {};      // Internet Archive id + quality -> tracks
     this.searchCache = {};
     this.buffer = null;     // local buffer for Internet Archive
     this.children = new Set(); // yt-dlp processes still running
-    this.stopped = false;
+    this.run = 0;              // changes at every stop: long jobs of an earlier run end
+    this.updateTimer = null;
+    this.updating = null;      // yt-dlp update in progress
+    this.lastUpdateCheck = 0;
+    this.ytTurn = libQ.resolve(); // yt-dlp asks YouTube for one track at a time
+    this.ytBlockedUntil = 0;
+    this.lastToast = { text: '', t: 0 };
+    this.known = {};           // like cache, kept on disk: tracks played or queued
     this.strings = {};
   }
 
@@ -186,26 +280,60 @@ module.exports = class MonsterTube {
   onVolumioStart() {
     this.config = new VConf();
     this.config.loadFile(this.commandRouter.pluginManager.getConfigurationFile(this.context, 'config.json'));
+    const folder = path.dirname(this.commandRouter.pluginManager.getConfigurationFile(this.context, 'config.json'));
+    this.knownFile = path.join(folder, 'videos.json');
+    this.cookies = path.join(folder, 'youtube-cookies.txt');
+    try { this.known = JSON.parse(fs.readFileSync(this.knownFile, 'utf8')) || {}; } catch (e) { this.known = {}; }
     return libQ.resolve();
   }
 
   onStart() {
-    this.stopped = false;
     this.strings = this.loadStrings();
     this.commandRouter.volumioAddToBrowseSources(this.browseSource());
-    this.buffer = new IaBuffer(this.logger);
-    this.buffer.start();
+    this.startBuffer();
+    this.scheduleUpdate(YTDLP_FIRST_CHECK_MS);
     return libQ.resolve();
   }
 
   onStop() {
-    this.stopped = true;
+    this.run++;
+    this.ytTurn = libQ.resolve();
+    clearTimeout(this.knownTimer);
+    if (this.knownFile && Object.keys(this.known).length) fs.writeFile(this.knownFile, JSON.stringify(this.known), () => {});
+    clearTimeout(this.updateTimer);
+    this.updateTimer = null;
     this.children.forEach((child) => child.kill('SIGKILL'));
     this.children.clear();
     this.commandRouter.volumioRemoveToBrowseSources(this.browseSource().name);
     if (this.buffer) { this.buffer.stop(); this.buffer = null; }
     this.searchCache = {};
     return libQ.resolve();
+  }
+
+  startBuffer() {
+    this.buffer = new IaBuffer(this.logger, (key, wanted) => this.resolveKey(key, wanted), (e) => this.playError(e), () => this.bufferOn());
+    this.buffer.start();
+  }
+
+  // Volumio stops a plugin to update it and does not start it again until the next
+  // restart, but still asks it for tracks: the local server comes back when it is needed.
+  serverReady() {
+    if (!this.buffer) this.startBuffer();
+    const defer = libQ.defer();
+    this.buffer.whenReady((ok) => defer.resolve(ok));
+    return defer.promise;
+  }
+
+  bufferReady() { return this.bufferOn() ? this.serverReady() : libQ.resolve(false); }
+
+  playError(e) {
+    const why = String((e && e.message) || e).replace(/^ERROR:\s*/, '').slice(0, 160);
+    const text = e && e.blocked ? this.t(e.withCookies ? 'YT_COOKIES_REFUSED' : 'YT_BLOCKED').replace('{m}', Math.max(1, Math.ceil((this.ytBlockedUntil - Date.now()) / 60000)))
+      : this.t('PLAY_ERROR') + ' (' + why + ')';
+    // a whole queue can fail at once: say it once
+    if (text === this.lastToast.text && Date.now() - this.lastToast.t < 20000) return;
+    this.lastToast = { text, t: Date.now() };
+    this.commandRouter.pushToastMessage('error', 'Monster Tube', text);
   }
 
   browseSource() {
@@ -256,7 +384,13 @@ module.exports = class MonsterTube {
       c[2].value = this.iaEnabled();
       pick(c[3], this.iaPreferMp3() ? 'mp3' : 'flac');
       c[4].value = this.bufferOn();
-      defer.resolve(uiconf);
+      uiconf.sections[2].description = this.t(!this.hasCookies() ? 'COOKIES_NONE' : this.hasNode() ? 'COOKIES_ON' : 'COOKIES_NO_NODE');
+      const u = uiconf.sections[1];
+      u.content[0].value = this.autoUpdate();
+      this.ytdlpVersion().then((v) => v, () => '?').then((v) => {
+        u.description = this.t('YTDLP_INSTALLED').replace('{v}', v);
+        defer.resolve(uiconf);
+      });
     }).fail((e) => {
       this.logger.error('[' + ID + '] settings page: ' + e);
       defer.reject(e);
@@ -278,12 +412,161 @@ module.exports = class MonsterTube {
     return libQ.resolve();
   }
 
+  saveUpdateSettings(data) {
+    this.config.set('ytdlp_auto_update', !!data.ytdlp_auto_update);
+    this.scheduleUpdate(YTDLP_FIRST_CHECK_MS);
+    this.commandRouter.pushToastMessage('success', 'Monster Tube', this.t('SAVED'));
+    return libQ.resolve();
+  }
+
+  // ------------------------------------------------------------ yt-dlp updates
+  // YouTube changes often and an old yt-dlp stops working. A new release is used only
+  // when its checksum list is signed with yt-dlp's own key (shipped in keys/), the file
+  // matches the list and the new program starts. Otherwise the installed one stays.
+
+  autoUpdate() { const v = this.config.get('ytdlp_auto_update'); return v === undefined || v === null ? true : !!v; }
+
+  scheduleUpdate(delay) {
+    clearTimeout(this.updateTimer);
+    this.updateTimer = null;
+    if (!this.autoUpdate()) return;
+    this.updateTimer = setTimeout(() => {
+      this.updateYtdlp().then((r) => {
+        if (r.updated) this.logger.info('[' + ID + '] yt-dlp updated to ' + r.version);
+      }, (e) => this.logger.error('[' + ID + '] yt-dlp update: ' + e.message)).then(() => {
+        if (this.updateTimer) this.scheduleUpdate(YTDLP_CHECK_EVERY_MS);
+      });
+    }, delay);
+  }
+
+  ytdlpVersion() { return runFile(this.ytdlp, ['--version'], 30000); }
+
+  // One update at a time; resolves { updated, version }
+  updateYtdlp() {
+    if (!this.updating) {
+      this.lastUpdateCheck = Date.now();
+      const done = () => { this.updating = null; };
+      this.updating = this.installLatestYtdlp();
+      this.updating.then(done, done);
+    }
+    return this.updating;
+  }
+
+  async installLatestYtdlp() {
+    const latest = await latestYtdlp();
+    const current = await this.ytdlpVersion().catch(() => '');
+    if (current && !isNewer(latest, current)) return { updated: false, version: current };
+    const bin = path.dirname(this.ytdlp);
+    fs.mkdirSync(bin, { recursive: true });
+    const dir = fs.mkdtempSync(path.join(bin, 'update-'));
+    try {
+      const base = YTDLP_RELEASES + '/download/' + latest + '/';
+      const sums = await download(base + 'SHA2-256SUMS', path.join(dir, 'SUMS'));
+      const sig = await download(base + 'SHA2-256SUMS.sig', path.join(dir, 'SUMS.sig'));
+      await runFile('gpgv', ['--keyring', path.join(__dirname, 'keys', 'yt-dlp.gpg'), sig, sums], 30000);
+      const line = fs.readFileSync(sums, 'utf8').split('\n').map((l) => l.trim().split(/\s+\*?/)).filter((l) => l[1] === 'yt-dlp')[0];
+      if (!line) throw new Error('no checksum for yt-dlp');
+      const file = await download(base + 'yt-dlp', path.join(dir, 'yt-dlp'));
+      const digest = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+      if (digest !== line[0]) throw new Error('wrong checksum');
+      fs.chmodSync(file, 0o755);
+      const version = await runFile(file, ['--version'], 60000);
+      if (current && !isNewer(version, current)) throw new Error('unexpected version ' + version);
+      fs.renameSync(file, this.ytdlp);
+      return { updated: true, version };
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // Button in the settings page
+  updateYtdlpNow() {
+    const toast = (type, text) => this.commandRouter.pushToastMessage(type, 'Monster Tube', text);
+    toast('info', this.t('YTDLP_CHECKING'));
+    const defer = libQ.defer();
+    this.updateYtdlp().then((r) => {
+      toast('success', this.t(r.updated ? 'YTDLP_UPDATED' : 'YTDLP_CURRENT').replace('{v}', r.version));
+      defer.resolve();
+    }, (e) => {
+      this.logger.error('[' + ID + '] yt-dlp update: ' + e.message);
+      toast('error', this.t('YTDLP_FAILED') + ' (' + e.message + ')');
+      defer.resolve();
+    });
+    return defer.promise;
+  }
+
+  // ------------------------------------------------------------ YouTube cookies (optional)
+  // They are worth a password: they stay in a file only the volumio user can read, are
+  // given to yt-dlp alone and never written to the log. They arrive through the shared
+  // folder and not through the settings page, because Volumio logs what a page sends.
+
+  hasNode() { return fs.existsSync(this.node); }
+  hasCookies() { return !!this.cookies && fs.existsSync(this.cookies); }
+
+  writeCookies(file, text) {
+    fs.rmSync(file, { force: true });
+    fs.writeFileSync(file, text, { mode: 0o600 });
+  }
+
+  // Button: takes the newest cookies*.txt from the shared folder and deletes it there
+  importCookies() {
+    const toast = (type, key) => this.commandRouter.pushToastMessage(type, 'Monster Tube', this.t(key));
+    try {
+      const files = fs.readdirSync(this.share).filter((n) => /cookie.*\.txt$/i.test(n)).map((n) => path.join(this.share, n))
+        .map((f) => ({ f, s: fs.lstatSync(f) })).filter((x) => x.s.isFile() && x.s.size < 1024 * 1024)
+        .sort((a, b) => b.s.mtimeMs - a.s.mtimeMs);
+      if (!files.length) { toast('error', 'COOKIES_NOT_FOUND'); return libQ.resolve(); }
+      const text = youtubeCookies(fs.readFileSync(files[0].f, 'utf8'));
+      if (!text) { toast('error', 'COOKIES_NO_LOGIN'); return libQ.resolve(); }
+      this.writeCookies(this.cookies, text);
+      this.ytBlockedUntil = 0;
+      this.logger.info('[' + ID + '] YouTube cookies imported');
+      let left = false;
+      try { fs.unlinkSync(files[0].f); } catch (e) { left = true; }
+      if (left) toast('warning', 'COOKIES_LEFT');
+      else toast(this.hasNode() ? 'success' : 'warning', this.hasNode() ? 'COOKIES_IMPORTED' : 'COOKIES_NO_NODE');
+    } catch (e) {
+      this.logger.error('[' + ID + '] cookies: ' + e.message);
+      toast('error', 'COOKIES_FAILED');
+    }
+    return libQ.resolve();
+  }
+
+  // Button
+  removeCookies() {
+    if (this.cookies) fs.rmSync(this.cookies, { force: true });
+    this.ytBlockedUntil = 0;
+    this.commandRouter.pushToastMessage('success', 'Monster Tube', this.t('COOKIES_REMOVED'));
+    return libQ.resolve();
+  }
+
+  // yt-dlp rewrites the cookies when YouTube renews them: it works on a copy, which
+  // becomes the new file only if it is whole and the user has not changed the cookies.
+  runWithCookies(args, timeoutMs) {
+    if (!this.hasCookies()) return this.runYtdlp(args, timeoutMs);
+    const copy = this.cookies + '.run';
+    const before = fs.readFileSync(this.cookies, 'utf8');
+    this.writeCookies(copy, before);
+    const keep = () => {
+      try {
+        const after = youtubeCookies(fs.readFileSync(copy, 'utf8'));
+        if (after && this.hasCookies() && fs.readFileSync(this.cookies, 'utf8') === before) {
+          this.writeCookies(copy, after);
+          fs.renameSync(copy, this.cookies);
+        }
+      } catch (e) { this.logger.error('[' + ID + '] cookies: ' + e.message); }
+      fs.rmSync(copy, { force: true });
+    };
+    return this.runYtdlp(['--cookies', copy].concat(args), timeoutMs).then((out) => { keep(); return out; }, (e) => { keep(); throw e; });
+  }
+
   // ------------------------------------------------------------ yt-dlp
 
   runYtdlp(args, timeoutMs) {
-    if (this.stopped) return libQ.reject(new Error('plugin stopped'));
     const defer = libQ.defer();
-    const child = execFile(this.ytdlp, args.concat(['--no-warnings']), { maxBuffer: 20 * 1024 * 1024, timeout: timeoutMs || 60000 }, (err, stdout, stderr) => {
+    // 32-bit Node can misread the memory of the device and start with almost none
+    const env = Object.assign({}, process.env, { NODE_OPTIONS: '--max-old-space-size=512' });
+    const child = execFile(this.ytdlp, args.concat(['--no-warnings'], this.hasNode() ? ['--js-runtimes', 'node:' + this.node] : []), { maxBuffer: 20 * 1024 * 1024, timeout: timeoutMs || 60000, env }, (err, stdout, stderr) => {
       if (err) defer.reject(new Error(String(stderr || err.message).trim().split('\n').pop()));
       else defer.resolve(String(stdout));
     });
@@ -390,14 +673,50 @@ module.exports = class MonsterTube {
     });
   }
 
+  // Requests to YouTube for single tracks: one at a time, only if still wanted, and none
+  // for a while after YouTube has said that there are too many
+  askYoutube(args, wanted) {
+    const run = this.run;
+    const blocked = () => { const e = new Error('YouTube: too many requests'); e.blocked = true; e.withCookies = this.hasCookies(); return e; };
+    const turn = this.ytTurn.then(() => {
+      if (run !== this.run || (wanted && !wanted())) { const e = new Error('no longer needed'); e.cancelled = true; throw e; }
+      if (Date.now() < this.ytBlockedUntil) throw blocked();
+      return this.runWithCookies(args, 60000);
+    }).fail((e) => {
+      if (!e.blocked && /not a bot|HTTP Error 429|rate-limited by YouTube/i.test(e.message)) {
+        this.logger.error('[' + ID + '] YouTube refuses requests from this connection: ' + e.message);
+        this.ytBlockedUntil = Date.now() + YT_BLOCK_PAUSE_MS;
+        throw blocked();
+      }
+      throw e;
+    });
+    this.ytTurn = turn.then(() => null, () => null);
+    return turn;
+  }
+
   // Stream address of a YouTube video, in the chosen quality
-  ytStream(id) {
-    return this.runYtdlp([
+  ytStream(id, wanted) {
+    return this.ytStreamOnce(id, wanted).fail((e) => {
+      if (e.blocked || e.cancelled) throw e;
+      this.logger.error('[' + ID + '] yt-dlp on ' + id + ': ' + e.message);
+      if (!this.autoUpdate() || Date.now() - this.lastUpdateCheck < YTDLP_RETRY_AFTER_MS) throw e;
+      // maybe YouTube changed something: try again if there is a newer yt-dlp
+      const defer = libQ.defer();
+      this.updateYtdlp().then((r) => {
+        if (r.updated) this.ytStreamOnce(id, wanted).then((u) => defer.resolve(u), (e2) => defer.reject(e2));
+        else defer.reject(e);
+      }, () => defer.reject(e));
+      return defer.promise;
+    });
+  }
+
+  ytStreamOnce(id, wanted) {
+    return this.askYoutube([
       '-f', YT_FORMATS[this.ytQuality()],
       '--no-playlist',
       '--print', '%(acodec)s|%(abr)s|%(asr)s|%(url)s',
       'https://www.youtube.com/watch?v=' + id
-    ], 45000).then((out) => {
+    ], wanted).then((out) => {
       const parts = (out.trim().split('\n')[0] || '').split('|');
       const url = parts.slice(3).join('|');
       if (!url) throw new Error('no audio stream');
@@ -405,26 +724,45 @@ module.exports = class MonsterTube {
     });
   }
 
+  ytMeta(id) {
+    const info = this.cache[id] || this.known[id];
+    if (info && info.title) return libQ.resolve(info);
+    return this.askYoutube(['--skip-download', '-J', 'https://www.youtube.com/watch?v=' + id]).then((out) => {
+      const j = JSON.parse(out);
+      return { title: j.title || id, artist: j.channel || j.uploader || 'YouTube', duration: Math.round(j.duration || 0) };
+    });
+  }
+
+  remember(id, meta) {
+    this.cache[id] = meta;
+    if (this.known[id] && this.known[id].title === meta.title) return;
+    this.known[id] = meta;
+    const ids = Object.keys(this.known);
+    ids.slice(0, Math.max(0, ids.length - KNOWN_VIDEOS)).forEach((k) => delete this.known[k]);
+    clearTimeout(this.knownTimer);
+    this.knownTimer = setTimeout(() => {
+      if (this.knownFile) fs.writeFile(this.knownFile, JSON.stringify(this.known), (e) => { if (e) this.logger.error('[' + ID + '] ' + e.message); });
+    }, 2000);
+  }
+
+  // Volumio asks for every track of a list as soon as one is played. The track gets a
+  // local address, and YouTube is asked only when the player opens it.
   ytTrackFor(id) {
-    const info = this.cache[id] || {};
-    const toTrack = (meta) => this.ytStream(id).then((url) => ({
+    return this.ytMeta(id).then((meta) => this.serverReady().then((ok) => {
+      this.remember(id, meta);
+      if (ok) return this.buffer.localUrl('yt/' + id + (this.ytQuality() === 'opus' ? '.webm' : '.m4a'));
+      return this.ytStream(id);
+    }).then((uri) => ({
       service: 'mpd',
       type: 'track',
-      uri: this.bufferOn() && this.buffer && this.buffer.ready() ? this.buffer.register(url, /mime=audio%2Fwebm/.test(url) ? '.webm' : '.m4a') : url,
+      uri,
       name: meta.title,
       title: meta.title,
       artist: meta.artist,
       album: meta.album || 'YouTube',
       albumart: meta.albumart || this.thumb(id),
       duration: meta.duration
-    }));
-    if (info.title) return toTrack(info);
-    return this.runYtdlp(['--skip-download', '-J', 'https://www.youtube.com/watch?v=' + id], 45000).then((out) => {
-      const j = JSON.parse(out);
-      const meta = { title: j.title || id, artist: j.channel || j.uploader || 'YouTube', duration: Math.round(j.duration || 0) };
-      this.cache[id] = meta;
-      return toTrack(meta);
-    });
+    })));
   }
 
   // ------------------------------------------------------------ Internet Archive
@@ -490,7 +828,7 @@ module.exports = class MonsterTube {
           albumart: 'https://archive.org/services/img/' + id,
           duration: parseClock(f.length),
           uri: ROOT + '/iafile/' + id + '/' + encodeURIComponent(f.name),
-          streamUrl: 'https://archive.org/download/' + encodeURIComponent(id) + '/' + String(f.name).split('/').map(encodeURIComponent).join('/')
+          streamUrl: IA_DOWNLOAD + encodeURIComponent(id) + '/' + String(f.name).split('/').map(encodeURIComponent).join('/')
         }));
       const result = { album, tracks };
       this.iaCache[key] = result;
@@ -499,13 +837,11 @@ module.exports = class MonsterTube {
   }
 
   // MPD track for an Internet Archive file: through the local buffer when it is on
-  iaTrackFor(t) {
-    let url = t.streamUrl;
-    if (this.bufferOn() && this.buffer && this.buffer.ready()) url = this.buffer.register(t.streamUrl);
+  iaTrackFor(t, buffered) {
     return {
       service: 'mpd',
       type: 'track',
-      uri: url,
+      uri: buffered ? this.buffer.register('ia/' + t.streamUrl.slice(IA_DOWNLOAD.length), t.streamUrl) : t.streamUrl,
       name: t.title,
       title: t.title,
       artist: t.artist,
@@ -513,6 +849,15 @@ module.exports = class MonsterTube {
       albumart: t.albumart,
       duration: t.duration
     };
+  }
+
+  // Source of a track the local server is asked for: a YouTube one, or one left in the
+  // queue before a restart
+  resolveKey(key, wanted) {
+    const yt = /^yt\/([\w-]+)\.(?:m4a|webm)$/.exec(key);
+    if (yt) return this.ytStream(yt[1], wanted);
+    if (/^ia\/[^/]+\/.+/.test(key)) return libQ.resolve(IA_DOWNLOAD + key.slice(3));
+    return libQ.reject(new Error('unknown track'));
   }
 
   // ------------------------------------------------------------ Browse
@@ -634,7 +979,7 @@ module.exports = class MonsterTube {
       const defer = libQ.defer();
       p.then((v) => defer.resolve(v), (e) => {
         this.logger.error('[' + ID + '] play ' + uri + ': ' + e.message);
-        this.commandRouter.pushToastMessage('error', 'Monster Tube', this.t('PLAY_ERROR'));
+        this.playError(e);
         defer.reject(e);
       });
       return defer.promise;
@@ -644,25 +989,14 @@ module.exports = class MonsterTube {
       return wrap(this.ytTrackFor(m[1]).then((t) => [t]));
     }
     if ((m = uri.match(/^music_service\/monster_tube\/ytalbum\/([\w-]+)$/))) {
-      // Whole album: stream addresses resolved a few at a time
-      return wrap(this.getYtAlbum(m[1]).then((a) => {
-        const ids = a.tracks.map((t) => t.uri.split('/').pop());
-        const out = new Array(ids.length);
-        let next = 0;
-        const worker = () => {
-          if (next >= ids.length) return libQ.resolve();
-          const i = next++;
-          return this.ytTrackFor(ids[i]).then((t) => { out[i] = t; }, () => { out[i] = null; }).then(worker);
-        };
-        return libQ.all([worker(), worker(), worker()]).then(() => out.filter(Boolean));
-      }));
+      return wrap(this.getYtAlbum(m[1]).then((a) => libQ.all(a.tracks.map((t) => this.ytTrackFor(t.uri.split('/').pop())))));
     }
     if ((m = uri.match(/^music_service\/monster_tube\/ia\/([^/]+)$/))) {
-      return wrap(this.getArchiveTracks(m[1]).then((r) => {
-        const tracks = r.tracks.map((t) => this.iaTrackFor(t));
-        if (this.buffer && this.buffer.ready()) this.buffer.warmUp(tracks.map((t) => t.uri));
+      return wrap(this.getArchiveTracks(m[1]).then((r) => this.bufferReady().then((ok) => {
+        const tracks = r.tracks.map((t) => this.iaTrackFor(t, ok));
+        if (ok) this.buffer.follow(tracks.map((t) => t.uri));
         return tracks;
-      }));
+      })));
     }
     if ((m = uri.match(/^music_service\/monster_tube\/iafile\/([^/]+)\/(.+)$/))) {
       const id = m[1];
@@ -673,9 +1007,9 @@ module.exports = class MonsterTube {
           artist: 'Internet Archive',
           album: id,
           albumart: 'https://archive.org/services/img/' + id,
-          streamUrl: 'https://archive.org/download/' + encodeURIComponent(id) + '/' + name.split('/').map(encodeURIComponent).join('/')
+          streamUrl: IA_DOWNLOAD + encodeURIComponent(id) + '/' + name.split('/').map(encodeURIComponent).join('/')
         };
-        return [this.iaTrackFor(t)];
+        return this.bufferReady().then((ok) => [this.iaTrackFor(t, ok)]);
       }));
     }
     return libQ.reject(new Error(ID + ': nothing plays ' + uri));
@@ -687,13 +1021,20 @@ module.exports = class MonsterTube {
 // serves it to MPD on 127.0.0.1 while it arrives (HTTP Range supported).
 
 class IaBuffer {
-  constructor(logger) {
+  constructor(logger, resolveKey, onError, enabled) {
     this.logger = logger;
+    this.resolveKey = resolveKey; // address of a track missing from entries
+    this.onError = onError;
+    this.enabled = enabled;       // off: the player is sent to the source
+    this.after = {};              // album: key -> key of the next track
+    this.pending = {};            // addresses being asked for
     this.dir = path.join(os.tmpdir(), 'monster_tube_buffer');
     this.entries = {};
     this.server = null;
     this.port = 0;
     this.requests = new Set();
+    this.waitingReady = [];
+    this.failedStart = false;
   }
 
   start() {
@@ -702,47 +1043,114 @@ class IaBuffer {
       fs.mkdirSync(this.dir, { recursive: true });
     } catch (e) {
       this.logger.error('[' + ID + '] buffer folder: ' + e.message);
+      this.failedStart = true;
       return;
     }
-    this.server = http.createServer((req, res) => this.serve(req, res));
-    this.server.on('error', (e) => this.logger.error('[' + ID + '] buffer server: ' + e.message));
-    this.server.listen(0, '127.0.0.1', () => { this.port = this.server.address().port; });
+    const server = http.createServer((req, res) => this.serve(req, res));
+    this.server = server;
+    const tell = () => {
+      const w = this.waitingReady;
+      this.waitingReady = [];
+      w.forEach((fn) => fn(this.ready()));
+    };
+    let tries = 0;
+    server.on('error', (e) => {
+      if (this.server !== server) return;
+      if (e.code === 'EADDRINUSE' && tries < 10) {
+        // the port of an earlier run may still be closing; at the end, any free port
+        tries++;
+        setTimeout(() => { if (this.server === server) server.listen(tries < 10 ? BUFFER_PORT : 0, '127.0.0.1'); }, 200);
+        return;
+      }
+      this.logger.error('[' + ID + '] buffer server: ' + e.message);
+      this.failedStart = true;
+      tell();
+    });
+    server.on('listening', () => {
+      if (this.server !== server) { server.close(); return; }
+      this.port = server.address().port;
+      tell();
+    });
+    server.listen(BUFFER_PORT, '127.0.0.1');
+  }
+
+  whenReady(fn) {
+    if (this.ready() || this.failedStart || !this.server) { fn(this.ready()); return; }
+    this.waitingReady.push(fn);
   }
 
   stop() {
-    Object.keys(this.entries).forEach((k) => { this.entries[k].aborted = true; });
+    Object.keys(this.entries).forEach((k) => { this.entries[k].aborted = true; this.notify(this.entries[k]); });
     this.requests.forEach((r) => { try { r.destroy(); } catch (e) { /* already closed */ } });
     this.requests.clear();
-    if (this.server) { this.server.close(); this.server = null; }
+    if (this.server) { 
+      const server = this.server;
+      this.server = null;
+      this.port = 0;
+      server.close();
+      if (server.closeAllConnections) server.closeAllConnections();
+    }
+    this.waitingReady.forEach((fn) => fn(false));
+    this.waitingReady = [];
     this.entries = {};
     try { fs.rmSync(this.dir, { recursive: true, force: true }); } catch (e) { /* nothing to remove */ }
   }
 
   ready() { return !!(this.server && this.port); }
 
-  register(url, ext) {
-    const key = crypto.createHash('sha1').update(url).digest('hex').slice(0, 16) +
-      (ext || (/\.flac/i.test(url) ? '.flac' : /\.ogg/i.test(url) ? '.ogg' : '.mp3'));
-    if (!this.entries[key]) {
-      this.entries[key] = {
-        url, file: path.join(this.dir, key), total: -1, done: 0, started: false, finished: false, failed: false, aborted: false,
-        mime: { flac: 'audio/flac', ogg: 'audio/ogg', mp3: 'audio/mpeg', m4a: 'audio/mp4', webm: 'audio/webm' }[key.split('.').pop()], waiters: [], used: Date.now()
-      };
-    }
-    return 'http://127.0.0.1:' + this.port + '/b/' + key;
+  // key: 'yt/<video id>.<ext>' or 'ia/<item>/<file>', each part already encoded
+  register(key, url) {
+    const old = this.entries[key];
+    if (old && !old.failed && !old.aborted && (old.finished || !this.expired(old))) return this.localUrl(key);
+    const webm = /mime=audio%2Fwebm/.test(url);
+    const ext = webm ? 'webm' : (/\.(flac|ogg|mp3|m4a|webm)$/i.exec(key) || ['', 'mp3'])[1].toLowerCase();
+    this.entries[key] = {
+      key, url, born: Date.now(), file: path.join(this.dir, crypto.createHash('sha1').update(key + Date.now()).digest('hex').slice(0, 16)),
+      total: -1, done: 0, started: false, finished: false, failed: false, aborted: false,
+      mime: { flac: 'audio/flac', ogg: 'audio/ogg', mp3: 'audio/mpeg', m4a: 'audio/mp4', webm: 'audio/webm' }[ext], waiters: []
+    };
+    return this.localUrl(key);
   }
 
-  // Album: download the tracks one after another, so the next one is ready in time
-  warmUp(localUrls) {
-    const keys = localUrls.map((u) => u.split('/').pop()).filter((k) => this.entries[k]);
-    const step = (i) => {
-      if (i >= keys.length || !this.server) return;
-      const e = this.entries[keys[i]];
-      if (!e) return;
-      this.ensure(e);
-      this.waitFor(e, () => e.finished || e.failed || e.aborted, () => step(i + 1));
-    };
-    step(0);
+  localUrl(key) { return 'http://127.0.0.1:' + this.port + '/b/' + key; }
+
+  expired(e) { return !e.started && /^yt\//.test(e.key) && Date.now() - e.born > YT_URL_MAX_AGE_MS; }
+
+  // The entry of a key, asking for its address again when it is missing, failed or expired
+  // (once, even if the player asks more than once)
+  entryFor(key, client) {
+    const e = this.entries[key];
+    if (e && !e.failed && !e.aborted && !this.expired(e)) return Promise.resolve(e);
+    if (this.pending[key]) { this.pending[key].clients.push(client); return this.pending[key].promise; }
+    const p = { clients: [client] };
+    this.pending[key] = p;
+    p.promise = new Promise((resolve, reject) => {
+      this.resolveKey(key, () => p.clients.some((c) => !c.gone)).then((url) => {
+        this.register(key, url);
+        resolve(this.entries[key]);
+      }, reject);
+    });
+    const done = () => { if (this.pending[key] === p) delete this.pending[key]; };
+    p.promise.then(done, done);
+    return p.promise;
+  }
+
+  // Album: when a track has arrived, the one after it is downloaded too, so it is ready
+  // in time. Only that one: an item of Internet Archive can hold hundreds of tracks.
+  follow(localUrls) {
+    this.after = {};
+    const keys = localUrls.map((u) => u.split('/b/')[1]);
+    keys.forEach((k, i) => { if (keys[i + 1]) this.after[k] = keys[i + 1]; });
+  }
+
+  prepareNext(e) {
+    const key = this.after[e.key];
+    if (!key || e.leads) return;
+    e.leads = true;
+    this.waitFor(e, () => e.finished || e.failed || e.aborted, () => {
+      const n = this.entries[key];
+      if (e.finished && n && !n.failed && this.after[e.key] === key) this.ensure(n);
+    });
   }
 
   notify(e) {
@@ -758,18 +1166,23 @@ class IaBuffer {
 
   trimCache() {
     try {
+      const owner = {};
+      Object.keys(this.entries).forEach((k) => { owner[path.basename(this.entries[k].file)] = k; });
+      const disk = fs.statfsSync ? fs.statfsSync(this.dir) : null;
       const files = fs.readdirSync(this.dir).map((f) => {
         const p = path.join(this.dir, f);
         return { f, p, st: fs.statSync(p) };
       }).sort((a, b) => a.st.mtimeMs - b.st.mtimeMs);
       let size = files.reduce((s, x) => s + x.st.size, 0);
+      // the folder is often in memory: never take more than half of what is free
+      const limit = disk ? Math.min(CACHE_MAX_BYTES, (size + disk.bavail * disk.bsize) / 2) : CACHE_MAX_BYTES;
       for (const x of files) {
-        if (size <= CACHE_MAX_BYTES) break;
-        const e = this.entries[x.f];
+        if (size <= limit) break;
+        const e = this.entries[owner[x.f]];
         if (e && !e.finished) continue;
         fs.unlinkSync(x.p);
         size -= x.st.size;
-        delete this.entries[x.f];
+        if (owner[x.f]) delete this.entries[owner[x.f]];
       }
     } catch (err) {
       this.logger.error('[' + ID + '] buffer cleanup: ' + err.message);
@@ -800,7 +1213,10 @@ class IaBuffer {
     e.started = true;
     this.trimCache();
     this.download(e).catch((err) => {
-      this.logger.error('[' + ID + '] buffer download: ' + err.message);
+      if (!e.aborted) {
+        this.logger.error('[' + ID + '] buffer download ' + e.key + ': ' + err.message);
+        if (e.done) this.onError(err);
+      }
       e.failed = true;
       this.notify(e);
     });
@@ -813,6 +1229,9 @@ class IaBuffer {
     const finalUrl = head.finalUrl || e.url;
     const total = parseInt(head.headers['content-length'], 10);
     const ranges = /bytes/i.test(head.headers['accept-ranges'] || '');
+    // the folder is often in memory: a file that is too big for it goes straight to the player
+    const disk = fs.statfsSync ? fs.statfsSync(this.dir) : null;
+    if (disk && total > disk.bavail * disk.bsize / 2) throw new Error('file too big for the buffer');
     fs.writeFileSync(e.file, Buffer.alloc(0));
     if (!(total > CHUNK && ranges)) {
       await this.single(e, finalUrl);
@@ -828,23 +1247,32 @@ class IaBuffer {
     const piece = async (i) => {
       const from = i * CHUNK;
       const to = Math.min(total, from + CHUNK) - 1;
+      let last = null;
       for (let attempt = 0; attempt < 4; attempt++) {
         if (e.aborted) throw new Error('stopped');
+        if (e.failed) throw new Error('another piece failed');
         try {
           const res = await this.request(finalUrl, { headers: { 'User-Agent': 'MonsterTube-Volumio', Range: 'bytes=' + from + '-' + to } });
           if (res.statusCode !== 206) { res.resume(); throw new Error('HTTP ' + res.statusCode); }
           let pos = from;
           await new Promise((resolve, reject) => {
-            res.on('data', (c) => { fs.writeSync(fd, c, 0, c.length, pos); pos += c.length; });
+            res.on('data', (c) => {
+              // an error here (disk full, stopped) must not reach Volumio's process
+              if (e.aborted || e.failed) { res.destroy(new Error('stopped')); return; }
+              try { fs.writeSync(fd, c, 0, c.length, pos); } catch (err) { reject(err); res.destroy(); return; }
+              pos += c.length;
+            });
+            res.on('aborted', () => reject(new Error('interrupted')));
             res.on('end', resolve);
             res.on('error', reject);
           });
           if (pos === to + 1) return;
         } catch (err) {
+          last = err;
           await new Promise((r) => setTimeout(r, 500));
         }
       }
-      throw new Error('piece ' + i + ' failed');
+      throw new Error('piece ' + i + ' failed' + (last ? ': ' + last.message : ''));
     };
     const worker = async () => {
       while (next < count) {
@@ -859,7 +1287,10 @@ class IaBuffer {
       }
     };
     try {
-      await Promise.all(Array.from({ length: WORKERS }, worker));
+      // every worker ends before the file is closed
+      const results = await Promise.all(Array.from({ length: WORKERS }, () => worker().catch((err) => { e.failed = true; return err; })));
+      const bad = results.filter(Boolean)[0];
+      if (bad) throw bad;
     } finally {
       fs.closeSync(fd);
     }
@@ -871,6 +1302,8 @@ class IaBuffer {
     e.total = parseInt(res.headers['content-length'], 10) || -1;
     const out = fs.createWriteStream(e.file);
     await new Promise((resolve, reject) => {
+      out.on('error', reject);
+      res.on('aborted', () => reject(new Error('interrupted')));
       res.on('data', (c) => {
         if (e.aborted) { res.destroy(); reject(new Error('stopped')); return; }
         out.write(c);
@@ -887,13 +1320,32 @@ class IaBuffer {
   }
 
   serve(req, res) {
-    const m = String(req.url || '').match(/^\/b\/([0-9a-f]{16}\.(?:flac|mp3|ogg|m4a|webm))$/);
-    const e = m && this.entries[m[1]];
-    if (!e) { res.writeHead(404); res.end(); return; }
-    e.used = Date.now();
+    const m = String(req.url || '').match(/^\/b\/((?:yt|ia)\/[^?#]+)$/);
+    if (!m) { res.writeHead(404); res.end(); return; }
+    const client = { gone: false };
+    res.on('close', () => { client.gone = true; });
+    this.entryFor(m[1], client).then((e) => {
+      if (client.gone) return;
+      if (this.enabled()) this.send(e, req, res);
+      else { res.writeHead(302, { Location: e.url }); res.end(); }
+    }).catch((err) => {
+      if (client.gone || err.cancelled) { res.destroy(); return; }
+      this.logger.error('[' + ID + '] buffer ' + m[1] + ': ' + err.message);
+      this.onError(err);
+      if (!res.headersSent) res.writeHead(502);
+      res.end();
+    });
+  }
+
+  send(e, req, res) {
     this.ensure(e);
-    this.waitFor(e, () => e.total > 0 || e.failed || e.aborted, () => {
-      if (e.failed || e.aborted || e.total <= 0) { res.writeHead(502); res.end(); return; }
+    this.prepareNext(e);
+    // answers when the first piece has arrived; if the buffer cannot get it, the player
+    // is sent to the original address and downloads the track by itself
+    this.waitFor(e, () => (e.total > 0 && e.done > 0) || e.finished || e.failed || e.aborted, () => {
+      if (e.aborted) { res.writeHead(502); res.end(); return; }
+      if (e.failed && !e.done) { res.writeHead(302, { Location: e.url }); res.end(); return; }
+      if (e.total <= 0) { res.writeHead(502); res.end(); return; }
       let from = 0;
       let to = e.total - 1;
       const r = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
@@ -901,6 +1353,7 @@ class IaBuffer {
         if (r[1]) from = parseInt(r[1], 10);
         if (r[2]) to = Math.min(e.total - 1, parseInt(r[2], 10));
       }
+      if (from > to) { res.writeHead(416, { 'Content-Range': 'bytes */' + e.total }); res.end(); return; }
       const partial = !!r;
       res.writeHead(partial ? 206 : 200, Object.assign({
         'Content-Type': e.mime,
