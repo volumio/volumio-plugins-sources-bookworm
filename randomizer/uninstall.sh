@@ -1,7 +1,5 @@
-#!/bin/bash
-
-# Uninstall dependendencies
-# apt-get remove -y
+#!/bin/sh
+set -eu
 
 echo "Done"
 echo "pluginuninstallend"

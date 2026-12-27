@@ -1,3 +1,26 @@
 {
- 
+  "tracks": {
+    "type": "number",
+    "value": 25
+  },
+  "enable_filters": {
+    "type": "boolean",
+    "value": false
+  },
+  "source_filter": {
+    "type": "string",
+    "value": "all"
+  },
+  "include_genres": {
+    "type": "string",
+    "value": ""
+  },
+  "exclude_genres": {
+    "type": "string",
+    "value": ""
+  },
+  "append_queue": {
+    "type": "boolean",
+    "value": false
+  }
 }
