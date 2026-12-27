@@ -1,0 +1,19 @@
+{
+  "PLUGIN_NAME": "Prev100",
+  "SETTINGS": "Settings",
+  "SAVE": "Save",
+  "BROWSE_NAME": "Name in Browse",
+  "BROWSE_NAME_DOC": "The name of this source on Volumio's Browse page",
+  "SHOW_HISTORY": "Show Last 100 track list",
+  "SHOW_HISTORY_DOC": "Display the Last 100 played tracks in Browse after jumping to the previous track",
+  "SAVED": "Settings saved",
+  "PLAYING_PREVIOUS": "Playing previous track",
+  "NO_PREVIOUS_TRACK": "No previous track found in Last 100 history",
+  "PLAYBACK_FAILED": "Could not start previous track",
+  "TRACKS_BACK": "back",
+  "END_OF_HISTORY": "Reached the oldest track in Last 100 history",
+  "HISTORY_SECTION": "History Management",
+  "CLEAR_HISTORY": "Clear Last 100 History",
+  "CLEAR_HISTORY_DOC": "Erase Volumio Last 100 played track history",
+  "HISTORY_CLEARED": "Last 100 history cleared"
+}

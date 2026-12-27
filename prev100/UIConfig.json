@@ -1,0 +1,62 @@
+{
+  "page": {
+    "label": "TRANSLATE.PLUGIN_NAME"
+  },
+  "sections": [
+    {
+      "id": "section_general",
+      "element": "section",
+      "label": "TRANSLATE.SETTINGS",
+      "icon": "fa-cog",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "music_service/prev100",
+        "method": "saveSettings"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "browse_name",
+          "show_history"
+        ]
+      },
+      "content": [
+        {
+          "id": "browse_name",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.BROWSE_NAME",
+          "doc": "TRANSLATE.BROWSE_NAME_DOC",
+          "value": ""
+        },
+        {
+          "id": "show_history",
+          "type": "boolean",
+          "element": "switch",
+          "label": "TRANSLATE.SHOW_HISTORY",
+          "doc": "TRANSLATE.SHOW_HISTORY_DOC",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "section_history",
+      "element": "section",
+      "label": "TRANSLATE.HISTORY_SECTION",
+      "icon": "fa-history",
+      "content": [
+        {
+          "id": "clear_history",
+          "element": "button",
+          "label": "TRANSLATE.CLEAR_HISTORY",
+          "doc": "TRANSLATE.CLEAR_HISTORY_DOC",
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "music_service/prev100",
+            "method": "clearHistory"
+          }
+        }
+      ]
+    }
+  ]
+}

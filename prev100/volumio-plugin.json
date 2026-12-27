@@ -1,0 +1,15 @@
+{
+  "id": "prev100",
+  "version": "0.1.0",
+  "type": "music_service",
+  "function": "prev100",
+  "title": "Prev100",
+  "description": "Jump back to the true previous track using Volumio's Last 100 history, even when shuffle is active.",
+  "icon": "fa-arrow-left",
+  "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["ui:toast", "browse-source", "playback"],
+  "network": ["127.0.0.1"],
+  "license": "MIT",
+  "changelog": "First release"
+}
