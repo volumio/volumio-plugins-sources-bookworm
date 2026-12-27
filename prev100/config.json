@@ -1,0 +1,4 @@
+{
+  "browse_name": { "type": "string", "value": "Prev100" },
+  "show_history": { "type": "boolean", "value": false }
+}

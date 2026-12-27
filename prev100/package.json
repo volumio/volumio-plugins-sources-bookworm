@@ -1,0 +1,37 @@
+{
+  "name": "prev100",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Redlawd",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "dependencies": {
+    "kew": "^0.7.0"
+  },
+  "devDependencies": {
+    "v-conf": "^1.4.3"
+  },
+  "description": "Jump back to the true previous track using Volumio's Last 100 history, even when shuffle is active.",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "music_service",
+    "prettyName": "Prev100",
+    "details": "Jump back to the true previous track using Volumio's Last 100 history, even when shuffle is active.",
+    "icon": "fa-arrow-left",
+    "changelog": "First release",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "prev100"
+  }
+}
