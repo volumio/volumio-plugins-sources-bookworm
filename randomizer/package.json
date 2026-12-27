@@ -1,36 +1,35 @@
 {
-	"name": "randomizer",
-	"version": "4.1.2",
-	"description": "Randomizer will browse your Music Library and; Load a number of Random Tracks, Load a Random Album or Load the Album of the currently playing Track.",
-	"main": "index.js",
-	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1"
-	},
-	"author": "Redlawd",
-	"license": "ISC",
-	"repository": "https://github.com/yourname/yourrepo",
-	"volumio_info": {
-		"prettyName": "Randomizer",
-		"icon": "fa-random",
-		"plugin_type": "user_interface",
-		"architectures": [
-			"amd64",
-			"armhf"
-		],
-		"os": [
-			"bookworm"
-		],
-		"details": "Randomizer will browse your Music Library and; Load a number of Random Tracks, Load a Random Album or Load the Album of the currently playing Track.",
-		"changelog": ""
-	},
-	"engines": {
-		"node": ">=14.15.4",
-		"volumio": ">=0"
-	},
-	"dependencies": {
-		"fs-extra": "^0.28.0",
-		"kew": "^0.7.0",
-		"socket.io-client": "^1.7.4",
-		"v-conf": "^1.4.0"
-	}
+  "name": "randomizer",
+  "version": "4.1.7",
+  "description": "Randomizer will browse your Music Library and load random tracks, a random album, or the full album of the currently playing track.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "author": "Redlawd",
+  "license": "ISC",
+  "repository": "https://github.com",
+  "engines": {
+    "node": ">=20.5.0",
+    "volumio": ">=4.0.0"
+  },
+  "dependencies": {
+    "fs-extra": "^11.2.0",
+    "kew": "^0.7.0",
+    "socket.io-client": "^4.7.5"
+  },
+  "volumio_info": {
+    "plugin_type": "user_interface",
+    "prettyName": "Randomizer",
+    "details": "Randomizer will browse your Music Library and load random tracks, a random album, or the full album of the currently playing track.",
+    "changelog": "Add optional advanced filters (music source, include/exclude genres and keywords, library genre picker) and append-to-queue mode with French, German, and Italian translations.",
+    "architectures": [
+      "amd64",
+      "armhf"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "random-play"
+  }
 }

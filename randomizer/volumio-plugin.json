@@ -1,0 +1,22 @@
+{
+  "id": "randomizer",
+  "title": "Randomizer",
+  "version": "4.1.7",
+  "type": "user_interface",
+  "function": "random-play",
+  "license": "ISC",
+  "description": "Randomizer will browse your Music Library and load random tracks, a random album, or the full album of the currently playing track.",
+  "changelog": "Add optional advanced filters (music source, include/exclude genres and keywords, library genre picker) and append-to-queue mode with French, German, and Italian translations.",
+  "arch": [
+    "amd64",
+    "armhf"
+  ],
+  "engines": {
+    "api": "1",
+    "volumio": ">=4.0.0"
+  },
+  "permissions": [],
+  "network": [
+    "127.0.0.1"
+  ]
+}

@@ -3,26 +3,42 @@
     "label": "TRANSLATE.PLUGIN_CONFIGURATION"
   },
   "sections": [
-   {
+    {
       "id": "randomizer",
       "element": "section",
-      "label": "Randomizer",
+      "label": "TRANSLATE.RANDOMIZER",
       "icon": "fa-random",
-      "onSave": {"type":"controller", "endpoint":"user_interface/randomizer", "method":"saveSettings"},
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/randomizer",
+        "method": "saveSettings"
+      },
       "saveButton": {
         "label": "TRANSLATE.SAVE",
         "data": [
-          "tracks"
+          "tracks",
+          "enable_filters",
+          "source_filter",
+          "genre_picker",
+          "genre_action",
+          "include_genres",
+          "exclude_genres",
+          "append_queue"
         ]
       },
       "content": [
         {
           "id": "tracks",
-          "type":"text",
+          "type": "number",
           "element": "input",
           "doc": "TRANSLATE.TRACKS_DOC",
           "label": "TRANSLATE.TRACKS_LBL",
-          "attributes": [ {"placeholder": "25"} ],
+          "attributes": [
+            {
+              "placeholder": "25",
+              "min": 1
+            }
+          ],
           "value": ""
         },
         {
@@ -34,9 +50,9 @@
             "type": "plugin",
             "endpoint": "user_interface/randomizer",
             "method": "randomTracks"
-            }
-          },
-          {
+          }
+        },
+        {
           "id": "randomalbum",
           "element": "button",
           "doc": "TRANSLATE.RANDOMALBUM_DOC",
@@ -45,9 +61,9 @@
             "type": "plugin",
             "endpoint": "user_interface/randomizer",
             "method": "randomAlbum"
-            }
-          },        
-          {
+          }
+        },
+        {
           "id": "tracktoalbum",
           "element": "button",
           "doc": "TRANSLATE.TRACKTOALBUM_DOC",
@@ -56,12 +72,148 @@
             "type": "plugin",
             "endpoint": "user_interface/randomizer",
             "method": "trackToAlbum"
-            }
           }
+        },
+        {
+          "id": "enable_filters",
+          "type": "boolean",
+          "element": "switch",
+          "label": "TRANSLATE.ENABLE_FILTERS_LBL",
+          "doc": "TRANSLATE.ENABLE_FILTERS_DOC",
+          "value": false
+        },
+        {
+          "id": "source_filter",
+          "element": "select",
+          "label": "TRANSLATE.SOURCE_FILTER_LBL",
+          "doc": "TRANSLATE.SOURCE_FILTER_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "value": {
+            "value": "all",
+            "label": "TRANSLATE.SOURCE_ALL"
+          },
+          "options": [
+            {
+              "value": "all",
+              "label": "TRANSLATE.SOURCE_ALL"
+            },
+            {
+              "value": "usb",
+              "label": "TRANSLATE.SOURCE_USB"
+            },
+            {
+              "value": "nas",
+              "label": "TRANSLATE.SOURCE_NAS"
+            },
+            {
+              "value": "internal",
+              "label": "TRANSLATE.SOURCE_INTERNAL"
+            }
+          ]
+        },
+        {
+          "id": "genre_picker",
+          "element": "select",
+          "label": "TRANSLATE.GENRE_PICKER_LBL",
+          "doc": "TRANSLATE.GENRE_PICKER_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "value": {
+            "value": "",
+            "label": "TRANSLATE.GENRE_PICKER_NONE"
+          },
+          "options": [
+            {
+              "value": "",
+              "label": "TRANSLATE.GENRE_PICKER_NONE"
+            }
+          ]
+        },
+        {
+          "id": "genre_action",
+          "element": "select",
+          "label": "TRANSLATE.GENRE_ACTION_LBL",
+          "doc": "TRANSLATE.GENRE_ACTION_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "value": {
+            "value": "none",
+            "label": "TRANSLATE.GENRE_ACTION_NONE"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": "TRANSLATE.GENRE_ACTION_NONE"
+            },
+            {
+              "value": "include",
+              "label": "TRANSLATE.GENRE_ACTION_INCLUDE"
+            },
+            {
+              "value": "exclude",
+              "label": "TRANSLATE.GENRE_ACTION_EXCLUDE"
+            }
+          ]
+        },
+        {
+          "id": "include_genres",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.INCLUDE_GENRES_LBL",
+          "doc": "TRANSLATE.INCLUDE_GENRES_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "value": ""
+        },
+        {
+          "id": "exclude_genres",
+          "type": "text",
+          "element": "input",
+          "label": "TRANSLATE.EXCLUDE_GENRES_LBL",
+          "doc": "TRANSLATE.EXCLUDE_GENRES_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "value": ""
+        },
+        {
+          "id": "clear_genre_lists",
+          "element": "button",
+          "label": "TRANSLATE.CLEAR_GENRE_LISTS_LBL",
+          "doc": "TRANSLATE.CLEAR_GENRE_LISTS_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "onClick": {
+            "type": "plugin",
+            "endpoint": "user_interface/randomizer",
+            "method": "clearGenreLists"
+          }
+        },
+        {
+          "id": "append_queue",
+          "type": "boolean",
+          "element": "switch",
+          "label": "TRANSLATE.APPEND_QUEUE_LBL",
+          "doc": "TRANSLATE.APPEND_QUEUE_DOC",
+          "visibleIf": {
+            "field": "enable_filters",
+            "value": true
+          },
+          "value": false
+        }
       ]
-   }
+    }
   ]
 }
-
-
-
