@@ -1,0 +1,14 @@
+{
+  "id": "serialampcontroller",
+  "version": "3.0.0",
+  "type": "system_hardware",
+  "function": "serial-amp-control",
+  "title": "SerialAmpController",
+  "description": "Supports control of Amplifiers with Serial Interface from Volumio Interface. Details here: <u>https://community.volumio.org/t/plugin-serialampcontroller-control-amplifiers-with-serial-interface-from-volumio-e-g-rotel-a12-a11-a14/50928</u>",
+  "icon": "fa-volume-up",
+  "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["ui:toast"],
+  "license": "MIT",
+  "changelog": "Changed to new plugin structure"
+}
