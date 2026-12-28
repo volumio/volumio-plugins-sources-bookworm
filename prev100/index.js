@@ -13,12 +13,15 @@ const VConf = (() => {
   }
 })();
 
-const ROOT = 'music_service/prev100';
+const ROOT = 'user_interface/prev100';
 const DEFAULT_HISTORY_FILE = '/data/laststates.json';
 const SESSION_TIMEOUT_MS = 60000;
+
+// Builds a unique Volumio URI for a specific track index in the history list
 const trackUri = (index) => `${ROOT}/track/${index}`;
 
 module.exports = class Prev100 {
+  // Sets up initial plugin variables and state tracking when Volumio loads the plugin
   constructor(context) {
     this.context = context;
     this.commandRouter = context.coreCommand;
@@ -34,10 +37,12 @@ module.exports = class Prev100 {
     this.lastTriggeredTrack = null;
   }
 
+  // Tells Volumio which configuration file(s) this plugin uses
   getConfigurationFiles() {
     return ['config.json'];
   }
 
+  // Loads saved settings and listens for playback state changes when Volumio boots
   onVolumioStart() {
     this.config = new VConf();
     this.config.loadFile(this.commandRouter.pluginManager.getConfigurationFile(this.context, 'config.json'));
@@ -47,6 +52,7 @@ module.exports = class Prev100 {
     return libQ.resolve();
   }
 
+  // Resets the "step back" session if the user manually plays a different track
   onPushState(state) {
     if (!this.isStarted || !state || state.status !== 'play' || !state.uri) return;
     if (!this.lastTriggeredTrack) return;
@@ -57,6 +63,7 @@ module.exports = class Prev100 {
     }
   }
 
+  // Runs when the plugin is enabled: loads language text, resets state, and adds the Browse icon
   onStart() {
     this.strings = this.loadStrings();
     this.isStarted = true;
@@ -65,6 +72,7 @@ module.exports = class Prev100 {
     return libQ.resolve();
   }
 
+  // Runs when the plugin is disabled: clears session memory and removes the Browse icon
   onStop() {
     this.isStarted = false;
     this.resetSession();
@@ -72,6 +80,7 @@ module.exports = class Prev100 {
     return libQ.resolve();
   }
 
+  // Clears the current "step back" history snapshot and counters
   resetSession() {
     this.sessionSnapshot = [];
     this.sessionIndex = 0;
@@ -81,16 +90,18 @@ module.exports = class Prev100 {
     this.atEndOfHistory = false;
   }
 
+  // Defines the name, icon, and URI used for the plugin's entry in Volumio's Browse menu
   browseSource() {
     return {
       name: this.config.get('browse_name'),
       uri: ROOT,
-      plugin_type: 'music_service',
+      plugin_type: 'user_interface',
       plugin_name: 'prev100',
-      albumart: '/albumart?sourceicon=music_service/prev100/icon.png',
+      albumart: '/albumart?sourceicon=user_interface/prev100/icon.png',
     };
   }
 
+  // Reads and parses Volumio's Last 100 played tracks file from disk
   readHistory() {
     try {
       const raw = fs.readFileSync(this.historyFile, 'utf8');
@@ -102,6 +113,7 @@ module.exports = class Prev100 {
     }
   }
 
+  // Finds the next older track to play based on whether the user is repeatedly stepping back
   getNextTrackFromSession() {
     const state = this.commandRouter.volumioGetState ? this.commandRouter.volumioGetState() : null;
     const currentUri = state && state.status !== 'stop' ? state.uri : null;
@@ -146,7 +158,7 @@ module.exports = class Prev100 {
     this.lastTriggeredTrack = track;
     return { track, stepCount: this.stepCount };
   }
-
+  // Sends an HTTP request to Volumio's local REST API (used to inspect and control the queue)
   apiRequest(method, apiPath, bodyObj = null) {
     const defer = libQ.defer();
     const payload = bodyObj ? JSON.stringify(bodyObj) : null;
@@ -195,6 +207,7 @@ module.exports = class Prev100 {
     return defer.promise;
   }
 
+  // Plays a track by jumping to it if it is already in the queue, or adding it without wiping the queue
   playWithoutClearingQueue(track) {
     return this.apiRequest('GET', '/api/v1/getQueue').then((queueData) => {
       const queue = Array.isArray(queueData?.queue) ? queueData.queue : [];
@@ -224,6 +237,7 @@ module.exports = class Prev100 {
     });
   }
 
+  // Triggers playback of the previous track from history and displays a notification toast
   previousTrack() {
     const result = this.getNextTrackFromSession();
     if (!result) {
@@ -250,6 +264,7 @@ module.exports = class Prev100 {
       });
   }
 
+  // Handles when a user opens the plugin in Browse: plays the previous track and builds the Browse view
   handleBrowseUri(uri) {
     if (uri !== ROOT && uri !== `${ROOT}/again`) return libQ.reject(new Error(`prev100: no page for ${uri}`));
     const showHistory = Boolean(this.config.get('show_history'));
@@ -263,7 +278,7 @@ module.exports = class Prev100 {
             title: `${this.strings.PLAYING_PREVIOUS} (${res.stepCount} ${this.strings.TRACKS_BACK}): ${track.title || track.uri}`,
             artist: track.artist || '',
             album: track.album || '',
-            albumart: track.albumart || '/albumart?sourceicon=music_service/prev100/icon.png',
+            albumart: track.albumart || '/albumart?sourceicon=user_interface/prev100/icon.png',
             uri: `${ROOT}/again`,
           }]
         : [];
@@ -278,6 +293,7 @@ module.exports = class Prev100 {
     });
   }
 
+  // Converts a history item URI into a playable track object when clicked from the history list
   explodeUri(uri) {
     const prefix = `${ROOT}/track/`;
     if (!uri.startsWith(prefix)) return libQ.reject(new Error(`prev100: nothing plays ${uri}`));
@@ -299,10 +315,12 @@ module.exports = class Prev100 {
     ]);
   }
 
+  // Required by Volumio's Browse interface; returns null because this plugin does not provide search results
   search() {
     return libQ.resolve(null);
   }
 
+  // Formats a single history track into a clickable list item for Volumio's Browse UI
   listItem(track, idx) {
     const item = {
       service: 'prev100',
@@ -320,6 +338,7 @@ module.exports = class Prev100 {
     return item;
   }
 
+  // Builds the plugin's settings page by loading translations and populating saved values
   getUIConfig() {
     const lang = this.commandRouter.sharedVars.get('language_code');
     return this.commandRouter
@@ -331,20 +350,22 @@ module.exports = class Prev100 {
       });
   }
 
+  // Empties the Last 100 history file when the user clicks the "Clear History" button in settings
   clearHistory() {
     try {
-      fs.writeFileSync(this.historyFile, "[]\n", "utf8");
+      fs.writeFileSync(this.historyFile, '[]\n', 'utf8');
       this.resetSession();
-      this.logger.info("prev100: cleared Last 100 history");
-      this.commandRouter.pushToastMessage("success", this.strings.PLUGIN_NAME, this.strings.HISTORY_CLEARED);
+      this.logger.info('prev100: cleared Last 100 history');
+      this.commandRouter.pushToastMessage('success', this.strings.PLUGIN_NAME, this.strings.HISTORY_CLEARED);
       return libQ.resolve({ success: true });
     } catch (error) {
       this.logger.error(`prev100: failed to clear history: ${error.message}`);
-      this.commandRouter.pushToastMessage("error", this.strings.PLUGIN_NAME, error.message);
+      this.commandRouter.pushToastMessage('error', this.strings.PLUGIN_NAME, error.message);
       return libQ.reject(error);
     }
   }
 
+  // Saves updated settings from the UI and updates the Browse menu entry name if changed
   saveSettings(data) {
     const previous = this.browseSource().name;
     this.config.set('browse_name', String(data.browse_name ?? '').trim() || this.strings.PLUGIN_NAME);
@@ -354,6 +375,7 @@ module.exports = class Prev100 {
     return libQ.resolve();
   }
 
+  // Loads English strings and merges any available translations for the active Volumio language
   loadStrings() {
     const read = (lang) => {
       try {
@@ -365,6 +387,7 @@ module.exports = class Prev100 {
     return { ...read('en'), ...read(this.commandRouter.sharedVars.get('language_code')) };
   }
 
+  // Resolves a relative file path inside this plugin's directory
   file(name) {
     return path.join(__dirname, name);
   }

@@ -55,7 +55,7 @@ const started = (initialState) => {
 
 test('the plugin is in Browse while it runs', () => {
   const { plugin, volumio } = started();
-  assert.deepEqual(volumio.browseSources.map((s) => s.uri), ['music_service/prev100']);
+  assert.deepEqual(volumio.browseSources.map((s) => s.uri), ['user_interface/prev100']);
   plugin.onStop();
   assert.deepEqual(volumio.browseSources, []);
 });
@@ -97,7 +97,7 @@ test('Browse respects show_history switch (hides list when false, shows list whe
     const { plugin } = started({ status: 'play', uri: 'music-library/USB/Song4.flac', title: 'Song 4' });
     plugin.apiPort = port;
 
-    const browseHidden = plugin.handleBrowseUri('music_service/prev100');
+    const browseHidden = plugin.handleBrowseUri('user_interface/prev100');
     assert.ok(isKew(browseHidden));
     const hiddenNav = await browseHidden;
     assert.equal(hiddenNav.navigation.lists[0].items.length, 1);
@@ -105,9 +105,9 @@ test('Browse respects show_history switch (hides list when false, shows list whe
     assert.equal(requests[1].body.uri, 'music-library/USB/Song3.flac');
 
     plugin.saveSettings({ browse_name: 'Prev100', show_history: true });
-    const browseShown = await plugin.handleBrowseUri('music_service/prev100');
+    const browseShown = await plugin.handleBrowseUri('user_interface/prev100');
     assert.equal(browseShown.navigation.lists[0].items.length, sampleHistory.length);
-    const [played] = await plugin.explodeUri('music_service/prev100/track/2');
+    const [played] = await plugin.explodeUri('user_interface/prev100/track/2');
     assert.equal(played.uri, sampleHistory[2].uri);
   } finally {
     server.close();

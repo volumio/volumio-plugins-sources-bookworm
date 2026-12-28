@@ -1,6 +1,6 @@
 {
   "name": "prev100",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "author": "Redlawd",
   "main": "index.js",
@@ -20,11 +20,11 @@
   "description": "Jump back to the true previous track using Volumio's Last 100 history, even when shuffle is active.",
   "license": "MIT",
   "volumio_info": {
-    "plugin_type": "music_service",
+    "plugin_type": "user_interface",
     "prettyName": "Prev100",
     "details": "Jump back to the true previous track using Volumio's Last 100 history, even when shuffle is active.",
     "icon": "fa-arrow-left",
-    "changelog": "First release",
+    "changelog": "Move from Music Services to User Interface",
     "architectures": [
       "armhf",
       "amd64"
