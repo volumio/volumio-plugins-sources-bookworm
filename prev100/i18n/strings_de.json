@@ -1,0 +1,19 @@
+{
+  "PLUGIN_NAME": "Prev100",
+  "SETTINGS": "Einstellungen",
+  "SAVE": "Speichern",
+  "BROWSE_NAME": "Name unter Durchsuchen",
+  "BROWSE_NAME_DOC": "Der Name dieser Quelle auf der Durchsuchen-Seite von Volumio",
+  "SHOW_HISTORY": "Liste der letzten 100 Titel anzeigen",
+  "SHOW_HISTORY_DOC": "Die letzten 100 gespielten Titel unter Durchsuchen anzeigen, nachdem zum vorherigen Titel gesprungen wurde",
+  "SAVED": "Einstellungen gespeichert",
+  "PLAYING_PREVIOUS": "Vorheriger Titel wird abgespielt",
+  "TRACKS_BACK": "zurück",
+  "NO_PREVIOUS_TRACK": "Kein vorheriger Titel im Verlauf gefunden",
+  "PLAYBACK_FAILED": "Vorheriger Titel konnte nicht gestartet werden",
+  "END_OF_HISTORY": "Ältester Titel im Verlauf erreicht",
+  "HISTORY_SECTION": "Verlaufsverwaltung",
+  "CLEAR_HISTORY": "Letzte 100 Verlauf löschen",
+  "CLEAR_HISTORY_DOC": "Volumio-Verlauf der letzten 100 gespielten Titel löschen",
+  "HISTORY_CLEARED": "Verlauf der letzten 100 gelöscht"
+}

@@ -1,0 +1,19 @@
+{
+  "PLUGIN_NAME": "Prev100",
+  "SETTINGS": "Paramètres",
+  "SAVE": "Enregistrer",
+  "BROWSE_NAME": "Nom dans Parcourir",
+  "BROWSE_NAME_DOC": "Le nom de cette source sur la page Parcourir de Volumio",
+  "SHOW_HISTORY": "Afficher la liste des 100 derniers titres",
+  "SHOW_HISTORY_DOC": "Afficher les 100 derniers titres lus dans Parcourir après le retour à la piste précédente",
+  "SAVED": "Paramètres enregistrés",
+  "PLAYING_PREVIOUS": "Lecture de la piste précédente",
+  "TRACKS_BACK": "en arrière",
+  "NO_PREVIOUS_TRACK": "Aucune piste précédente trouvée dans l'historique",
+  "PLAYBACK_FAILED": "Impossible de démarrer la piste précédente",
+  "END_OF_HISTORY": "Piste la plus ancienne de l'historique atteinte",
+  "HISTORY_SECTION": "Gestion de l'historique",
+  "CLEAR_HISTORY": "Effacer l'historique des 100 derniers",
+  "CLEAR_HISTORY_DOC": "Effacer l'historique des 100 derniers titres lus de Volumio",
+  "HISTORY_CLEARED": "Historique des 100 derniers effacé"
+}

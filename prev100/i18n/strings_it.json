@@ -1,0 +1,19 @@
+{
+  "PLUGIN_NAME": "Prev100",
+  "SETTINGS": "Impostazioni",
+  "SAVE": "Salva",
+  "BROWSE_NAME": "Nome in Sfoglia",
+  "BROWSE_NAME_DOC": "Il nome di questa sorgente nella pagina Sfoglia di Volumio",
+  "SHOW_HISTORY": "Mostra elenco ultimi 100 brani",
+  "SHOW_HISTORY_DOC": "Mostra gli ultimi 100 brani riprodotti in Sfoglia dopo essere tornati al brano precedente",
+  "SAVED": "Impostazioni salvate",
+  "PLAYING_PREVIOUS": "Riproduzione brano precedente",
+  "TRACKS_BACK": "indietro",
+  "NO_PREVIOUS_TRACK": "Nessun brano precedente trovato nella cronologia",
+  "PLAYBACK_FAILED": "Impossibile avviare il brano precedente",
+  "END_OF_HISTORY": "Raggiunto il brano più vecchio nella cronologia",
+  "HISTORY_SECTION": "Gestione cronologia",
+  "CLEAR_HISTORY": "Cancella cronologia ultimi 100",
+  "CLEAR_HISTORY_DOC": "Cancella la cronologia degli ultimi 100 brani riprodotti di Volumio",
+  "HISTORY_CLEARED": "Cronologia ultimi 100 cancellata"
+}
