@@ -1,6 +1,6 @@
 {
   "name": "randomizer",
-  "version": "4.1.7",
+  "version": "4.1.8",
   "description": "Randomizer will browse your Music Library and load random tracks, a random album, or the full album of the currently playing track.",
   "main": "index.js",
   "scripts": {
@@ -22,7 +22,7 @@
     "plugin_type": "user_interface",
     "prettyName": "Randomizer",
     "details": "Randomizer will browse your Music Library and load random tracks, a random album, or the full album of the currently playing track.",
-    "changelog": "Add optional advanced filters (music source, include/exclude genres and keywords, library genre picker) and append-to-queue mode with French, German, and Italian translations.",
+    "changelog": "Added Comments and README.",
     "architectures": [
       "amd64",
       "armhf"
