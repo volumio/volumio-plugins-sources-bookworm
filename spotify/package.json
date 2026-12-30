@@ -1,6 +1,6 @@
 {
 	"name": "spop",
-	"version": "4.5.3",
+	"version": "4.5.4",
 	"description": "Spotify plugin for Volumio4",
 	"main": "index.js",
 	"scripts": {
@@ -17,7 +17,7 @@
 			"bookworm"
 		],
 		"details": "Spotify plugin for Volumio4",
-		"changelog": "4.5.3: Your Spotify account details (email, account id, name) and access token are no longer written to the system log.",
+		"changelog": "4.5.4: go-librespot 0.10.8. Spotify Connect accepts the phone again (the daemon no longer fails with INVALID_CREDENTIALS).",
 		"architectures": [
 			"amd64",
 			"armhf"
