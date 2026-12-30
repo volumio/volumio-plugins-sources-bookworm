@@ -1,4 +1,6 @@
 #!/bin/sh
-# Volumio runs this with sh (dash) as root: POSIX sh only, no pipefail.
 set -eu
+
+echo "Installing radio_france dependencies"
+
 echo "plugininstallend"
