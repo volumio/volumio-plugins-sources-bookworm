@@ -32,7 +32,7 @@
         "logo": "france-musique.svg"
     },
     {
-        "id": "france-musique-webradio",
+        "id": "france-musique-national",
         "title": "France Musique",
         "stream": "https://stream.radiofrance.fr/francemusique/francemusique_hifi.m3u8",
         "metadataId": 4,

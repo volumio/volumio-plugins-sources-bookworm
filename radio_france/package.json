@@ -1,31 +1,17 @@
 {
   "name": "radio_france",
-  "version": "2.0.1",
-  "private": true,
-  "author": "balbuze",
+  "version": "2.0.6",
+  "description": "Radio France for Volumio 4",
   "main": "index.js",
-  "scripts": {
-    "test": "node --test test/*.test.js"
-  },
-  "engines": {
-    "node": ">=20",
-    "volumio": ">=4.0.0 <5.0.0"
-  },
-  "dependencies": {
-    "fs-extra": "11.4.1",
-    "kew": "0.7.0"
-  },
-  "devDependencies": {
-    "v-conf": "1.4.3"
-  },
-  "description": "Radio France streams: national radios, France Musique channels and ICI locales, with live metadata",
+  "author": "balbuze",
   "license": "GPL-3.0",
+  "repository": "",
   "volumio_info": {
     "plugin_type": "music_service",
     "prettyName": "Radio France",
-    "details": "Radio France streams: national radios, France Musique channels and ICI locales, with live metadata",
+    "details": "Radio France for Volumio 4",
     "icon": "fa-music",
-    "changelog": "2.0.0: Rebuilt for the Volumio 4 plugin SDK: manifest, kew-only lifecycle, MPD playback, tests",
+    "changelog": "Icons and categories for radio stations",
     "architectures": [
       "armhf",
       "amd64"
@@ -34,5 +20,19 @@
       "bookworm"
     ],
     "function": "radio-france"
+  },
+  "engines": {
+    "volumio": ">=4.0.0",
+    "node": ">=14.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "fs-extra": "*",
+    "kew": "*"
+  },
+  "devDependencies": {
+    "v-conf": "*"
   }
 }
