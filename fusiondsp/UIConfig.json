@@ -189,7 +189,9 @@
           "label": "TRANSLATE.RENAME_PRESET_SW",
           "doc": "TRANSLATE.RENAME_PRESET_SW_DOC",
           "attributes": [
-            { "placeholder": "TRANSLATE.RENAME_PRESET_SW_DOC" }
+            {
+              "placeholder": "TRANSLATE.RENAME_PRESET_SW_DOC"
+            }
           ],
           "value": ""
         }
@@ -250,7 +252,9 @@
           "label": "TRANSLATE.RENPRESET",
           "doc": "TRANSLATE.RENPRESET_DOC",
           "attributes": [
-            { "placeholder": "TRANSLATE.RENPRESET_DOC" }
+            {
+              "placeholder": "TRANSLATE.RENPRESET_DOC"
+            }
           ],
           "value": {
             "value": "",
@@ -653,6 +657,80 @@
             "label": 4800
           },
           "options": []
+        }
+      ]
+    },
+    {
+      "id": "xo_general",
+      "element": "section",
+      "label": "TRANSLATE.XO_GENERAL",
+      "hidden": true,
+      "icon": "fa-sliders",
+      "content": [
+        {
+          "id": "xo_page",
+          "element": "button",
+          "label": "TRANSLATE.XO_PAGE",
+          "onClick": {
+            "type": "openUrl",
+            "url": ""
+          },
+          "doc": "TRANSLATE.XO_PAGE_DOC"
+        }
+      ]
+    },
+    {
+      "id": "xo_correction",
+      "element": "section",
+      "label": "TRANSLATE.XO_CORRECTION",
+      "hidden": true,
+      "icon": "fa-sliders",
+      "onSave": {
+        "type": "plugin",
+        "endpoint": "audio_interface/fusiondsp",
+        "method": "savexofir"
+      },
+      "saveButton": {
+        "label": "TRANSLATE.XO_APPLY",
+        "data": [
+          "xo_firl",
+          "xo_firr",
+          "xo_autopreamp"
+        ]
+      },
+      "content": [
+        {
+          "id": "xo_autopreamp",
+          "element": "switch",
+          "label": "TRANSLATE.XO_PREAMP",
+          "value": true,
+          "doc": "TRANSLATE.XO_PREAMP_DOC"
+        },
+        {
+          "id": "xo_table",
+          "element": "button",
+          "label": "TRANSLATE.XO_TABLE",
+          "onClick": {
+            "type": "openUrl",
+            "url": ""
+          },
+          "doc": "TRANSLATE.XO_TABLE_DOC"
+        },
+        {
+          "id": "xo_firl",
+          "element": "select",
+          "label": "TRANSLATE.XO_FIRL",
+          "value": "",
+          "options": [],
+          "doc": "TRANSLATE.XO_FIRL_DOC"
+        },
+        {
+          "id": "xo_firr",
+          "element": "select",
+          "label": "TRANSLATE.XO_FIRR",
+          "value": "",
+          "options": [],
+          "doc": "TRANSLATE.XO_FIRR_DOC"
         }
       ]
     }
