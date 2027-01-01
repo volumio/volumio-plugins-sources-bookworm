@@ -1,0 +1,38 @@
+{
+  "name": "volumio_radio_dj",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Friendly Sam Studios",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20",
+    "volumio": ">=4.0.0 <5.0.0"
+  },
+  "dependencies": {
+    "google-auth-library": "^10.9.1",
+    "kew": "^0.7.0"
+  },
+  "devDependencies": {
+    "v-conf": "^1.4.3"
+  },
+  "description": "Adds concise station breaks, configurable station reminders, offline Piper announcements by default, optional Google Chirp 3 HD voices, and alternating announcer voices.",
+  "license": "MIT",
+  "volumio_info": {
+    "plugin_type": "system_controller",
+    "prettyName": "Volumio Radio DJ",
+    "details": "Adds concise station breaks, configurable station reminders, offline Piper announcements by default, optional Google Chirp 3 HD voices, and alternating announcer voices.",
+    "icon": "fa-puzzle-piece",
+    "changelog": "First 1.0 release. Adds offline Piper defaults, secure optional Google Chirp 3 HD authentication, voice tests, usage controls, and publication metadata.",
+    "architectures": [
+      "armhf",
+      "amd64"
+    ],
+    "os": [
+      "bookworm"
+    ],
+    "function": "radio-dj-announcer"
+  }
+}
