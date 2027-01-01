@@ -28,7 +28,7 @@
 
     <style>
       :root {
-        /* Brand palette — LitGUI dark theme (T41) */
+        /* Brand palette — LitGUI dark theme */
         --primary-color: #EF9F27;            /* amber flame */
         --primary-background-color: #0C0B09; /* deep neutral */
         --card-background-color: #1A1A1A;    /* one shade up from bg */
@@ -66,6 +66,12 @@
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         overflow: hidden; /* panel manages its own scrolling regions */
+      }
+
+      /* As tall as the visible viewport, following the mobile browser toolbar as it shows
+         and retracts; browsers without dvh keep the 100% above (the toolbar-shown height). */
+      html {
+        height: 100dvh;
       }
 
       volumio-panel {

@@ -9,6 +9,13 @@
       "label": "TRANSLATE.OPEN_SECTION_LABEL",
       "description": "TRANSLATE.OPEN_SECTION_DESC",
       "content": []
+    },
+    {
+      "id": "section_linking",
+      "element": "section",
+      "label": "TRANSLATE.LINKING_SECTION_LABEL",
+      "description": "TRANSLATE.LINKING_SECTION_DESC",
+      "content": []
     }
   ]
 }
