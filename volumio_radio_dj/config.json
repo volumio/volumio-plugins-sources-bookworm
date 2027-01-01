@@ -1,0 +1,15 @@
+{
+  "stationName": { "type": "string", "value": "Christmas Radio" },
+  "minimumTracksBetweenBreaks": { "type": "number", "value": 3 },
+  "maximumTracksBetweenBreaks": { "type": "number", "value": 6 },
+  "stationReminderIntervalMinutes": { "type": "number", "value": 30 },
+  "voiceMode": { "type": "string", "value": "alternate" },
+  "ttsEngine": { "type": "string", "value": "piper" },
+  "ttsEngineMigrationVersion": { "type": "number", "value": 1 },
+  "googleMonthlyCharacterLimit": { "type": "number", "value": 1000000 },
+  "googleFallbackThresholdPercent": { "type": "number", "value": 95 },
+  "googleFallbackThresholdPercent": { "type": "number", "value": 95 },
+  "googleCharacterUsageMonth": { "type": "string", "value": "" },
+  "googleCharactersUsed": { "type": "number", "value": 0 },
+  "provenanceCalloutsEnabled": { "type": "boolean", "value": true }
+}

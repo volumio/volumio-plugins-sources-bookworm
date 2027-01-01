@@ -1,0 +1,242 @@
+{
+  "page": { "label": "TRANSLATE.PLUGIN_NAME" },
+  "sections": [
+    {
+      "id": "settings",
+      "element": "section",
+      "label": "TRANSLATE.SETTINGS",
+      "icon": "fa-cog",
+      "onSave": { "type": "controller", "endpoint": "system_controller/volumio_radio_dj", "method": "saveSettings" },
+      "saveButton": {
+        "label": "TRANSLATE.SAVE",
+        "data": [
+          "stationName",
+          "minimumTracksBetweenBreaks",
+          "maximumTracksBetweenBreaks",
+          "stationReminderIntervalMinutes",
+          "voiceMode",
+          "ttsEngine",
+          "googleMonthlyCharacterLimit",
+          "googleFallbackThresholdPercent",
+          "googleCredentialStatus",
+          "removeGoogleCredentials",
+          "piperStatus",
+          "provenanceCalloutsEnabled"
+        ]
+      },
+      "content": [
+        {
+          "id": "pluginVersion",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.PLUGIN_VERSION",
+          "value": "1.0.0",
+          "readonly": true
+        },
+        {
+          "id": "stationName",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.STATION_NAME",
+          "doc": "TRANSLATE.STATION_NAME_DOC",
+          "value": "Christmas Radio"
+        },
+        {
+          "id": "minimumTracksBetweenBreaks",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.MINIMUM_TRACKS",
+          "doc": "TRANSLATE.TRACK_RANGE_DOC",
+          "value": 3
+        },
+        {
+          "id": "maximumTracksBetweenBreaks",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.MAXIMUM_TRACKS",
+          "doc": "TRANSLATE.TRACK_RANGE_DOC",
+          "value": 6
+        },
+        {
+          "id": "stationReminderIntervalMinutes",
+          "element": "select",
+          "label": "TRANSLATE.STATION_REMINDER_INTERVAL",
+          "doc": "TRANSLATE.STATION_REMINDER_INTERVAL_DOC",
+          "value": { "value": 30, "label": "TRANSLATE.REMINDER_INTERVAL_30" },
+          "options": [
+            { "value": 0, "label": "TRANSLATE.REMINDER_INTERVAL_OFF" },
+            { "value": 15, "label": "TRANSLATE.REMINDER_INTERVAL_15" },
+            { "value": 30, "label": "TRANSLATE.REMINDER_INTERVAL_30" },
+            { "value": 45, "label": "TRANSLATE.REMINDER_INTERVAL_45" },
+            { "value": 60, "label": "TRANSLATE.REMINDER_INTERVAL_60" }
+          ]
+        },
+        {
+          "id": "voiceMode",
+          "element": "select",
+          "label": "TRANSLATE.VOICE_MODE",
+          "doc": "TRANSLATE.VOICE_MODE_DOC",
+          "value": { "value": "alternate", "label": "TRANSLATE.VOICE_ALTERNATE" },
+          "options": [
+            { "value": "alternate", "label": "TRANSLATE.VOICE_ALTERNATE" },
+            { "value": "female", "label": "TRANSLATE.VOICE_FEMALE" },
+            { "value": "male", "label": "TRANSLATE.VOICE_MALE" }
+          ]
+        },
+        {
+          "id": "ttsEngine",
+          "element": "select",
+          "label": "TRANSLATE.TTS_ENGINE",
+          "doc": "TRANSLATE.TTS_ENGINE_DOC",
+          "value": { "value": "google", "label": "TRANSLATE.TTS_ENGINE_GOOGLE" },
+          "options": [
+            { "value": "google", "label": "TRANSLATE.TTS_ENGINE_GOOGLE" },
+            { "value": "piper", "label": "TRANSLATE.TTS_ENGINE_PIPER" }
+          ]
+        },
+        {
+          "id": "piperStatus",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.PIPER_STATUS",
+          "doc": "TRANSLATE.PIPER_STATUS_DOC",
+          "value": "TRANSLATE.PIPER_STATUS_READY",
+          "readonly": true
+        },
+        {
+          "id": "testPiperVoice",
+          "element": "button",
+          "label": "TRANSLATE.TEST_PIPER_VOICE",
+          "doc": "TRANSLATE.TEST_PIPER_VOICE_DOC",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "system_controller/volumio_radio_dj",
+            "method": "testPiperVoice"
+          }
+        },
+        {
+          "id": "googleCredentialStatus",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_CREDENTIAL_STATUS",
+          "doc": "TRANSLATE.GOOGLE_CREDENTIAL_STATUS_DOC",
+          "value": "TRANSLATE.GOOGLE_CREDENTIAL_NOT_CONFIGURED",
+          "readonly": true
+        },
+        {
+          "id": "removeGoogleCredentials",
+          "element": "switch",
+          "label": "TRANSLATE.REMOVE_GOOGLE_CREDENTIALS",
+          "doc": "TRANSLATE.REMOVE_GOOGLE_CREDENTIALS_DOC",
+          "value": false
+        },
+        {
+          "id": "testGoogleConnection",
+          "element": "button",
+          "label": "TRANSLATE.TEST_GOOGLE_CONNECTION",
+          "doc": "TRANSLATE.TEST_GOOGLE_CONNECTION_DOC",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "system_controller/volumio_radio_dj",
+            "method": "testGoogleConnection"
+          }
+        },
+        {
+          "id": "testGoogleKore",
+          "element": "button",
+          "label": "TRANSLATE.TEST_GOOGLE_KORE",
+          "doc": "TRANSLATE.TEST_GOOGLE_VOICE_DOC",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "system_controller/volumio_radio_dj",
+            "method": "testGoogleKore"
+          }
+        },
+        {
+          "id": "testGoogleCharon",
+          "element": "button",
+          "label": "TRANSLATE.TEST_GOOGLE_CHARON",
+          "doc": "TRANSLATE.TEST_GOOGLE_VOICE_DOC",
+          "onClick": {
+            "type": "controller",
+            "endpoint": "system_controller/volumio_radio_dj",
+            "method": "testGoogleCharon"
+          }
+        },
+        {
+          "id": "googleMonthlyCharacterLimit",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.GOOGLE_MONTHLY_CHARACTER_LIMIT",
+          "doc": "TRANSLATE.GOOGLE_MONTHLY_CHARACTER_LIMIT_DOC",
+          "value": 1000000
+        },
+        {
+          "id": "googleFallbackThresholdPercent",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.GOOGLE_FALLBACK_THRESHOLD",
+          "doc": "TRANSLATE.GOOGLE_FALLBACK_THRESHOLD_DOC",
+          "value": 95
+        },
+        {
+          "id": "googleUsageConsumed",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_USAGE_CONSUMED",
+          "doc": "TRANSLATE.GOOGLE_USAGE_ESTIMATE_DOC",
+          "value": "0",
+          "readonly": true
+        },
+        {
+          "id": "googleUsageAllowance",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_USAGE_ALLOWANCE",
+          "value": "1000000",
+          "readonly": true
+        },
+        {
+          "id": "googleUsageRemaining",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_USAGE_REMAINING",
+          "value": "1000000",
+          "readonly": true
+        },
+        {
+          "id": "googleUsagePercentage",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_USAGE_PERCENTAGE",
+          "value": "0%",
+          "readonly": true
+        },
+        {
+          "id": "googleUsageStatus",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_USAGE_STATUS",
+          "value": "TRANSLATE.GOOGLE_USAGE_STATUS_NORMAL",
+          "readonly": true
+        },
+        {
+          "id": "googleEffectiveEngine",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.GOOGLE_EFFECTIVE_ENGINE",
+          "doc": "TRANSLATE.GOOGLE_EFFECTIVE_ENGINE_DOC",
+          "value": "Piper",
+          "readonly": true
+        },
+        {
+          "id": "provenanceCalloutsEnabled",
+          "element": "switch",
+          "label": "TRANSLATE.PROVENANCE_CALLOUTS",
+          "doc": "TRANSLATE.PROVENANCE_CALLOUTS_DOC",
+          "value": true
+        }
+      ]
+    }
+  ]
+}
