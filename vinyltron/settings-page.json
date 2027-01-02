@@ -1,0 +1,1002 @@
+{
+  "page": {
+    "label": "Vinyltron Settings"
+  },
+  "sections": [
+    {
+      "id": "section_power",
+      "element": "section",
+      "label": "Power and Brightness",
+      "icon": "fa-power-off",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "savePower"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "display_on",
+          "brightness",
+          "schedule_enabled",
+          "schedule_on_time",
+          "schedule_off_time"
+        ]
+      },
+      "content": [
+        {
+          "id": "display_on",
+          "element": "switch",
+          "label": "Display On",
+          "value": false,
+          "doc": "Off blanks the panel until you turn it on again"
+        },
+        {
+          "id": "brightness",
+          "element": "select",
+          "label": "Brightness",
+          "value": {},
+          "options": [
+            {
+              "value": "10",
+              "label": "10%"
+            },
+            {
+              "value": "20",
+              "label": "20%"
+            },
+            {
+              "value": "30",
+              "label": "30%"
+            },
+            {
+              "value": "40",
+              "label": "40%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "60",
+              "label": "60%"
+            },
+            {
+              "value": "70",
+              "label": "70%"
+            },
+            {
+              "value": "80",
+              "label": "80%"
+            },
+            {
+              "value": "90",
+              "label": "90%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ],
+          "doc": "Brightness of the panel"
+        },
+        {
+          "id": "schedule_enabled",
+          "element": "switch",
+          "label": "Daily Schedule",
+          "value": false,
+          "doc": "Turn the display on and off at set times. Playing music still lights it outside those hours, unless While Music Plays is set to Use Idle Display."
+        },
+        {
+          "id": "schedule_on_time",
+          "element": "input",
+          "label": "On Time",
+          "value": "",
+          "doc": "24-hour time, such as 08:00",
+          "visibleIf": {
+            "field": "schedule_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "schedule_off_time",
+          "element": "input",
+          "label": "Off Time",
+          "value": "",
+          "doc": "24-hour time, such as 23:00",
+          "visibleIf": {
+            "field": "schedule_enabled",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_music",
+      "element": "section",
+      "label": "While Music Plays",
+      "icon": "fa-music",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "saveMusic"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "music_show",
+          "album_art_seconds"
+        ]
+      },
+      "content": [
+        {
+          "id": "music_show",
+          "element": "select",
+          "label": "Show",
+          "value": {},
+          "options": [
+            {
+              "value": "art",
+              "label": "Album Art"
+            },
+            {
+              "value": "timed",
+              "label": "Album Art, Then Idle"
+            },
+            {
+              "value": "idle",
+              "label": "Use Idle Display"
+            }
+          ],
+          "doc": "What the display shows during playback. Use Idle Display never interrupts it, though Mixed Rotation can still include the album art."
+        },
+        {
+          "id": "album_art_seconds",
+          "element": "input",
+          "label": "Album Art Time (seconds)",
+          "value": "",
+          "doc": "How long the art of a new album stays before the idle display takes over",
+          "visibleIf": {
+            "field": "music_show",
+            "value": "timed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_idle",
+      "element": "section",
+      "label": "When Idle",
+      "icon": "fa-picture-o",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "saveIdle"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "fallback_mode",
+          "fallback_selected_image",
+          "fallback_rotate_seconds",
+          "rotation_photos",
+          "rotation_screensavers",
+          "rotation_weather",
+          "rotation_album_art",
+          "rotation_slot_seconds",
+          "rotation_order",
+          "photo_manager_port"
+        ]
+      },
+      "content": [
+        {
+          "id": "fallback_mode",
+          "element": "select",
+          "label": "Show",
+          "value": {},
+          "options": [
+            {
+              "value": "single",
+              "label": "Built-in Picture"
+            },
+            {
+              "value": "selected",
+              "label": "One Photo"
+            },
+            {
+              "value": "random_folder",
+              "label": "Random Photos"
+            },
+            {
+              "value": "screensaver",
+              "label": "Screensaver"
+            },
+            {
+              "value": "weather",
+              "label": "Weather"
+            },
+            {
+              "value": "mixed",
+              "label": "Mixed Rotation"
+            }
+          ],
+          "doc": "What the display shows when nothing plays. Mixed Rotation takes turns between photos, screensavers, weather and album art."
+        },
+        {
+          "id": "fallback_selected_image",
+          "element": "select",
+          "label": "Photo",
+          "value": {},
+          "options": [],
+          "doc": "The photo to show. Add more in the Photo Manager.",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "selected"
+          }
+        },
+        {
+          "id": "fallback_rotate_seconds",
+          "element": "input",
+          "label": "Photo Time (seconds)",
+          "value": "",
+          "doc": "How long each photo stays. 0 keeps the first one.",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "random_folder"
+          }
+        },
+        {
+          "id": "rotation_photos",
+          "element": "switch",
+          "label": "Include Photos",
+          "value": false,
+          "doc": "A random photo of yours, or the built-in picture if there are none",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "mixed"
+          }
+        },
+        {
+          "id": "rotation_screensavers",
+          "element": "switch",
+          "label": "Include Screensavers",
+          "value": false,
+          "doc": "As chosen in the Screensaver section",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "mixed"
+          }
+        },
+        {
+          "id": "rotation_weather",
+          "element": "switch",
+          "label": "Include Weather",
+          "value": false,
+          "doc": "As set in the Weather section",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "mixed"
+          }
+        },
+        {
+          "id": "rotation_album_art",
+          "element": "switch",
+          "label": "Include Album Art",
+          "value": false,
+          "doc": "Only while music plays",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "mixed"
+          }
+        },
+        {
+          "id": "rotation_slot_seconds",
+          "element": "input",
+          "label": "Time for Each (seconds)",
+          "value": "",
+          "doc": "At least 5",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "mixed"
+          }
+        },
+        {
+          "id": "rotation_order",
+          "element": "select",
+          "label": "Order",
+          "value": {},
+          "options": [
+            {
+              "value": "shuffle",
+              "label": "Shuffle"
+            },
+            {
+              "value": "sequential",
+              "label": "In Order"
+            }
+          ],
+          "doc": "In Order follows the list above",
+          "visibleIf": {
+            "field": "fallback_mode",
+            "value": "mixed"
+          }
+        },
+        {
+          "id": "photo_manager_open",
+          "element": "button",
+          "label": "Photo Manager",
+          "button_label": "Open Photo Manager",
+          "doc": "Add, choose or delete photos, and build the Globe's photo book.",
+          "onClick": {
+            "type": "openUrl",
+            "url": ""
+          }
+        },
+        {
+          "id": "photo_manager_problem",
+          "element": "input",
+          "label": "Photo Manager Problem",
+          "value": "",
+          "doc": "The Photo Manager could not start. If its port is in use, choose another below, save, and reload this page."
+        },
+        {
+          "id": "photo_manager_port",
+          "element": "input",
+          "label": "Photo Manager Port",
+          "value": "",
+          "doc": "1024 to 65535, normally 3018"
+        }
+      ]
+    },
+    {
+      "id": "section_screensaver",
+      "element": "section",
+      "label": "Screensaver",
+      "icon": "fa-magic",
+      "description": "Used when idle, and in Mixed Rotation",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "saveScreensaver"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "screensaver_engine",
+          "screensaver_palette",
+          "screensaver_fps",
+          "screensaver_reset_seconds"
+        ]
+      },
+      "content": [
+        {
+          "id": "screensaver_engine",
+          "element": "select",
+          "label": "Screensaver",
+          "value": {},
+          "options": [
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "gravity_ballet",
+              "label": "Gravity Ballet"
+            },
+            {
+              "value": "rain_on_glass",
+              "label": "Rain on Glass"
+            },
+            {
+              "value": "radar_garden",
+              "label": "Radar Garden"
+            },
+            {
+              "value": "brians_brain",
+              "label": "Brian's Brain"
+            },
+            {
+              "value": "langtons_ant",
+              "label": "Langton's Ant"
+            },
+            {
+              "value": "chaos_game",
+              "label": "Chaos Game"
+            },
+            {
+              "value": "gray_scott",
+              "label": "Reaction-Diffusion"
+            },
+            {
+              "value": "lissajous",
+              "label": "Lissajous"
+            },
+            {
+              "value": "random",
+              "label": "Random"
+            }
+          ],
+          "doc": "Random picks a new one at every change"
+        },
+        {
+          "id": "screensaver_palette",
+          "element": "select",
+          "label": "Colors",
+          "value": {},
+          "options": [
+            {
+              "value": "cyan_amber",
+              "label": "Cyan / Amber"
+            },
+            {
+              "value": "green_magenta",
+              "label": "Green / Magenta"
+            },
+            {
+              "value": "blue_red",
+              "label": "Blue / Red"
+            },
+            {
+              "value": "white_violet",
+              "label": "White / Violet"
+            },
+            {
+              "value": "random",
+              "label": "Random"
+            }
+          ],
+          "doc": "Globe and Radar Garden have their own colors"
+        },
+        {
+          "id": "screensaver_fps",
+          "element": "select",
+          "label": "Speed",
+          "value": {},
+          "options": [
+            {
+              "value": "4",
+              "label": "Slow"
+            },
+            {
+              "value": "6",
+              "label": "Medium"
+            },
+            {
+              "value": "10",
+              "label": "Fast"
+            }
+          ],
+          "doc": "The Globe has its own speed"
+        },
+        {
+          "id": "screensaver_reset_seconds",
+          "element": "input",
+          "label": "Change Every (seconds)",
+          "value": "",
+          "doc": "How often it starts afresh, with a new pick if set to Random. 0 for never. Mixed Rotation uses its own time."
+        }
+      ]
+    },
+    {
+      "id": "section_weather",
+      "element": "section",
+      "label": "Weather",
+      "icon": "fa-cloud",
+      "description": "For the weather display and the temperature. Forecasts come from Open-Meteo.",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "saveWeather"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "weather_latitude",
+          "weather_longitude",
+          "weather_location_label",
+          "weather_units",
+          "weather_night_icon",
+          "weather_secondary_metric"
+        ]
+      },
+      "content": [
+        {
+          "id": "weather_latitude",
+          "element": "input",
+          "label": "Latitude",
+          "value": "",
+          "doc": "For example 48.8584. In Google Maps, right-click your town to copy both numbers."
+        },
+        {
+          "id": "weather_longitude",
+          "element": "input",
+          "label": "Longitude",
+          "value": "",
+          "doc": "For example 2.2945. Negative west of Greenwich."
+        },
+        {
+          "id": "weather_location_label",
+          "element": "input",
+          "label": "Location Name",
+          "value": "",
+          "doc": "Optional, for your own reference"
+        },
+        {
+          "id": "weather_units",
+          "element": "select",
+          "label": "Units",
+          "value": {},
+          "options": [
+            {
+              "value": "imperial",
+              "label": "Imperial"
+            },
+            {
+              "value": "metric",
+              "label": "Metric"
+            }
+          ],
+          "doc": "For temperature and wind"
+        },
+        {
+          "id": "weather_night_icon",
+          "element": "select",
+          "label": "Picture at Night",
+          "value": {},
+          "options": [
+            {
+              "value": "moon",
+              "label": "Moon Phase"
+            },
+            {
+              "value": "weather",
+              "label": "Weather"
+            }
+          ],
+          "doc": "On the weather display, after sunset"
+        },
+        {
+          "id": "weather_secondary_metric",
+          "element": "select",
+          "label": "Bottom Left",
+          "value": {},
+          "options": [
+            {
+              "value": "humidity",
+              "label": "Humidity"
+            },
+            {
+              "value": "aqi",
+              "label": "Air Quality"
+            },
+            {
+              "value": "wind",
+              "label": "Wind"
+            }
+          ],
+          "doc": "What the corner of the weather display shows"
+        }
+      ]
+    },
+    {
+      "id": "section_overlays",
+      "element": "section",
+      "label": "On Top of the Picture",
+      "icon": "fa-clone",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "saveOverlays"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "ambient_enabled",
+          "ambient_size",
+          "ambient_every_seconds",
+          "ambient_clock_seconds",
+          "ambient_temperature_seconds",
+          "ambient_fade_seconds",
+          "ambient_clock_hours",
+          "scroll_on",
+          "scroll_what",
+          "scroll_after_art",
+          "scroll_color",
+          "scroll_speed",
+          "format_badge",
+          "progress_on",
+          "progress_size",
+          "progress_bar_foreground",
+          "format_font"
+        ]
+      },
+      "content": [
+        {
+          "id": "ambient_enabled",
+          "element": "switch",
+          "label": "Clock and Temperature",
+          "value": false,
+          "doc": "Drawn into the picture. The temperature needs a location in the Weather section."
+        },
+        {
+          "id": "ambient_size",
+          "element": "select",
+          "label": "Clock: Size",
+          "value": {},
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "doc": "Small is one line in a corner. Medium takes about a quarter of the picture, Large about half.",
+          "visibleIf": {
+            "field": "ambient_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "ambient_every_seconds",
+          "element": "select",
+          "label": "Clock: Appears",
+          "value": {},
+          "options": [
+            {
+              "value": "0",
+              "label": "All the Time"
+            },
+            {
+              "value": "60",
+              "label": "Every Minute"
+            },
+            {
+              "value": "300",
+              "label": "Every 5 Minutes"
+            },
+            {
+              "value": "900",
+              "label": "Every 15 Minutes"
+            },
+            {
+              "value": "1800",
+              "label": "Every 30 Minutes"
+            },
+            {
+              "value": "3600",
+              "label": "Every Hour"
+            }
+          ],
+          "doc": "It can come and go: fade in, stay a while, and fade out again",
+          "visibleIf": {
+            "field": "ambient_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "ambient_clock_seconds",
+          "element": "input",
+          "label": "Clock: Time Stays (seconds)",
+          "value": "",
+          "doc": "How long the time shows. 0 leaves it out, otherwise at least 5.",
+          "visibleIf": {
+            "field": "ambient_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "ambient_temperature_seconds",
+          "element": "input",
+          "label": "Clock: Temperature Stays (seconds)",
+          "value": "",
+          "doc": "How long the temperature shows after it. 0 leaves it out, otherwise at least 4.",
+          "visibleIf": {
+            "field": "ambient_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "ambient_fade_seconds",
+          "element": "input",
+          "label": "Clock: Fade (seconds)",
+          "value": "",
+          "doc": "How slowly it fades in and out, 0 to 10. Style and position are in config.toml.",
+          "visibleIf": {
+            "field": "ambient_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "ambient_clock_hours",
+          "element": "select",
+          "label": "Clock: Format",
+          "value": {},
+          "options": [
+            {
+              "value": "12",
+              "label": "12 Hour"
+            },
+            {
+              "value": "24",
+              "label": "24 Hour"
+            }
+          ],
+          "doc": "Uses the time zone set in Volumio",
+          "visibleIf": {
+            "field": "ambient_enabled",
+            "value": true
+          }
+        },
+        {
+          "id": "scroll_on",
+          "element": "switch",
+          "label": "Scrolling Text",
+          "value": false,
+          "doc": "The title, artist and album, moving across the display"
+        },
+        {
+          "id": "scroll_what",
+          "element": "select",
+          "label": "Scrolling Text: For",
+          "value": {},
+          "options": [
+            {
+              "value": "all",
+              "label": "All Music"
+            },
+            {
+              "value": "radio",
+              "label": "All Radio"
+            },
+            {
+              "value": "webradio",
+              "label": "Web Radio Only"
+            }
+          ],
+          "doc": "All Radio covers web, FM, HD and DAB",
+          "visibleIf": {
+            "field": "scroll_on",
+            "value": true
+          }
+        },
+        {
+          "id": "scroll_after_art",
+          "element": "switch",
+          "label": "Scrolling Text: Over Idle Display",
+          "value": false,
+          "doc": "Keep it going when no album art is showing. Needed for stations that send no picture.",
+          "visibleIf": {
+            "field": "scroll_on",
+            "value": true
+          }
+        },
+        {
+          "id": "scroll_color",
+          "element": "select",
+          "label": "Scrolling Text: Color",
+          "value": {},
+          "options": [
+            {
+              "value": "255,255,255",
+              "label": "White"
+            },
+            {
+              "value": "255,160,0",
+              "label": "Amber"
+            },
+            {
+              "value": "118,185,0",
+              "label": "Green"
+            },
+            {
+              "value": "0,255,255",
+              "label": "Cyan"
+            }
+          ],
+          "doc": "Drawn on a black strip",
+          "visibleIf": {
+            "field": "scroll_on",
+            "value": true
+          }
+        },
+        {
+          "id": "scroll_speed",
+          "element": "select",
+          "label": "Scrolling Text: Speed",
+          "value": {},
+          "options": [
+            {
+              "value": "slow",
+              "label": "Slow"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "fast",
+              "label": "Fast"
+            }
+          ],
+          "doc": "How fast it moves",
+          "visibleIf": {
+            "field": "scroll_on",
+            "value": true
+          }
+        },
+        {
+          "id": "format_badge",
+          "element": "switch",
+          "label": "Format Badge",
+          "value": false,
+          "doc": "The audio format, such as 24/96, for a few seconds when an album starts"
+        },
+        {
+          "id": "progress_on",
+          "element": "switch",
+          "label": "Progress Bar",
+          "value": false,
+          "doc": "Along the bottom while a track plays"
+        },
+        {
+          "id": "progress_size",
+          "element": "input",
+          "label": "Progress Bar: Height",
+          "value": "",
+          "doc": "In pixels, 1 to 64",
+          "visibleIf": {
+            "field": "progress_on",
+            "value": true
+          }
+        },
+        {
+          "id": "progress_bar_foreground",
+          "element": "input",
+          "label": "Progress Bar: Color",
+          "value": "",
+          "doc": "Red, green and blue from 0 to 255, such as 255,160,0 for amber",
+          "visibleIf": {
+            "field": "progress_on",
+            "value": true
+          }
+        },
+        {
+          "id": "format_font",
+          "element": "select",
+          "label": "Text Font",
+          "value": {},
+          "options": [
+            {
+              "value": "tom_thumb",
+              "label": "Tom Thumb"
+            },
+            {
+              "value": "tiny5",
+              "label": "Tiny5"
+            },
+            {
+              "value": "spleen",
+              "label": "Spleen 5x8"
+            }
+          ],
+          "doc": "For the scrolling text and the format badge"
+        }
+      ]
+    },
+    {
+      "id": "section_hardware",
+      "element": "section",
+      "label": "Hardware",
+      "icon": "fa-wrench",
+      "description": "Normally set once. The display restarts when rotation, mapping or refresh limit change.",
+      "onSave": {
+        "type": "controller",
+        "endpoint": "user_interface/vinyltron",
+        "method": "saveHardware"
+      },
+      "saveButton": {
+        "label": "Save",
+        "data": [
+          "rotation",
+          "hardware_mapping",
+          "limit_refresh_rate_hz",
+          "gamma"
+        ]
+      },
+      "content": [
+        {
+          "id": "rotation",
+          "element": "select",
+          "label": "Rotation",
+          "value": {},
+          "options": [
+            {
+              "value": "0",
+              "label": "0°"
+            },
+            {
+              "value": "90",
+              "label": "90°"
+            },
+            {
+              "value": "180",
+              "label": "180°"
+            },
+            {
+              "value": "270",
+              "label": "270°"
+            }
+          ],
+          "doc": "Turn the picture to match how the panel is mounted"
+        },
+        {
+          "id": "hardware_mapping",
+          "element": "select",
+          "label": "Matrix Mapping",
+          "value": {},
+          "options": [
+            {
+              "value": "adafruit-hat-pwm",
+              "label": "Bonnet PWM"
+            },
+            {
+              "value": "adafruit-hat",
+              "label": "Bonnet"
+            },
+            {
+              "value": "regular",
+              "label": "Direct GPIO"
+            }
+          ],
+          "doc": "How the panel is connected. Bonnet PWM needs the GPIO4-to-GPIO18 jumper."
+        },
+        {
+          "id": "limit_refresh_rate_hz",
+          "element": "input",
+          "label": "Refresh Limit (Hz)",
+          "value": "",
+          "doc": "0 for no limit. If the panel flickers, try 90 to 140."
+        },
+        {
+          "id": "gamma",
+          "element": "select",
+          "label": "Gamma",
+          "value": {},
+          "options": [
+            {
+              "value": "1.8",
+              "label": "1.8 — Bright"
+            },
+            {
+              "value": "2",
+              "label": "2.0"
+            },
+            {
+              "value": "2.2",
+              "label": "2.2 — Default"
+            },
+            {
+              "value": "2.4",
+              "label": "2.4 — Dark"
+            }
+          ],
+          "doc": "Contrast of dark areas"
+        },
+        {
+          "id": "pwm_status",
+          "element": "input",
+          "label": "PWM Status",
+          "value": "",
+          "doc": "What the display reports now. Hardware PWM needs onboard and HDMI audio off (use USB or I2S) and the Bonnet jumper. Software PWM can flicker."
+        }
+      ]
+    }
+  ]
+}

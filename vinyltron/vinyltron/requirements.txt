@@ -1,4 +1,6 @@
 Pillow>=5.4,<10
 requests>=2.21,<3
 toml>=0.10,<1
-python-socketio[client]==4.6.1
+# needed by vendor/socketio and vendor/engineio
+six>=1.9
+websocket-client>=0.54

@@ -1,5 +1,5 @@
 [volumio]
-host = "volumio.local"
+host = "localhost"
 port = 3000
 artwork_enabled = true
 
@@ -25,13 +25,21 @@ off_time = "23:00"
 [fallback]
 image = "assets/idle.png"
 image_folder = "/data/INTERNAL/Vinyltron/idle-images"
-mode = "single"          # single | selected | random_folder | screensaver | weather
+mode = "single"          # single | selected | random_folder | screensaver | weather | mixed
 selected_image = ""      # basename inside image_folder
 rotate_seconds = 300     # random_folder only; 0 disables idle photo rotation
 
+[rotation]
+photos = true
+screensavers = true
+weather = true
+album_art = true        # eligible only during active playback with cached artwork
+slot_seconds = 60       # minimum 5 seconds; owns timing in mixed mode
+order = "shuffle"       # shuffle | sequential (photos, screensavers, weather, album art)
+
 [screensaver]
-engine = "brians_brain"  # brians_brain | langtons_ant | chaos_game | gray_scott
-palette = "cyan_amber"   # cyan_amber | green_magenta | blue_red | white_violet
+engine = "brians_brain"  # random | brians_brain | langtons_ant | chaos_game | gray_scott | lissajous | gravity_ballet | rain_on_glass | radar_garden | globe
+palette = "cyan_amber"   # random | cyan_amber | green_magenta | blue_red | white_violet
 fps = 6                  # clamped to 2-24
 reset_seconds = 300      # 0 disables periodic random reset
 density = 0.22           # initial ready-cell density for Brian's Brain
@@ -47,6 +55,43 @@ freq_a = 3               # Lissajous X frequency
 freq_b = 2               # Lissajous Y frequency
 drift_speed = 2          # Lissajous phase drift speed (0 = static, 10 = fast)
 seed = ""                # optional deterministic seed; blank = random each daemon start
+
+[globe]
+palette = "amber"        # amber | shared (use [screensaver].palette) | cyan_amber | green_magenta | blue_red | white_violet
+fps = 15                 # replaces [screensaver].fps for this engine; clamped to 2-24
+spin_seconds = 60        # seconds per full rotation
+tilt_degrees = 23.4      # north pole tipped toward the viewer
+graticule_degrees = 30   # 0 disables
+borders = true
+show_back = false        # "glass globe": faint far-side lines
+terminator = false       # dim the night side using the current UTC time
+supersample = 4          # 1-4; lower is faster and rougher
+background = "black"     # black | navy
+coast_brightness = 1.0
+borders_brightness = 0.40
+graticule_brightness = 0.12
+limb_brightness = 0.25
+back_brightness = 0.08
+zoom = true              # fly to a city and zoom in; false only spins
+spin_hold_seconds = 30   # spinning time between city visits
+hold_seconds = 8         # time at city zoom
+zoom_in_seconds = 4
+zoom_out_seconds = 3
+city_radius = 3000       # globe radius in pixels at city zoom (about 135 km across)
+urban_brightness = 0.30
+states_brightness = 0.22
+rivers_brightness = 0.35
+lakes_brightness = 0.60
+# Your own photo book: places.json and photos/ in this folder. Without one, cities are toured.
+data_dir = "/data/INTERNAL/Vinyltron/places"
+pick_mode = "even"       # even | on_this_day | recent
+prefer_photos = true     # only visit places that have photos, if any do
+home_country = ""        # optional, e.g. "United States"
+home_share = 0.66        # even mode, with home_country: its share of visits
+show_place_dots = true
+show_photos = true
+photo_seconds = 4
+max_photos = 3
 
 [weather]
 source = "mock"                  # mock | open_meteo
@@ -71,3 +116,33 @@ format_badge = false       # compact format text overlay
 format_font = "tom_thumb"  # tom_thumb | tiny5 | spleen
 format_font_path = ""      # optional custom BDF path; built-in choices have default paths
 badge_duration = 10
+album_art_duration = 0  # seconds; 0 keeps artwork visible while playback continues
+scroll_info = "off"        # scrolling title / artist / album: off | webradio | radio (web, FM, HD, DAB) | all
+scroll_after_art = false   # keep scrolling after artwork gives way to the idle display
+scroll_color = [255, 255, 255]
+scroll_offset = 2          # pixels above the bottom edge or progress bar
+scroll_pause_seconds = 20  # rest between passes; 0 repeats continuously
+scroll_speed = "medium"    # slow | medium | fast
+
+[ambient]
+# Clock and temperature drawn into the picture. Every option is explained in docs/clock-and-temperature.md
+enabled = false
+every_seconds = 0          # come and go: 300 appears every 5 minutes; 0 is always there
+clock_seconds = 20         # how long the time stays before the temperature's turn; 0 leaves the time out
+temperature_seconds = 8    # how long the temperature stays; 0 leaves it out
+fade_seconds = 1.2         # each fade in or out, 0-10
+clock_hours = 12           # 12 | 24
+when = "always"            # always | idle (leaves album art alone)
+style = "glass"            # glass | etched | outline
+size = "medium"            # large | medium (hours above minutes) | small (one line)
+place = "drift"            # drift | top_left | top_right | bottom_left | bottom_right
+                           # drift wanders when idle and sits bottom right over album art; a corner is kept in both
+presence = 0.7             # how strongly it shows, 0.1-1.0
+weather_effects = true     # sun, moonlight, rain or snow while the temperature shows
+
+[photo_manager]
+# Limits for photos sent to the Photo Manager. They keep a big upload from using up the Pi's
+# memory; the values shown are the cautious defaults, used when this section is missing.
+max_upload_mb = 24      # largest photo file, 1-64
+max_megapixels = 24     # most pixels in a photo (JPEGs may have 4x as many), 4-100
+max_waiting = 3         # photos that may wait while another is converted, 0-16

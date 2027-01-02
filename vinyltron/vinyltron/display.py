@@ -5,6 +5,8 @@ import sys
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from PIL import Image, ImageOps
+from pixelfont import Glyph, PixelFont, _load_bdf_font
+from pwm_status import write_pwm_status
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'matrix-build', 'prebuilt'))
 from rgbmatrix import RGBMatrix, RGBMatrixOptions
@@ -12,20 +14,6 @@ from rgbmatrix import RGBMatrix, RGBMatrixOptions
 log = logging.getLogger(__name__)
 
 IMAGE_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.bmp', '.gif', '.webp')
-
-
-class Glyph(NamedTuple):
-    rows: Tuple[int, ...]
-    width: int
-    height: int
-    advance: int
-
-
-class PixelFont(NamedTuple):
-    name: str
-    glyphs: Dict[str, Glyph]
-    height: int
-    trim_right: int = 1
 
 
 FONT_3X5: Dict[str, Tuple[int, ...]] = {
@@ -86,106 +74,15 @@ def _builtin_font() -> PixelFont:
     return PixelFont(name='tom_thumb', glyphs=glyphs, height=5, trim_right=1)
 
 
-def _load_bdf_font(path: str, name: str) -> PixelFont:
-    glyphs = {}
-    current = None
-    in_bitmap = False
-    bitmap = []
-    font_ascent = None
-    font_descent = None
-    cap_height = None
-
-    with open(path, 'r', encoding='ascii', errors='ignore') as f:
-        for raw_line in f:
-            line = raw_line.strip()
-            if not line:
-                continue
-            parts = line.split()
-
-            if parts[0] == 'FONT_ASCENT' and len(parts) > 1:
-                font_ascent = int(parts[1])
-            elif parts[0] == 'FONT_DESCENT' and len(parts) > 1:
-                font_descent = int(parts[1])
-            elif parts[0] == 'CAP_HEIGHT' and len(parts) > 1:
-                cap_height = int(parts[1])
-            elif parts[0] == 'STARTCHAR':
-                current = {
-                    'encoding': None,
-                    'advance': 0,
-                    'bbx': (0, 0, 0, 0),
-                }
-                bitmap = []
-                in_bitmap = False
-            elif current is not None and parts[0] == 'ENCODING' and len(parts) > 1:
-                current['encoding'] = int(parts[1])
-            elif current is not None and parts[0] == 'DWIDTH' and len(parts) > 1:
-                current['advance'] = int(parts[1])
-            elif current is not None and parts[0] == 'BBX' and len(parts) >= 5:
-                current['bbx'] = tuple(int(part) for part in parts[1:5])
-            elif current is not None and parts[0] == 'BITMAP':
-                in_bitmap = True
-            elif current is not None and parts[0] == 'ENDCHAR':
-                encoding = current['encoding']
-                if encoding is not None and 32 <= encoding <= 126:
-                    glyph = _bdf_glyph(current, bitmap, font_ascent)
-                    glyphs[chr(encoding)] = glyph
-                current = None
-                in_bitmap = False
-            elif current is not None and in_bitmap:
-                bitmap.append(line)
-
-    if ' ' not in glyphs:
-        glyphs[' '] = Glyph(rows=tuple(), width=0, height=0, advance=3)
-    if not glyphs:
-        raise ValueError("BDF font contains no ASCII glyphs")
-
-    height_candidates = [glyph.height for glyph in glyphs.values()]
-    if cap_height:
-        height = max(cap_height, max(height_candidates))
-    elif font_ascent is not None and font_descent is not None:
-        height = font_ascent + font_descent
-    else:
-        height = max(height_candidates)
-    return PixelFont(name=name, glyphs=glyphs, height=height, trim_right=1)
-
-
-def _bdf_glyph(current, bitmap, font_ascent) -> Glyph:
-    width, height, x_offset, y_offset = current['bbx']
-    advance = current['advance'] or width + 1
-    if width <= 0 or height <= 0:
-        return Glyph(rows=tuple(), width=0, height=0, advance=max(1, advance))
-
-    if font_ascent is None:
-        top_padding = 0
-        glyph_height = height
-    else:
-        top_padding = max(0, font_ascent - y_offset - height)
-        glyph_height = max(height + top_padding, font_ascent)
-
-    rows = [0] * glyph_height
-    for src_y, hex_row in enumerate(bitmap[:height]):
-        bits = int(hex_row, 16) if hex_row else 0
-        total_bits = len(hex_row) * 4
-        dst_y = top_padding + src_y
-        row = 0
-        for x in range(width):
-            if bits & (1 << (total_bits - 1 - x)):
-                dst_x = x + max(0, x_offset)
-                if 0 <= dst_x < max(width + max(0, x_offset), advance):
-                    row |= 1 << dst_x
-        if 0 <= dst_y < len(rows):
-            rows[dst_y] = row
-
-    return Glyph(
-        rows=tuple(rows),
-        width=max(width + max(0, x_offset), advance),
-        height=glyph_height,
-        advance=max(1, advance),
-    )
-
-
 class TextOverlay(NamedTuple):
     text: str
+    color_rgb: Tuple[int, int, int]
+
+
+class ScrollOverlay(NamedTuple):
+    text: str
+    x: int
+    offset: int
     color_rgb: Tuple[int, int, int]
 
 
@@ -231,6 +128,7 @@ class Display:
             opts.pwm_bits = d['pwm_bits']
         opts.hardware_mapping = d.get('hardware_mapping', 'adafruit-hat-pwm')
         opts.disable_hardware_pulsing = d.get('disable_hardware_pulsing', False)
+        pwm_reason = 'Disabled in configuration' if opts.disable_hardware_pulsing else 'Hardware timing enabled'
         if not opts.disable_hardware_pulsing and _snd_bcm2835_loaded():
             log.warning(
                 "snd_bcm2835 sound module is loaded; forcing disable_hardware_pulsing=True "
@@ -238,6 +136,7 @@ class Display:
                 "See docs/engineering-spec.md for how to disable the sound module."
             )
             opts.disable_hardware_pulsing = True
+            pwm_reason = 'Onboard audio module loaded; reboot required after PWM protection is installed'
         if not opts.disable_hardware_pulsing and _pi5_detected():
             log.warning(
                 "Raspberry Pi 5 detected; forcing disable_hardware_pulsing=True. "
@@ -246,20 +145,26 @@ class Display:
                 "See docs/engineering-spec.md for details."
             )
             opts.disable_hardware_pulsing = True
+            pwm_reason = 'Hardware PWM unsupported by the bundled driver on Raspberry Pi 5'
         opts.pixel_mapper_config = f"Rotate:{d['rotation']}"
         if d.get('panel_type'):
             opts.panel_type = d['panel_type']
 
         self._matrix = RGBMatrix(options=opts)
+        pwm_mode = 'software' if opts.disable_hardware_pulsing else 'hardware'
+        log.info('Effective matrix PWM: %s — %s', pwm_mode, pwm_reason)
+        write_pwm_status(pwm_mode, pwm_reason)
         self._canvas = self._matrix.CreateFrameCanvas()
         self._size = (d['cols'], d['rows'])
         self._gamma_lut = _build_gamma_lut(d['gamma'])
         self._fallback_cfg = cfg.get('fallback', {})
         self._fallback = self._load_fallback(self._fallback_cfg.get('image', 'assets/idle.png'))
         self._text_font = self._load_text_font(cfg)
-        self._current_image = Image.new('RGB', self._size, (0, 0, 0))
+        self._ambient = None
+        self._set_dark()
         self._text_overlay = None
         self._progress_overlay = None
+        self._scroll_overlay = None  # outlives background changes: the scroller owns it
 
     def _load_text_font(self, cfg: dict) -> PixelFont:
         overlays = cfg.get('overlays', {})
@@ -303,9 +208,7 @@ class Display:
 
     def _process(self, img: Image.Image) -> Image.Image:
         img = self._center_crop_square(img)
-        img = img.resize(self._size, Image.LANCZOS)
-        img = img.point(self._gamma_lut)
-        return img
+        return img.resize(self._size, Image.LANCZOS)
 
     def _center_crop_square(self, img: Image.Image) -> Image.Image:
         width, height = img.size
@@ -317,18 +220,44 @@ class Display:
         return img.crop((left, top, left + side, top + side))
 
     def show_image(self, img: Image.Image):
-        processed = self._process(img)
-        self._current_image = processed.copy()
-        self._render()
+        self._show_picture(self._process(img), 'artwork')
 
     def show_fallback(self):
-        self._current_image = self._select_fallback_image()
         self._text_overlay = None
         self._progress_overlay = None
-        self._render()
+        self._show_picture(self._select_fallback_image(), 'idle')
+
+    def show_rotation_photo(self):
+        self._text_overlay = None
+        self._progress_overlay = None
+        self._show_picture(self._load_random_fallback() or self._fallback, 'idle')
 
     def show_screensaver_frame(self, img: Image.Image):
-        self._current_image = img.point(self._gamma_lut)
+        self._show_picture(img, 'idle')
+
+    def show_weather_frame(self, img: Image.Image):
+        self._show_picture(img, 'weather')
+
+    def set_ambient(self, draw):
+        """draw(picture, kind) returns the picture with the clock and weather in it."""
+        self._ambient = draw
+
+    @property
+    def picture_kind(self) -> Optional[str]:
+        """'artwork', 'idle', 'weather', or None while the panel is dark."""
+        return self._picture_kind
+
+    def refresh_ambient(self):
+        """Draw the same picture again with the clock and weather as they are now."""
+        if self._picture_kind is not None:
+            self._show_picture(self._current_image, self._picture_kind)
+
+    def _show_picture(self, img: Image.Image, kind: str):
+        self._current_image = img
+        self._picture_kind = kind
+        if self._ambient is not None:
+            img = self._ambient(img, kind)
+        self._background = img.point(self._gamma_lut)
         self._render()
 
     def _select_fallback_image(self) -> Image.Image:
@@ -415,14 +344,41 @@ class Display:
         self._render()
 
     def clear_progress(self):
+        if self._progress_overlay is None:
+            return  # nothing to take away: radio asks for this at every state it sends
         self._progress_overlay = None
         self._render()
 
+    @property
+    def font_glyphs(self):
+        return self._text_font.glyphs
+
+    def scroll_height(self) -> int:
+        """Rows of the scrolling strip."""
+        glyphs = self._text_font.glyphs.values()
+        return max([self._text_font.height] + [len(glyph.rows) for glyph in glyphs]) + 2
+
+    def text_width(self, text: str) -> int:
+        return self._text_width(text)
+
+    def show_scroll(self, text: str, x: int, offset: int, color_rgb: Tuple[int, int, int]):
+        self._scroll_overlay = ScrollOverlay(text, x, offset, color_rgb)
+        self._render()
+
+    def clear_scroll(self):
+        if self._scroll_overlay is None:
+            return
+        self._scroll_overlay = None
+        self._render()
+
     def _render(self):
-        img = self._current_image.copy()
+        img = self._background.copy()
 
         if self._progress_overlay:
             self._draw_progress(img, self._progress_overlay)
+
+        if self._scroll_overlay:
+            self._draw_scroll(img, self._scroll_overlay)
 
         if self._text_overlay:
             self._draw_text(img, self._text_overlay)
@@ -441,17 +397,32 @@ class Display:
                 if 0 <= x < self._size[0] and 0 <= y < self._size[1]:
                     pixels[x, y] = (0, 0, 0)
 
+        self._draw_glyphs(pixels, overlay.text, x0, y0, overlay.color_rgb)
+
+    def _draw_glyphs(self, pixels, text: str, x0: int, y0: int, color_rgb):
         cursor = x0
-        for char in overlay.text:
-            glyph = font.glyphs.get(char, font.glyphs[' '])
-            for y, row in enumerate(glyph.rows):
-                for x in range(glyph.width):
-                    if row & (1 << x):
-                        px = cursor + x
-                        py = y0 + y
-                        if 0 <= px < self._size[0] and 0 <= py < self._size[1]:
-                            pixels[px, py] = overlay.color_rgb
+        for char in text:
+            glyph = self._text_font.glyphs.get(char, self._text_font.glyphs[' '])
+            if cursor < self._size[0] and cursor + glyph.width > 0:
+                for y, row in enumerate(glyph.rows):
+                    for x in range(glyph.width):
+                        if row & (1 << x):
+                            px = cursor + x
+                            py = y0 + y
+                            if 0 <= px < self._size[0] and 0 <= py < self._size[1]:
+                                pixels[px, py] = color_rgb
             cursor += glyph.advance
+
+    def _draw_scroll(self, img: Image.Image, overlay):
+        """A black strip across the panel, `offset` pixels above the bottom or progress bar."""
+        pixels = img.load()
+        height = self.scroll_height() - 2
+        base = self._size[1] - (self._progress_overlay.height if self._progress_overlay else 0)
+        top = max(0, base - overlay.offset - height - 2)
+        for y in range(top, min(self._size[1], top + height + 2)):
+            for x in range(self._size[0]):
+                pixels[x, y] = (0, 0, 0)
+        self._draw_glyphs(pixels, overlay.text, overlay.x, top + 1, overlay.color_rgb)
 
     def _draw_progress(self, img: Image.Image, overlay):
         pixels = img.load()
@@ -478,9 +449,14 @@ class Display:
     def clear(self):
         self._canvas.Clear()
         self._canvas = self._matrix.SwapOnVSync(self._canvas)
-        self._current_image = Image.new('RGB', self._size, (0, 0, 0))
+        self._set_dark()
         self._text_overlay = None
         self._progress_overlay = None
+        self._scroll_overlay = None
+
+    def _set_dark(self):
+        self._current_image = self._background = Image.new('RGB', self._size, (0, 0, 0))
+        self._picture_kind = None
 
     def _fit_text(self, text: str) -> str:
         text = ''.join(ch for ch in text.upper() if ch in self._text_font.glyphs)
