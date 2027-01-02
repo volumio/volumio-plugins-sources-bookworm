@@ -246,5 +246,19 @@
   "NONE": "None",
   "TOOLS": "Tools",
   "PURECAMILLAGUI": "Purecamillagui",
-  "DRCFIR_SETTINGS": "DRC-FIR settings"
+  "DRCFIR_SETTINGS": "DRC-FIR settings",
+  "XO_LABEL": "Active Crossover & Frequency Correction",
+  "XO_GENERAL": "Active Crossover",
+  "XO_PAGE": "Open crossover page",
+  "XO_PAGE_DOC": "Splits the stereo signal into 2, 3 or 4 frequency bands (ways), one per driver. Outputs 1-2 carry the lowest band (left/right), then 3-4, 5-6 and 7-8. Open the crossover page to set the low cut, high cut, gain, delay and polarity of each way, then click Apply all. Check your filters before powering the amplifiers: any other DSP mode sends the full range signal to outputs 1-2.",
+  "XO_CORRECTION": "Frequency Correction (applied before the frequency split)",
+  "XO_APPLY": "Apply Correction",
+  "XO_PREAMP": "Auto preamp (avoid clipping)",
+  "XO_PREAMP_DOC": "Lowers the input level by the highest gain of any output (parametric filters, crossover and way gains) plus 2 dB of headroom, to avoid digital clipping. FIR filters are not included in this calculation: keep their gain at 0 dB or below. Click Apply Correction after changing it.",
+  "XO_TABLE": "Open parametric EQ table (before frequency split)",
+  "XO_TABLE_DOC": "Frequency Correction is applied to the left and right channels BEFORE the frequency split, so it affects all ways. Parametric EQ (IIR filters: PK peaking, LS low shelf, HS high shelf) is edited in this table and applied with the Apply button of the table page. It can be combined with FIR filters.",
+  "XO_FIRL": "FIR left channel (before frequency split)",
+  "XO_FIRL_DOC": "FIR correction file for the left channel, applied before the frequency split. Put your files (wav, txt, pcm or raw float32, dbl) in INTERNAL/FusionDsp/filters, made for the sample rate in use. Select None to disable, then click Apply Correction.",
+  "XO_FIRR": "FIR right channel (before frequency split)",
+  "XO_FIRR_DOC": "FIR correction file for the right channel, applied before the frequency split. Put your files (wav, txt, pcm or raw float32, dbl) in INTERNAL/FusionDsp/filters, made for the sample rate in use. Select None to disable, then click Apply Correction."
 }

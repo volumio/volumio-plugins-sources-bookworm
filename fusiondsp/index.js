@@ -18,6 +18,7 @@ const path = require('path');
 const http = require('http');
 const WebSocket = require('ws');
 const { CamillaDsp } = require('./camilladsp-js');
+const crossover = require('./crossover');
 const url = 'ws://localhost:9876';
 
 //---global Eq Variables
@@ -208,6 +209,7 @@ FusionDsp.prototype.onStart = function () {
     self.config.set('testclipping', false);
 
     self.commandRouter.loadI18nStrings();
+    crossover.startServer(self); // page available from startup
     self.commandRouter.executeOnPlugin('audio_interface', 'alsa_controller', 'updateALSAConfigFile');
 
     // if mixer set to none, do not show loudness settings
@@ -302,6 +304,7 @@ FusionDsp.prototype.onStop = function () {
     if (self._stopSampleRateWatcher) {
       self._stopSampleRateWatcher();
     }
+    crossover.stopServer();
     if (self._configReloadDebounceTimeout) {
       clearTimeout(self._configReloadDebounceTimeout);
       self._configReloadDebounceTimeout = null;
@@ -591,6 +594,8 @@ FusionDsp.prototype.getUIConfig = function () {
         configureVeryAdvSet(self, uiconf);
 
 
+        crossover.configureUI(self, uiconf);
+
         defer.resolve(uiconf);
       } catch (e) {
         self.logger.error(logPrefix + ' Error: ' + e);
@@ -626,6 +631,7 @@ function getDspLabel(self, selectedsp) {
     'convfir': 'CONV_LABEL',
     'purecgui': 'Pure CamillaDsp gui'
   };
+  if (selectedsp === 'crossover') return self.commandRouter.getI18nString('XO_LABEL');
   return labels[selectedsp] ? self.commandRouter.getI18nString(labels[selectedsp]) : 'EQ15';
 }
 
@@ -636,6 +642,8 @@ function getDspOptions(self, isArmv6l) {
     { value: '2XEQ15', label: self.commandRouter.getI18nString('2XEQ15_LABEL') },
     { value: 'PEQ', label: self.commandRouter.getI18nString('PEQ_LABEL') }
   ];
+
+  if (!isArmv6l) baseOptions.push({ value: 'crossover', label: self.commandRouter.getI18nString('XO_LABEL') });
 
   if (!isArmv6l) {
     baseOptions.push(
@@ -1210,7 +1218,7 @@ function configurePresetSelection(self, uiconf, selectedsp) {
 
   self.configManager.setUIConfigParam(uiconf, 'sections[2].content[0].value.value', value);
   self.configManager.setUIConfigParam(uiconf, 'sections[2].content[0].value.label', plabel);
-  if ((selectedsp != 'EQ3' && selectedsp != 'purecgui')) {
+  if (selectedsp != 'EQ3' && selectedsp != 'purecgui' && selectedsp != 'crossover') {
     try {
       const items = fs.readdirSync(pFolder);
       const itemsf = items.map(item => item.replace(/^\./, '').replace(/\.json$/, ''));
@@ -1362,6 +1370,14 @@ function configureVeryAdvSet(self, uiconf) {
     self.configManager.pushUIConfigParam(uiconf, 'sections[12].content[0].options', { value: item, label: item });
   });
 }
+
+FusionDsp.prototype.isTrustedRequest = function (req, port) {
+  return isSameOriginRequest(req, this.config.get('address'), port);
+};
+
+FusionDsp.prototype.savexofir = function (data) {
+  crossover.save(this, data);
+};
 
 FusionDsp.prototype.refreshUI = function () {
   const self = this;
@@ -3628,13 +3644,15 @@ FusionDsp.prototype.getCamillaFiltersConfig = function (selectedsp, chunksize, h
   let autoatt = self.config.get('autoatt')
 
   //----compose output----
+  // the crossover needs one output pair per way, other modes stay stereo
+  const outchannels = selectedsp === 'crossover' ? crossover.outputChannels(self) : 2;
   if (testclipping) {
     self.logger.info(logPrefix + ' Clipping test mode enabled, output will be sent to /dev/null in camilla');
 
     var composeout = ''
     composeout += '  playback:' + '\n';
     composeout += '    type: File' + '\n';
-    composeout += '    channels: 2' + '\n';
+    composeout += '    channels: ' + outchannels + '\n';
     composeout += '    filename: "/dev/null"' + '\n';
     composeout += '    format: S32_LE' + '\n';
 
@@ -3644,7 +3662,7 @@ FusionDsp.prototype.getCamillaFiltersConfig = function (selectedsp, chunksize, h
     var composeout = ''
     composeout += '  playback:' + '\n';
     composeout += '    type: Alsa' + '\n';
-    composeout += '    channels: 2' + '\n';
+    composeout += '    channels: ' + outchannels + '\n';
     composeout += '    device: "postDsp"' + '\n';
     composeout += '    format: S32_LE' + '\n';
   }
@@ -3680,6 +3698,19 @@ FusionDsp.prototype.getCamillaFiltersConfig = function (selectedsp, chunksize, h
     composeddevice += '  capture_samplerate: ' + capturesamplerate;
     composeddevice = '\n';
   }
+  // crossover: same devices section as above, only filters, mixer and pipeline differ
+  if (selectedsp === 'crossover') {
+    const xo = crossover.sections(self, outputsamplerate);
+    return fs.readFileSync(__dirname + "/camilladsp.conf.yml", 'utf8')
+      .replace("${chunksize}", () => chunksize)
+      .replace("${resampling}", () => composeddevice)
+      .replace("${outputsamplerate}", () => outputsamplerate)
+      .replace("${composeout}", () => composeout)
+      .replace("${resulteq}", () => xo.filters)
+      .replace("${mixers}", () => xo.mixers)
+      .replace("${composedpipeline}", () => xo.pipeline);
+  }
+
   //------crossfeed section------
 
   var crossconfig = self.config.get('crossfeed')

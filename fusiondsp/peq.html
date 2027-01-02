@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parametric correction</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;margin:16px;max-width:640px}table{width:100%;border-collapse:collapse}th,td{padding:3px;text-align:left}input,select{width:100%;box-sizing:border-box;font:inherit;padding:6px}button{font:inherit;padding:8px 12px;margin:8px 4px 0 0}textarea{width:100%;height:90px}</style>
+<p><a href="/">← Crossover</a></p><h2>Parametric correction</h2><p><b>Applied to left and right BEFORE the frequency split</b>, so it affects all ways.</p>
+<table><thead><tr><th>Type</th><th>Freq. (Hz)</th><th>Gain (dB)</th><th>Q</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<button id="add">Add row</button><button id="exit">✕ Exit</button><button id="save">Apply</button><p id="msg" role="status"></p>
+<details><summary>Paste a list (REW / Equalizer APO text export)</summary><textarea id="txt" placeholder="Filter 1: ON PK Fc 45 Hz Gain -3.0 dB Q 4.00"></textarea><button id="imp">Replace table</button></details>
+<script>
+const $=id=>document.getElementById(id);
+let dirty=false;
+function row(f={type:'PK',freq:'',gain:0,q:0.707}){
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><select><option>PK</option><option>LS</option><option>HS</option></select></td>'+'<td><input inputmode="decimal"></td>'.repeat(3)+'<td><button title="Delete">✕</button></td>';
+  const [t,a,b,c]=tr.querySelectorAll('select,input');
+  t.value=f.type;a.value=f.freq;b.value=f.gain;c.value=f.q;
+  tr.querySelector('button').onclick=()=>{tr.remove();dirty=true;};
+  $('rows').append(tr);
+}
+$('add').onclick=()=>{row();dirty=true;};
+$('rows').oninput=()=>dirty=true;
+$('imp').onclick=()=>{
+  const re=/\bON\s+(PK|PEQ|LSC|LSQ|LS|HSC|HSQ|HS)\b.*?Fc\s+([\d.,]+)\s*Hz\s+Gain\s+(-?[\d.,]+)\s*dB(?:\s+Q\s+([\d.,]+))?/i;
+  const found=$('txt').value.split('\n').map(l=>l.match(re)).filter(Boolean);
+  if(!found.length){$('msg').textContent='No filter recognised, table unchanged.';return;}
+  $('rows').textContent='';dirty=true;
+  found.forEach(m=>row({type:m[1].toUpperCase().replace('PEQ','PK').replace(/^([LH]S).*/,'$1'),freq:m[2],gain:m[3],q:m[4]||0.707}));
+  $('msg').textContent=found.length+' filters imported. Check them, then apply.';
+};
+$('save').onclick=async()=>{
+  const peq=[...$('rows').children].map(tr=>{const [type,freq,gain,q]=[...tr.querySelectorAll('select,input')].map(e=>e.value);return{type,freq,gain,q};});
+  try{
+    const r=await fetch('/api/peq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(peq)});
+    $('msg').textContent=(await r.json()).message;if(r.ok)dirty=false;
+  }catch(e){$('msg').textContent='Volumio is not responding.';}
+};
+fetch('/api/peq').then(r=>r.json()).then(l=>l.forEach(row)).catch(()=>$('msg').textContent='Cannot read settings.');
+
+// close the tab; if the browser refuses, go back to the Volumio UI
+$('exit').onclick=()=>{
+  if(dirty&&!confirm('Changes not applied will be lost. Exit?'))return;
+  window.close();
+  setTimeout(()=>location.href='http://'+location.hostname+'/',300);
+};
+</script></html>

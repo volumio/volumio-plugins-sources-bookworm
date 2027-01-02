@@ -1,11 +1,11 @@
 {
   "id": "fusiondsp",
-  "version": "3.2.2",
+  "version": "3.3.0",
   "type": "audio_interface",
   "function": "dsp",
   "title": "FusionDsp",
   "description": "A complete DSP centre for Volumio",
-  "changelog": "3.2.2: Refresh apt package indexes and declare shipped binaries.",
+  "changelog": "3.3.0: Active 2 to 4 way crossover and frequency correction mode for 8-output DACs.",
   "icon": "fa-sliders fa-rotate-90",
   "engines": {
     "volumio": ">=4.0.0 <5.0.0",

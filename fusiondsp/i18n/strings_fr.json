@@ -240,5 +240,19 @@
   "NONE": "None",
   "TOOLS": "Tools",
   "PURECAMILLAGUI": "Purecamillagui",
-  "DRCFIR_SETTINGS": "DRC-FIR settings"
+  "DRCFIR_SETTINGS": "DRC-FIR settings",
+  "XO_LABEL": "Crossover actif et correction fréquentielle",
+  "XO_GENERAL": "Crossover actif",
+  "XO_PAGE": "Ouvrir la page du crossover",
+  "XO_PAGE_DOC": "Sépare le signal stéréo en 2, 3 ou 4 bandes de fréquences (voies), une par haut-parleur. Les sorties 1-2 portent la bande la plus basse (gauche/droite), puis 3-4, 5-6 et 7-8. Ouvrez la page du crossover pour régler la coupure basse, la coupure haute, le gain, le retard et la polarité de chaque voie, puis cliquez sur Apply all. Vérifiez vos filtres avant d'allumer les amplificateurs : les autres modes DSP envoient le signal complet sur les sorties 1-2.",
+  "XO_CORRECTION": "Correction fréquentielle (avant la séparation en voies)",
+  "XO_APPLY": "Appliquer la correction",
+  "XO_PREAMP": "Préampli automatique (évite la saturation)",
+  "XO_PREAMP_DOC": "Baisse le niveau d'entrée du gain maximal d'une sortie (filtres paramétriques, crossover et gains des voies) plus 2 dB de marge, pour éviter la saturation numérique. Les filtres FIR ne sont pas comptés : gardez leur gain à 0 dB au maximum. Cliquez sur Appliquer la correction après modification.",
+  "XO_TABLE": "Ouvrir le tableau de l'égaliseur paramétrique",
+  "XO_TABLE_DOC": "La correction est appliquée aux canaux gauche et droit AVANT la séparation en voies, elle agit donc sur toutes les voies. L'égaliseur paramétrique (filtres IIR : PK cloche, LS plateau bas, HS plateau haut) se règle dans ce tableau et s'applique avec le bouton Apply de la page. Il peut être combiné aux filtres FIR.",
+  "XO_FIRL": "FIR canal gauche (avant la séparation)",
+  "XO_FIRL_DOC": "Fichier FIR de correction du canal gauche, appliqué avant la séparation en voies. Placez vos fichiers (wav, txt, pcm ou raw float32, dbl) dans INTERNAL/FusionDsp/filters, prévus pour la fréquence d'échantillonnage utilisée. Choisissez None pour désactiver, puis appliquez.",
+  "XO_FIRR": "FIR canal droit (avant la séparation)",
+  "XO_FIRR_DOC": "Fichier FIR de correction du canal droit, appliqué avant la séparation en voies. Placez vos fichiers (wav, txt, pcm ou raw float32, dbl) dans INTERNAL/FusionDsp/filters, prévus pour la fréquence d'échantillonnage utilisée. Choisissez None pour désactiver, puis appliquez."
 }

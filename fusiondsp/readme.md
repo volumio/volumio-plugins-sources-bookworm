@@ -18,6 +18,7 @@ Provides
     - import for local EQ file (must be in /data/INTERNAL/FusionDsp/peq/)
 - Or a convolution filters (FIR) with autoswitch samplerate for filters
     - DRC-FIR to create filter with an impulse
+- Or an active 2 to 4 way stereo crossover for 8-output DACs, with parametric and FIR frequency correction (see CROSSOVER.md)
 - Access to CamillaDsp gui for advanced user
 
 For all (except EQ3)

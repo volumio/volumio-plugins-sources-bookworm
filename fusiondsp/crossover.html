@@ -1,0 +1,188 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Active crossover</title>
+<style>
+body{margin:0;padding:16px;background:#1b1d1f;color:#e4e7e9;font:15px system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px}h1{font-size:24px;margin:0;flex:1}
+#ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}section{background:#2a2d30;border-radius:8px;padding:14px}
+h2{font-size:19px;margin:0;display:flex;justify-content:space-between}small{font-size:13px;color:#aab0b5;font-weight:400}
+h3{font-size:14px;color:#54c688;margin:12px 0 6px}hr{border:0;border-top:1px solid #60666c;margin:12px 0 0}
+label{display:flex;justify-content:space-between;align-items:center;min-height:38px;gap:8px}
+select,input:not([type=checkbox]){width:150px;box-sizing:border-box;background:#3a3e42;color:inherit;border:1px solid #565b60;border-radius:4px;padding:6px 8px;font:inherit}
+header select{width:80px}input[type=checkbox]{width:20px;height:20px;accent-color:#54c688}
+input.linked{border:2px solid #54c688}:disabled{opacity:.4}
+.spacer{min-height:38px}.warn{color:#ffb454;font-size:13px;margin:6px 0 0}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}#bar input{width:180px}
+#graph{margin-top:16px;background:#111;border-radius:8px;padding:10px}#graph[hidden]{display:none}.scroll{overflow-x:auto}#graph svg{width:100%;min-width:760px;display:block}
+#graph p{margin:6px 0;color:#aab0b5;font-size:13px}
+footer{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:12px;margin-top:16px}
+button,.sec{background:#54c688;color:#10231a;border:0;border-radius:5px;padding:10px 18px;font:700 15px system-ui;text-decoration:none}.sec{background:#3a3e42;color:#e4e7e9}
+</style>
+<header><h1>Active crossover</h1><label>Number of ways <select id="n"><option>2</option><option>3</option><option>4</option></select></label><span id="vol"></span><button class="sec" id="exit">✕ Exit</button></header>
+<div id="bar">Presets <select id="presets"></select><button class="sec" id="pload">Load</button><button class="sec" id="pdel">Delete</button><input id="pname" placeholder="New preset name" maxlength="40"><button class="sec" id="psave">Save</button></div>
+<div id="ways"></div>
+<div id="graph" hidden><label style="justify-content:flex-start"><input type="checkbox" id="withpeq"> Add parametric correction to ways and sum</label><div class="scroll" id="plot"></div><p id="note"></p></div>
+<footer><span id="msg" role="status"></span><a class="sec" href="/peq">Parametric correction (before frequency split)…</a><button class="sec" id="show">Show response</button><button id="save">Apply all</button></footer>
+<script>
+let c,dirty=false;
+const NAMES={2:['low','high'],3:['low','mid','high'],4:['low','low-mid','high-mid','high']};
+const COLORS=['#4aa8ff','#54c688','#ffb454','#e07bd0'];
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e;};
+const row=(text,control)=>el('label',{},text,control);
+function select(options,value,onchange){
+  const s=el('select');
+  options.forEach(([v,t])=>s.append(el('option',{value:v,textContent:t})));
+  s.value=value;s.onchange=()=>onchange(s.value);return s;
+}
+function input(obj,key,cls){
+  const i=el('input',{value:obj[key],inputMode:'decimal',className:cls||''});
+  i.oninput=()=>obj[key]=i.value;return i;
+}
+function copyLink(i){const w=c.way[i];if(w.link&&w.hp.type!=='none'&&c.way[i-1].lp.type!=='none')w.hp.freq=c.way[i-1].lp.freq;}
+function filter(i,key,title){
+  const w=c.way[i],f=w[key],off=f.type==='none',box=el('div',{},el('h3',{textContent:title}));
+  if(key==='hp'){
+    if(i){const cb=el('input',{type:'checkbox',checked:w.link});cb.onchange=()=>{w.link=cb.checked;copyLink(i);draw();};box.append(row('🔗 Link to previous way',cb));}
+    else box.append(el('div',{className:'spacer'}));
+  }
+  box.append(row('Type',select([['none','None'],...Object.keys(c.orders).map(t=>[t,t])],f.type,v=>{
+    f.type=v;if(v!=='none'&&!c.orders[v].includes(Number(f.order)))f.order=4;copyLink(i);if(i<c.ways-1)copyLink(i+1);draw();})));
+  const orders=off?[['','—']]:c.orders[f.type].map(o=>[o,o+' · '+o*6+' dB/oct']);
+  const order=select(orders,off?'':f.order,v=>f.order=Number(v));order.disabled=off;box.append(row('Order',order));
+  // linked pair: high cut of a way and low cut of the next one
+  const j=key==='hp'?i:i+1,linked=!off&&j>0&&j<c.ways&&c.way[j].link&&c.way[j-1].lp.type!=='none'&&c.way[j].hp.type!=='none';
+  const freq=input(f,'freq',linked?'linked':'');freq.id=key+i;freq.disabled=off;
+  if(off){freq.value='—';}
+  if(linked){freq.oninput=()=>{f.freq=freq.value;const other=key==='hp'?['lp',i-1]:['hp',i+1];c.way[other[1]][other[0]].freq=freq.value;$(other.join('')).value=freq.value;};}
+  box.append(row('Frequency (Hz)',freq));
+  if(key==='hp'&&off&&i)box.append(el('p',{className:'warn',textContent:'⚠ No low cut: bass reaches this driver.'}));
+  return box;
+}
+function draw(){
+  $('ways').textContent='';
+  for(let i=0;i<c.ways;i++){
+    const w=c.way[i],name=NAMES[c.ways][i];
+    const inv=el('input',{type:'checkbox',checked:w.invert});inv.onchange=()=>w.invert=inv.checked;
+    $('ways').append(el('section',{},
+      el('h2',{},'Way '+(i+1)+' · '+name,el('small',{textContent:'Outputs '+(2*i+1)+'-'+(2*i+2)})),
+      filter(i,'hp','Low cut (high-pass)'),el('hr'),
+      el('h3',{textContent:'Level'}),row('Gain (dB)',input(w,'gain')),row('Delay (ms)',input(w,'delay')),row('Invert polarity',inv),el('hr'),
+      filter(i,'lp','High cut (low-pass)')));
+  }
+}
+$('n').onchange=()=>{
+  c.ways=Number($('n').value);
+  // the top way has no high cut, the others get one
+  c.way.slice(0,c.ways).forEach((w,i)=>{
+    if(i===c.ways-1)w.lp.type='none';
+    else if(w.lp.type==='none'){const next=c.way[i+1].hp;w.lp={type:'LinkwitzRiley',order:4,freq:next.freq};}
+  });
+  draw();
+};
+$('save').onclick=async()=>{
+  try{
+    const r=await fetch('/api/xo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
+    $('msg').textContent=(await r.json()).message;if(r.ok)dirty=false;
+  }catch(e){$('msg').textContent='Volumio is not responding.';}
+};
+const post=async(url,body)=>{
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await r.json();if(!r.ok)throw new Error(data.message);return data;
+};
+const read=()=>fetch('/api/xo').then(r=>r.json()).then(data=>{
+  c=data;dirty=false;$('n').value=c.ways;
+  $('vol').textContent=c.volumeEnabled?'Volume: managed by Volumio':'⚠ Volumio mixer is off: output is at FULL level';
+  draw();plot();
+});
+
+// ---------- graph ----------
+let data,timer,seq=0;
+const NS='http://www.w3.org/2000/svg';
+function svg(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e;}
+const hzText=v=>v>=1000?+(v/1000).toFixed(2)+' kHz':+v.toFixed(0)+' Hz';
+function render(){
+  if(!data)return;
+  const add=$('withpeq').checked,sum=data.sum.map((v,k)=>add?v+data.peq[k]:v);
+  const ways=data.ways.map(a=>add?a.map((v,k)=>v+data.peq[k]):a);
+  const top=Math.max(10,6*Math.ceil((Math.max(...sum,...data.peq,...ways.flat())+6)/6)),bottom=-48;
+  const X=f=>55+Math.log10(f/10)/Math.log10(2000)*1125,Y=v=>30+(top-v)/(top-bottom)*590;
+  const g=svg('svg',{viewBox:'0 0 1200 690','font-size':13,'font-family':'system-ui'});
+  const line=(x1,y1,x2,y2,stroke,extra)=>g.append(svg('line',{x1,y1,x2,y2,stroke,...extra}));
+  const text=(x,y,t,fill,anchor)=>g.append(svg('text',{x,y,fill,'text-anchor':anchor||'middle'},t));
+  [10,20,50,100,200,500,1000,2000,5000,10000,20000].forEach(f=>{line(X(f),30,X(f),620,'#333');text(X(f),638,f>=1000?f/1000+'k':f,'#aab0b5');});
+  for(let v=bottom;v<=top;v+=6){line(55,Y(v),1180,Y(v),v===0?'#666':'#333');text(48,Y(v)+4,v,'#aab0b5','end');}
+  text(618,658,'Frequency (Hz)','#aab0b5');text(20,18,'dB','#aab0b5','start');
+  const clip=svg('clipPath',{id:'area'});clip.append(svg('rect',{x:55,y:30,width:1125,height:590}));g.append(clip);
+  const curve=(values,stroke,extra)=>g.append(svg('path',{d:values.map((v,k)=>(k?'L':'M')+X(data.freqs[k]).toFixed(1)+' '+Y(Math.max(v,bottom-20)).toFixed(1)).join(''),fill:'none',stroke,'stroke-width':2,'clip-path':'url(#area)',...extra}));
+  ways.forEach((a,i)=>curve(a,COLORS[i]));
+  curve(data.peq,'#c9a0ff',{'stroke-dasharray':'2 3'});
+  curve(sum,'#fff',{'stroke-dasharray':'8 5'});
+  // cut-off markers, labels offset to avoid overlapping
+  const marks=[];
+  c.way.slice(0,c.ways).forEach((w,i)=>['hp','lp'].forEach(k=>{
+    if(w[k].type==='none')return;const f=Number(String(w[k].freq).replace(',','.')),name=k.toUpperCase();
+    const same=marks.find(m=>m.f===f);if(same){if(!same.kinds.includes(name))same.kinds.push(name);}else marks.push({f,kinds:[name],color:COLORS[i]});
+  }));
+  const rows=[];
+  marks.sort((a,b)=>a.f-b.f).forEach(m=>{
+    let r=0;while(rows[r]!==undefined&&X(m.f)-rows[r]<110)r++;rows[r]=X(m.f);
+    line(X(m.f),30,X(m.f),620,m.color,{'stroke-dasharray':'8 3 2 3',opacity:.6});
+    text(X(m.f),44+r*16,m.kinds.join(' / ')+' '+hzText(m.f),m.color);
+  });
+  // label in the middle of each curve
+  c.way.slice(0,c.ways).forEach((w,i)=>{
+    const lo=w.hp.type==='none'?20:Number(w.hp.freq),hi=w.lp.type==='none'?20000:Number(w.lp.freq),mid=Math.sqrt(lo*hi);
+    let k=data.freqs.findIndex(f=>f>=mid);if(k<0)k=data.freqs.length-1;
+    const x=Math.min(1085,Math.max(150,X(data.freqs[k]))),y=Math.min(550,Math.max(120,Y(ways[i][k])+70+(i%2)*55));
+    line(X(data.freqs[k]),Y(Math.max(bottom,ways[i][k])),x,y-16,COLORS[i],{opacity:.6});
+    g.append(svg('rect',{x:x-90,y:y-16,width:180,height:40,rx:4,fill:'#000',stroke:COLORS[i]}));
+    text(x,y,'Way '+(i+1)+' · '+NAMES[c.ways][i],COLORS[i]);
+    text(x,y+17,w.gain+' dB · '+w.delay+' ms · '+(w.invert?'INVERTED':'normal'),COLORS[i]);
+  });
+  [...ways.map((a,i)=>['Way '+(i+1),COLORS[i]]),['Electrical sum (dashed)','#fff'],['Parametric EQ (dotted)','#c9a0ff']]
+    .forEach(([t,col],k,all)=>text(618+(k-(all.length-1)/2)*170,682,t,col));
+  $('plot').replaceChildren(g);
+}
+function plot(){
+  if($('graph').hidden||!c)return;
+  clearTimeout(timer);
+  timer=setTimeout(async()=>{
+    const n=++seq;
+    try{
+      const d=await post('/api/response',c);if(n!==seq)return;data=d;render();
+      $('note').textContent='Preview of the values on screen (sound changes only after Apply). Left channel at '+hzText(d.samplerate)+'. Electrical sum only: speakers and room are not included.'+(d.fir?' FIR filters are NOT included.':'');
+    }catch(e){if(n===seq)$('note').textContent='Graph not updated: '+e.message;}
+  },250);
+}
+document.addEventListener('input',e=>{if(e.target.id!=='pname'){if(e.target.id!=='withpeq')dirty=true;plot();}});
+document.addEventListener('change',e=>{if(e.target.id==='withpeq')render();else{if(!['pname','presets'].includes(e.target.id))dirty=true;plot();}});
+$('show').onclick=()=>{$('graph').hidden=!$('graph').hidden;$('show').textContent=$('graph').hidden?'Show response':'Hide response';plot();};
+
+// ---------- presets ----------
+const listPresets=keep=>fetch('/api/presets').then(r=>r.json()).then(names=>{
+  $('presets').replaceChildren(...names.map(n=>el('option',{value:n,textContent:n})));
+  if(keep&&names.includes(keep))$('presets').value=keep;
+});
+async function presetAction(action,name){
+  try{
+    $('msg').textContent=(await post('/api/presets',{action,name,settings:c})).message;
+    await listPresets(name);if(action==='load')await read();
+  }catch(e){$('msg').textContent=e.message;}
+}
+$('psave').onclick=()=>{
+  const name=$('pname').value.trim();
+  if([...$('presets').options].some(o=>o.value===name)&&!confirm('Overwrite preset "'+name+'"?'))return;
+  presetAction('save',name);
+};
+$('pload').onclick=()=>{const n=$('presets').value;if(n&&confirm('Load "'+n+'" and apply it to the sound now? Check amplifier level first.'))presetAction('load',n);};
+$('pdel').onclick=()=>{const n=$('presets').value;if(n&&confirm('Delete preset "'+n+'"?'))presetAction('delete',n);};
+
+// close the tab; if the browser refuses, go back to the Volumio UI
+$('exit').onclick=()=>{
+  if(dirty&&!confirm('Changes not applied will be lost. Exit?'))return;
+  window.close();
+  setTimeout(()=>location.href='http://'+location.hostname+'/',300);
+};
+
+read().catch(()=>$('msg').textContent='Cannot read settings.');
+listPresets().catch(()=>{});
+</script></html>
