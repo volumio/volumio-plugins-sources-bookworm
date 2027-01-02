@@ -1,0 +1,54 @@
+{
+  "id": "litgui",
+  "version": "0.2.6",
+  "type": "user_interface",
+  "function": "litgui",
+  "title": "LitGUI",
+  "description": "Another interface for Volumio 4, for phones, tablets and computers: large covers, browsing, search and the queue, with audio quality at a glance. It runs beside Volumio's own interface on port 7777. At home it needs no account. Optional, with a LitGUI account and a paid subscription: remote access and AI playlists. Both are off until you link the player.",
+  "icon": "fa-paint-brush",
+  "changelog": "0.2.6: After you press Play, the song, the queue and the Pause button show right away. If LitGUI can't be loaded, Volumio runs on without it. Updating from 0.2.3 or older restarts Volumio once and the music stops. Next and Pause hold in quick taps too, also right after you resume a song. A song you pick in the queue shows Pause right away. A player you remove on the dashboard shows it within about two minutes. The browser tab shows your player's name. After an update your browser always gets the new page. 0.2.5: This update restarts Volumio once, and the music stops. LitGUI loads your music right away when its page was open while Volumio started. 0.2.4: Pause works at once, also while a song is still loading, and the button stays on Pause until the song plays. A song that can't be played no longer holds up the other buttons, and LitGUI says so. After a stop or pause, also one on Volumio's own page, a skip tapped before it no longer starts another song, and several quick skips on the last song end the album. LitGUI shows the song that really plays, also after Pause. A stopped player keeps its last song and its buttons. Radio is shown as playing again after a pause. Qobuz artists have their pictures. The page that asks for the PIN has a new look. 0.2.3: After Next on the last song of a Tidal or Qobuz album, Play and the other buttons work again right away. 0.2.1: After an update from Volumio's plugin page LitGUI starts again by itself, and stays off if it was off. A button on LitGUI's settings page makes it the interface Volumio opens with. 0.2.0: Optional, with a LitGUI account and a subscription: use the player away from home, and AI playlists. Remote access follows LitGUI's switch in Volumio, and uninstalling ends it. Zones: the other Volumio players at home and this player's Google Cast speakers. Home Assistant devices in LitGUI, when Home Assistant is set up for it. A PIN for LitGUI's page, if you want one. The player refreshes itself when your phone or tablet wakes up. Seek within a track from your phone.",
+  "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
+  "arch": ["armhf", "amd64"],
+  "permissions": [
+    "playback",
+    "broadcast",
+    "ui:toast",
+    "plugin:audio_interface.outputs",
+    "plugin:miscellanea.appearance",
+    "plugin:music_service.mpd",
+    "plugin:music_service.qobuz",
+    "plugin:music_service.tidal",
+    "plugin:system_controller.my_volumio",
+    "plugin:system_controller.volumiodiscovery"
+  ],
+  "network": [
+    "litgui.com",
+    "*.litgui.app",
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "region1.v2.argotunnel.com",
+    "region2.v2.argotunnel.com",
+    "*.argotunnel.com",
+    "api.cloudflare.com"
+  ],
+  "system": {
+    "services": ["litgui-tunnel.service"],
+    "writes": [
+      "/data/configuration/user_interface/litgui",
+      "/etc/group",
+      "/etc/gshadow",
+      "/etc/passwd",
+      "/etc/shadow",
+      "/etc/litgui-tunnel",
+      "/etc/systemd/system/litgui-tunnel.service",
+      "/etc/tmpfiles.d/litgui-ai.conf",
+      "/run/litgui-ai",
+      "/run/litgui-tunnel",
+      "/usr/local/sbin/litgui-tunnel-wrapper",
+      "/var/lib/litgui-pair",
+      "/var/lib/litgui-tunnel"
+    ]
+  },
+  "test": { "credentials": ["litgui-account"] },
+  "license": "GPL-3.0-only"
+}

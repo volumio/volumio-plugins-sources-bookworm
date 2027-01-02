@@ -1,5 +1,23 @@
 {
   "OPEN_SECTION_LABEL": "Open LitGUI",
-  "OPEN_SECTION_DESC": "LitGUI runs on port 7777. Open it using the address that matches the network you use to reach this device.",
-  "OPEN_BUTTON_LABEL": "Open LitGUI"
+  "OPEN_SECTION_DESC": "More than one address here? Use the one on your network.",
+  "OPEN_BUTTON_LABEL": "Open LitGUI",
+  "OPEN_NO_ADDRESS": "No network address detected. Open http://<device-ip>:%d manually.",
+  "STANDARD_LABEL": "Open Volumio with LitGUI",
+  "STANDARD_DESC": "To go back: LitGUI, Settings, Switch active interface.",
+  "LINKING_SECTION_LABEL": "Remote access",
+  "LINKING_SECTION_DESC": "Allow linking, then enter the pairing code from your dashboard in LitGUI, under Settings. While linking is allowed, anyone on your network can enter a code.",
+  "LINKING_TURN_ON": "Allow linking for 10 minutes",
+  "LINKING_TURN_OFF": "Stop allowing linking",
+  "LINKING_IS_OFF": "Linking is off.",
+  "LINKING_IS_ON": "Linking is allowed for %d more minutes.",
+  "LINKING_LINKED": "This player is linked.",
+  "LINKING_NOT_NOW": "Linking isn't possible right now. See LitGUI, Settings.",
+  "LINKING_NEEDS_V4": "Remote access needs Volumio 4.",
+  "TUNNEL_NOT_STARTED": "Remote access could not be started. Restart the player. If that doesn't help, install LitGUI again.",
+  "TUNNEL_STILL_ON": "Remote access may still be on. Restart the player to turn it off.",
+  "LINKING_NOW_ON": "Linking to LitGUI Cloud is open for 10 minutes.",
+  "LINKING_NOW_OFF": "Linking is off.",
+  "CANT_PLAY": "This song can't be played right now. Try another one.",
+  "NOW_LINKED": "This player is now linked to a LitGUI account."
 }
