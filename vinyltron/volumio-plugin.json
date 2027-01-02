@@ -1,0 +1,64 @@
+{
+    "id": "vinyltron",
+    "version": "0.5.1",
+    "type": "user_interface",
+    "function": "led-matrix-display",
+    "title": "Vinyltron",
+    "description": "Real-time album art on a 64×64 HUB75E LED matrix, with screensavers, photos, weather and a clock when the music stops.",
+    "icon": "fa-television",
+    "changelog": "0.5.1: Simpler, safer install that follows the new store rules",
+    "engines": {
+        "volumio": ">=4",
+        "api": "1"
+    },
+    "arch": [
+        "armhf"
+    ],
+    "hardware": [
+        "gpio",
+        "display"
+    ],
+    "permissions": [],
+    "network": [
+        "air-quality-api.open-meteo.com",
+        "api.open-meteo.com",
+        "geocoding-api.open-meteo.com",
+        "deb.debian.org"
+    ],
+    "system": {
+        "apt": [
+            "python3-pil",
+            "python3-requests",
+            "python3-six",
+            "python3-toml",
+            "python3-websocket",
+            "libheif-examples"
+        ],
+        "services": [
+            "vinyltron.service"
+        ],
+        "writes": [
+            "/boot/cmdline.txt",
+            "/boot/userconfig.txt",
+            "/etc/apt/sources.list.d/vinyltron-backports.list",
+            "/etc/modprobe.d/vinyltron-matrix.conf",
+            "/etc/systemd/system/vinyltron.service",
+            "/data/INTERNAL/Vinyltron"
+        ],
+        "binaries": [
+            {
+                "path": "vinyltron/matrix-build/prebuilt/rgbmatrix/core.cpython-311-arm-linux-gnueabihf.so",
+                "sha256": {
+                    "armhf": "acee1af76e9b5dda6f6eff326a9ad376bd30ed3b99803a6c444c27a71d33e075"
+                }
+            },
+            {
+                "path": "vinyltron/matrix-build/prebuilt/rgbmatrix/graphics.cpython-311-arm-linux-gnueabihf.so",
+                "sha256": {
+                    "armhf": "c49cce1ee9f49e343e614b8712a5ba709e7483f989c7acd89439287f85bb5e43"
+                }
+            }
+        ]
+    },
+    "license": "MIT"
+}

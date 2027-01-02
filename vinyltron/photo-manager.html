@@ -151,6 +151,104 @@
             text-align: center;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .tabs button[aria-selected="true"] {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: -4px 0 16px;
+            color: var(--muted);
+        }
+
+        .check input {
+            width: 20px;
+            height: 20px;
+        }
+
+        select.field {
+            appearance: auto;
+        }
+
+        .label {
+            display: block;
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .label .field {
+            margin-top: 4px;
+        }
+
+        .label input.field {
+            margin-top: 8px;
+        }
+
+        .field {
+            width: 100%;
+            min-height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--text);
+            padding: 9px 11px;
+            font: inherit;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--panel);
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .card .field,
+        .card button {
+            margin-top: 8px;
+        }
+
+        .card button {
+            min-height: 38px;
+            margin-right: 6px;
+            font-size: 14px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .place-actions {
+            grid-template-columns: 1fr 42px;
+        }
+
+        #places-search,
+        #more-places {
+            margin-bottom: 12px;
+        }
+
+        #more-places {
+            width: 100%;
+            margin-top: 12px;
+        }
+
         @media (max-width: 420px) {
             header {
                 display: block;
@@ -174,13 +272,44 @@
         <div id="status" class="status"></div>
     </header>
 
-    <div class="toolbar">
-        <label class="file-button" for="photo-input">Add Photos</label>
-        <button id="random-button" type="button">Use Random Photos</button>
-    </div>
-    <input id="photo-input" type="file" accept="image/*" multiple>
+    <nav class="tabs" role="tablist">
+        <button id="idle-tab" type="button" role="tab" aria-selected="true">Idle Photos</button>
+        <button id="globe-tab" type="button" role="tab" aria-selected="false">Globe</button>
+    </nav>
 
-    <section id="grid" class="grid" aria-live="polite"></section>
+    <section id="results" aria-live="polite"></section>
+
+    <div id="idle-view">
+        <div class="toolbar">
+            <label class="file-button" for="photo-input">Add Photos</label>
+            <button id="random-button" type="button">Use Random Photos</button>
+        </div>
+        <label class="check"><input id="also-globe" type="checkbox" checked autocomplete="off"> Add to Globe photo book</label>
+        <div id="idle-album"></div>
+        <input id="photo-input" type="file" accept="image/*" multiple>
+
+        <section id="grid" class="grid" aria-live="polite"></section>
+    </div>
+
+    <div id="globe-view" hidden>
+        <label class="label">Show on the globe
+            <select id="show-album" class="field"></select>
+        </label>
+        <label class="label">Album to view
+            <select id="view-album" class="field"></select>
+        </label>
+        <div id="upload-album"></div>
+        <div class="toolbar">
+            <label class="file-button" for="globe-input">Add Photos to Globe</label>
+        </div>
+        <input id="globe-input" type="file" accept="image/*" multiple>
+        <p class="muted">Each photo goes where it was taken. If it has no location, you choose the town.
+            Anyone on your network can see this page.</p>
+        <input id="places-search" class="field" type="search" placeholder="Search places">
+        <div id="edit"></div>
+        <section id="places" class="grid" aria-live="polite"></section>
+        <button id="more-places" type="button" hidden>Show More</button>
+    </div>
 </main>
 
 <script>
@@ -294,34 +423,365 @@
         });
     }
 
-    inputEl.addEventListener('change', function () {
-        var files = Array.prototype.slice.call(inputEl.files || []);
+    // ── Globe photo book ──────────────────────────────────────────────
+
+    var resultsEl = document.getElementById('results');
+    var alsoGlobe = document.getElementById('also-globe');
+    var globeInput = document.getElementById('globe-input');
+    var placesEl = document.getElementById('places');
+    var searchEl = document.getElementById('places-search');
+    var moreButton = document.getElementById('more-places');
+    var editEl = document.getElementById('edit');
+    var shown = 0;
+    var DEFAULT_ALBUM = 'My Photos';
+    var NEW_ALBUM = '\u0000new';  // cannot be typed, so no album is called this
+    var albums = [];
+    var pickers = [];
+    var showSelect = document.getElementById('show-album');
+    var viewSelect = document.getElementById('view-album');
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function make(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text;
+        return node;
+    }
+
+    function button(text, onClick, className) {
+        var node = make('button', className, text);
+        node.type = 'button';
+        node.addEventListener('click', onClick);
+        return node;
+    }
+
+    function where(place) {
+        return [place.city, place.state || place.country].filter(Boolean).join(', ');
+    }
+
+    function when(date) {
+        return date ? MONTHS[Number(date.slice(5, 7)) - 1] + ' ' + date.slice(0, 4) : '';
+    }
+
+    function option(value, text) {
+        var node = make('option', '', text);
+        node.value = value;
+        return node;
+    }
+
+    function fill(select, choices, value) {
+        select.textContent = '';
+        choices.forEach(function (choice) { select.appendChild(option(choice[0], choice[1])); });
+        select.value = value;
+    }
+
+    // Choose an album to put photos in, or type a new one.
+    function albumPicker(label, current) {
+        var box = make('label', 'label', label);
+        var select = make('select', 'field');
+        var input = make('input', 'field');
+        input.placeholder = 'New album name';
+        input.maxLength = 60;
+        input.hidden = true;
+        var picker = {
+            box: box,
+            value: function () {
+                return select.value === NEW_ALBUM ? input.value.trim() || DEFAULT_ALBUM : select.value;
+            },
+            refresh: function (wanted) {
+                wanted = wanted || select.value || current || DEFAULT_ALBUM;
+                var names = albums.map(function (a) { return a.name; });
+                if (wanted !== NEW_ALBUM) {
+                    [DEFAULT_ALBUM, wanted].forEach(function (name) {
+                        if (names.indexOf(name) === -1) names.push(name);
+                    });
+                }
+                fill(select, names.map(function (n) { return [n, n]; }).concat([[NEW_ALBUM, 'New album...']]), wanted);
+                input.hidden = select.value !== NEW_ALBUM;
+            }
+        };
+        select.addEventListener('change', function () { input.hidden = select.value !== NEW_ALBUM; });
+        box.appendChild(select);
+        box.appendChild(input);
+        picker.refresh();
+        return picker;
+    }
+
+    function setAlbums(data) {
+        albums = data.albums;
+        var named = albums.map(function (a) { return [a.name, a.name + ' (' + a.count + ')']; });
+        fill(showSelect, [['', 'All albums']].concat(named), data.show);
+        var viewing = albums.some(function (a) { return a.name === viewSelect.value; }) ? viewSelect.value : '';
+        fill(viewSelect, [['', 'All albums']].concat(named), viewing);
+        pickers.forEach(function (picker) {
+            var typed = picker.value();
+            // A new album that now exists is simply selected.
+            picker.refresh(albums.some(function (a) { return a.name === typed; }) ? typed : '');
+        });
+    }
+
+    // Places by name from Open-Meteo, which knows villages, islands and parks too. Only the
+    // typed name is sent. Offline, or for coordinates, the player answers from its own list.
+    var PLACE_KINDS = /^(PPL(?![XHQW])|ISL|ATOL|RSRT|BCH|MT|PRK|RESN)/;
+
+    // The search leaves the country out for territories such as Aruba, but always has its code.
+    function countryName(code) {
+        try { return new Intl.DisplayNames(['en'], {type: 'region'}).of(code); } catch (e) { return ''; }
+    }
+
+    function findPlaces(query) {
+        var local = function () {
+            return api('places/cities?q=' + encodeURIComponent(query)).then(function (data) { return data.cities; });
+        };
+        if (query.trim().length < 2 || /^[\s(]*-?\d/.test(query)) return local();
+        var stop = new AbortController();
+        var timer = setTimeout(function () { stop.abort(); }, 5000);
+        return fetch('https://geocoding-api.open-meteo.com/v1/search?count=40&language=en&name=' +
+                encodeURIComponent(query.trim()), {signal: stop.signal, referrerPolicy: 'no-referrer'})
+            .then(function (response) {
+                if (!response.ok) throw new Error('search failed');
+                return response.json();
+            })
+            .then(function (data) {
+                return (data.results || []).filter(function (r) {
+                    return PLACE_KINDS.test(r.feature_code) && r.country_code &&
+                        (!/^(PRK|RESN)/.test(r.feature_code) || /national park/i.test(r.name));
+                }).slice(0, 12).map(function (r) {
+                    var country = countryName(r.country_code) || r.country || '';
+                    return {city: r.name, state: r.country_code === 'US' ? r.admin1 || '' : '', country: country,
+                        lat: r.latitude, lng: r.longitude, label: [r.name, r.admin1, country].filter(Boolean).join(', ')};
+                });
+            })
+            .then(function (places) { return places.length ? places : local(); }, local)
+            .finally(function () { clearTimeout(timer); });
+    }
+
+    // A search box that lists matching towns; onPick gets the one chosen.
+    function townPicker(onPick) {
+        var box = make('div');
+        var input = make('input', 'field');
+        var list = make('div');
+        var timer;
+        input.type = 'search';
+        input.placeholder = 'Town, island or map coordinates';
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                var query = input.value;
+                findPlaces(query).then(function (places) {
+                    if (query !== input.value) return;
+                    list.textContent = '';
+                    places.forEach(function (town) {
+                        var label = town.label || [town.city, town.state, town.country].filter(Boolean).join(', ');
+                        if (town.exact) label = 'This exact spot' + (label ? ', near ' + label : '');
+                        list.appendChild(button(label, function () { onPick(town); }));
+                    });
+                    if (!places.length && query.trim().length > 1) {
+                        list.appendChild(make('div', 'muted', 'Not found. Try a larger town nearby, or paste ' +
+                            'coordinates from Google Maps, such as 11.985, 121.906.'));
+                    }
+                }).catch(function (err) { setStatus(err.message); });
+            }, 300);
+        });
+        box.appendChild(input);
+        box.appendChild(list);
+        box.appendChild(make('div', 'muted', 'Place search: Open-Meteo, with data from GeoNames.'));
+        return box;
+    }
+
+    // One card per photo, saying what was found in it.
+    function addToBook(file, base64, album, card, chosen) {
+        card = card || resultsEl.appendChild(make('div', 'card'));
+        card.textContent = file.name + ': reading...';
+        return api('places/add', {method: 'POST', body: {filename: file.name, data: base64, album: album, chosen: chosen}})
+            .then(function (reply) {
+                card.textContent = '';
+                card.appendChild(make('strong', '', file.name));
+                if (reply.needs_location) {
+                    card.appendChild(make('div', '', 'No location in this photo' +
+                        (reply.date ? ' (taken ' + when(reply.date) + ')' : '') + '. Where was it taken?'));
+                    card.appendChild(make('div', 'muted', 'On iPhone, check that Location is on under ' +
+                        'Options in the photo picker, then add the photo again.'));
+                    card.appendChild(townPicker(function (town) { addToBook(file, base64, album, card, town); }));
+                    card.appendChild(button('Skip', function () { card.remove(); }));
+                    return;
+                }
+                var parts = [where(reply.place) || 'Somewhere far from any town', when(reply.date)];
+                card.appendChild(make('div', '', (reply.duplicate ? 'Already in ' + reply.place.album + ': ' : 'Added to ' + reply.place.album + ': ') +
+                    parts.filter(Boolean).join(' · ')));
+                card.appendChild(make('div', 'muted', (reply.location_in_photo ?
+                    'Location read from the photo.' : 'Location chosen by you.') +
+                    (reply.date ? '' : ' No date in the photo.')));
+            })
+            .catch(function (err) {
+                card.textContent = file.name + ': ' + err.message;
+            });
+    }
+
+    function placeTile(place) {
+        var tile = make('article', 'tile');
+        var img = make('img', 'thumb');
+        img.alt = '';
+        img.loading = 'lazy';
+        if (place.photos[0]) img.src = '/places/photo/' + encodeURIComponent(place.photos[0]);
+        var name = make('div', 'name', place.name || place.city || 'Unnamed');
+        var detail = make('div', 'name muted',
+            [where(place), when(place.date), place.album].filter(Boolean).join(' · '));
+        var actions = make('div', 'actions place-actions');
+        actions.appendChild(button('Edit', function () { edit(place); }));
+        var remove = button('x', function () {
+            if (!confirm('Delete ' + (place.name || place.city || 'this place') + ' and its photos?')) return;
+            api('places/delete', {method: 'POST', body: {id: place.id}})
+                .then(loadPlaces)
+                .catch(function (err) { setStatus(err.message); });
+        }, 'danger');
+        remove.setAttribute('aria-label', 'Delete');
+        actions.appendChild(remove);
+        [img, name, detail, actions].forEach(function (node) { tile.appendChild(node); });
+        return tile;
+    }
+
+    function edit(place) {
+        var card = make('div', 'card');
+        var inputs = {};
+        var moved = null;
+        card.appendChild(make('strong', '', 'Edit place'));
+        var album = albumPicker('Album', place.album);
+        card.appendChild(album.box);
+        [['name', 'Name'], ['city', 'City'], ['state', 'State'], ['country', 'Country'],
+            ['date', 'First visit, YYYY-MM-DD']].forEach(function (field) {
+            var input = make('input', 'field');
+            input.value = place[field[0]];
+            input.placeholder = field[1];
+            input.setAttribute('aria-label', field[1]);
+            inputs[field[0]] = card.appendChild(input);
+        });
+        var note = make('div', 'muted', 'To move the dot, pick a town or paste coordinates:');
+        card.appendChild(note);
+        card.appendChild(townPicker(function (town) {
+            moved = town;
+            inputs.city.value = town.city;
+            inputs.state.value = town.state;
+            inputs.country.value = town.country;
+            note.textContent = 'Will move to ' + (town.exact ? 'that exact spot' : town.city) + ' when saved.';
+        }));
+        card.appendChild(button('Save', function () {
+            var changes = {};
+            Object.keys(inputs).forEach(function (key) { changes[key] = inputs[key].value; });
+            changes.album = album.value();
+            if (moved) {
+                changes.lat = moved.lat;
+                changes.lng = moved.lng;
+            }
+            api('places/update', {method: 'POST', body: {id: place.id, changes: changes}})
+                .then(function () {
+                    editEl.textContent = '';
+                    return loadPlaces();
+                })
+                .catch(function (err) { setStatus(err.message); });
+        }, 'primary'));
+        card.appendChild(button('Cancel', function () { editEl.textContent = ''; }));
+        editEl.textContent = '';
+        editEl.appendChild(card);
+        card.scrollIntoView({block: 'nearest'});
+    }
+
+    function loadPlaces(more) {
+        var offset = more === true ? shown : 0;
+        var query = searchEl.value;
+        var viewing = viewSelect.value;
+        return api('places?q=' + encodeURIComponent(query) + '&offset=' + offset +
+            '&album=' + encodeURIComponent(viewing)).then(function (data) {
+            if (query !== searchEl.value || viewing !== viewSelect.value) return;
+            setAlbums(data);
+            if (!offset) placesEl.textContent = '';
+            data.places.forEach(function (place) { placesEl.appendChild(placeTile(place)); });
+            shown = offset + data.places.length;
+            if (!data.total) {
+                placesEl.appendChild(make('div', 'empty', query ? 'Nothing matches.' : 'No places yet.'));
+            }
+            moreButton.hidden = shown >= data.total;
+            setStatus(data.total + (data.total === 1 ? ' place' : ' places'));
+        });
+    }
+
+    function showTab(globe) {
+        document.getElementById('globe-view').hidden = !globe;
+        document.getElementById('idle-view').hidden = globe;
+        document.getElementById('globe-tab').setAttribute('aria-selected', String(globe));
+        document.getElementById('idle-tab').setAttribute('aria-selected', String(!globe));
+        resultsEl.textContent = '';
+        (globe ? loadPlaces() : refresh()).catch(function (err) { setStatus(err.message); });
+    }
+
+    var idleAlbum = albumPicker('Album', DEFAULT_ALBUM);
+    var uploadAlbum = albumPicker('Add new photos to', DEFAULT_ALBUM);
+    pickers.push(idleAlbum, uploadAlbum);
+    document.getElementById('idle-album').appendChild(idleAlbum.box);
+    document.getElementById('upload-album').appendChild(uploadAlbum.box);
+    alsoGlobe.addEventListener('change', function () { idleAlbum.box.hidden = !alsoGlobe.checked; });
+    viewSelect.addEventListener('change', function () {
+        editEl.textContent = '';
+        loadPlaces().catch(function (err) { setStatus(err.message); });
+    });
+    showSelect.addEventListener('change', function () {
+        api('places/show', {method: 'POST', body: {album: showSelect.value}})
+            .then(function () { setStatus('Globe shows ' + (showSelect.value || 'all albums')); })
+            .catch(function (err) { setStatus(err.message); });
+    });
+    api('places').then(setAlbums).catch(function () {});
+
+    document.getElementById('globe-tab').addEventListener('click', function () { showTab(true); });
+    document.getElementById('idle-tab').addEventListener('click', function () { showTab(false); });
+    moreButton.addEventListener('click', function () {
+        loadPlaces(true).catch(function (err) { setStatus(err.message); });
+    });
+    var searchTimer;
+    searchEl.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            loadPlaces().catch(function (err) { setStatus(err.message); });
+        }, 300);
+    });
+
+    // ── Uploads ───────────────────────────────────────────────────────
+
+    function uploadAll(input, each, after) {
+        var files = Array.prototype.slice.call(input.files || []);
         if (!files.length) return;
+        resultsEl.textContent = '';
 
         var chain = Promise.resolve();
         files.forEach(function (file, index) {
             chain = chain.then(function () {
                 setStatus('Uploading ' + (index + 1) + ' of ' + files.length + '...');
-                return readFile(file).then(function (base64) {
-                    return api('upload', {
-                        method: 'POST',
-                        body: {
-                            filename: file.name,
-                            type: file.type,
-                            data: base64
-                        }
-                    });
-                });
+                return readFile(file).then(function (base64) { return each(file, base64); });
             });
         });
 
         chain.then(function () {
-            inputEl.value = '';
-            return refresh();
+            input.value = '';
+            return after();
         }).catch(function (err) {
-            inputEl.value = '';
+            input.value = '';
             setStatus(err.message);
         });
+    }
+
+    inputEl.addEventListener('change', function () {
+        uploadAll(inputEl, function (file, base64) {
+            return api('upload', {
+                method: 'POST',
+                body: {filename: file.name, type: file.type, data: base64}
+            }).then(function () {
+                if (alsoGlobe.checked) return addToBook(file, base64, idleAlbum.value());
+            });
+        }, refresh);
+    });
+
+    globeInput.addEventListener('change', function () {
+        var album = uploadAlbum.value();
+        uploadAll(globeInput, function (file, base64) { return addToBook(file, base64, album); }, loadPlaces);
     });
 
     randomButton.addEventListener('click', function () {
