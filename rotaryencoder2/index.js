@@ -109,26 +109,44 @@ rotaryencoder2.prototype.onStart = function() {
 	if (self.debugLogging) self.logger.info('[ROTARYENCODER2] onStart: Config loaded: ');
 	if (self.JSONLogging) self.logger.info('[ROTARYENCODER2]' + JSON.stringify(self.config));
 
-	self.socket = io.connect('http://localhost:3000');
-	
+	self.stopping = false;
+	self.lastTick = Date.now();
+	self.recovering = false;
+	self.respawnCount = new Array(maxRotaries * 2).fill(0);
+
+	self.socket = io.connect('http://localhost:3000', {
+		reconnection: true,
+		reconnectionAttempts: Infinity,
+		reconnectionDelay: 1000,
+		reconnectionDelayMax: 10000,
+		timeout: 20000
+	});
+
 	// Socket connection event handlers
 	self.socket.on('connect', function() {
 		self.logger.info('[ROTARYENCODER2] Socket connected to Volumio');
+		// (re)request state, otherwise self.status stays stale/null after a reconnect
+		self.socket.emit('getState');
 	});
-	
+
 	self.socket.on('connect_error', function(err) {
 		self.logger.error('[ROTARYENCODER2] Socket connection error: ' + err.message);
 	});
-	
+
 	self.socket.on('disconnect', function(reason) {
 		self.logger.warn('[ROTARYENCODER2] Socket disconnected: ' + reason);
+		// socket.io does NOT auto-reconnect if the server closed the connection, do it manually
+		if (reason === 'io server disconnect' && !self.stopping) {
+			setTimeout(function() {
+				if (!self.stopping && self.socket && !self.socket.connected) self.socket.connect();
+			}, 1000);
+		}
 	});
-	
+
 	self.socket.on('reconnect', function(attemptNumber) {
 		self.logger.info('[ROTARYENCODER2] Socket reconnected after ' + attemptNumber + ' attempts');
 	});
-	
-	self.socket.emit('getState');
+
 	self.socket.on('pushState',function(data){
 		self.status = data;
 		self.lastTime = data.seek - Date.now();
@@ -141,6 +159,7 @@ rotaryencoder2.prototype.onStart = function() {
 	})
 	.then(_ => {return self.dtoverlayL()})
 	.then(_=> {
+		self.startWatchdog();
 		self.commandRouter.pushToastMessage('success',"Rotary Encoder II - successfully loaded");
 		if (self.debugLogging) self.logger.info('[ROTARYENCODER2] onStart: Plugin successfully started.');
 		defer.resolve();
@@ -160,6 +179,8 @@ rotaryencoder2.prototype.onStop = function() {
     var defer=libQ.defer();
 
 	if (self.debugLogging) self.logger.info('[ROTARYENCODER2] onStop: Stopping Plugin.');
+	self.stopping = true;
+	self.stopWatchdog();
 
 	
 	self.uninstallAllOverlays(self.configuredDtos)
@@ -267,6 +288,7 @@ rotaryencoder2.prototype.updateEncoder = function(data){
 
 	self.sanityCheckSettings(rotaryIndex, data)
 	.then(_ => {
+		self.recovering = true; // keep the watchdog away while overlays are replaced
 		return self.uninstallAllOverlays(self.configuredDtos)
 	})
 	.then(_ => {
@@ -301,6 +323,7 @@ rotaryencoder2.prototype.updateEncoder = function(data){
 		self.configuredDtos = self.getDtoFromConfig();
 		return self.installAllOverlays(self.configuredDtos)
 		.then(_ => {return self.dtoverlayL()})
+		.fin(_ => { self.recovering = false; })
 	})
 	.then(_ => {
 		if (self.debugLogging) self.logger.info('[ROTARYENCODER2] updateEncoder: SUCCESS with Toast: '+self.getI18nString('ROTARYENCODER2.TOAST_SAVE_SUCCESS')+' ' +self.getI18nString('ROTARYENCODER2.TOAST_MSG_SAVE')+ (rotaryIndex + 1));
@@ -548,15 +571,140 @@ rotaryencoder2.prototype.attachEventEmitter = function (dtoConfig){
 	var path = ''
 
 	if (dtoConfig.type=="rotary-encoder") {
-		path = '/dev/input/by-path/platform-rotary\@'+pinHex + '-event';
+		path = '/dev/input/by-path/platform-rotary@'+pinHex + '-event';
 	} else if (dtoConfig.type=="gpio-key") {
-		path = '/dev/input/by-path/platform-button\@'+pinHex + '-event';
+		path = '/dev/input/by-path/platform-button@'+pinHex + '-event';
 	}
 	if (self.debugLogging) self.logger.info('[ROTARYENCODER2] attachEventEmitter: path: ' + path + ', type: ' + dtoConfig.type);
-	// dtoConfig.handle = spawn("/bin/cat", [path],{uid: 1000, gid: 1000});
+	dtoConfig.devPath = path;
 	dtoConfig.handle = spawn('/bin/cat', [path],{uid: 1000, gid: 1000});
 	self.addEventListeners(dtoConfig);
+
+	// If the reader dies unexpectedly (device re-created, system resumed from standby, ...)
+	// bring it back. Intentional kills remove this listener first (see removeEventListeners).
+	var thisHandle = dtoConfig.handle;
+	thisHandle.on('exit', function(code, signal) {
+		if (self.stopping || dtoConfig.handle !== thisHandle) return;
+		self.logger.warn('[ROTARYENCODER2] reader for ' + JSON.stringify(dtoConfig,['pinA','type']) + ' exited unexpectedly (code ' + code + ', signal ' + signal + '). Scheduling recovery.');
+		self.scheduleRecovery(2000);
+	});
+	thisHandle.on('error', function(err) {
+		if (self.stopping || dtoConfig.handle !== thisHandle) return;
+		self.logger.error('[ROTARYENCODER2] reader error for ' + JSON.stringify(dtoConfig,['pinA','type']) + ': ' + err);
+		self.scheduleRecovery(2000);
+	});
 	return libQ.resolve();
+}
+
+/**
+ * Check that every configured overlay still exists in the kernel and that every reader process is alive.
+ * Missing overlays are re-added, dead or stale readers are restarted. Safe to call repeatedly.
+ * @param {boolean} forceRestartReaders if true, restart all readers even if they look alive (e.g. after resume)
+ */
+rotaryencoder2.prototype.recoverOverlays = function (forceRestartReaders) {
+	var self = this;
+	var defer = libQ.defer();
+
+	if (self.stopping || self.recovering || !Array.isArray(self.configuredDtos) || self.configuredDtos.length == 0) {
+		defer.resolve();
+		return defer.promise;
+	}
+	self.recovering = true;
+	if (self.debugLogging) self.logger.info('[ROTARYENCODER2] recoverOverlays: checking overlays and readers (force=' + !!forceRestartReaders + ')');
+
+	self.dtoverlayL()
+	.then(function(existing) {
+		var chain = libQ.resolve();
+		self.configuredDtos.forEach(function(dto) {
+			if (!(dto.pinA > 0)) return;
+			chain = chain.then(function() {
+				var present = existing.some(function(o) { return o.type == dto.type && o.pinA == dto.pinA; });
+				var readerAlive = dto.handle && dto.handle.exitCode === null && dto.handle.signalCode === null && !dto.handle.killed;
+				var step = libQ.resolve();
+				if (!present) {
+					self.logger.warn('[ROTARYENCODER2] recoverOverlays: overlay missing, re-adding ' + JSON.stringify(dto,['pinA','type']));
+					step = self.dtoverlayAdd(dto);
+				}
+				if (!present || !readerAlive || forceRestartReaders) {
+					step = step.then(function() { return self.removeEventListeners(dto); })
+						.then(function() { return self.waitForOverlay(5000, dto.type == 'rotary-encoder'
+							? '/dev/input/by-path/platform-rotary@' + Number(dto.pinA).toString(16) + '-event'
+							: '/dev/input/by-path/platform-button@' + Number(dto.pinA).toString(16) + '-event'); })
+						.then(function() { return self.attachEventEmitter(dto); });
+				}
+				return step.fail(function(err) {
+					self.logger.error('[ROTARYENCODER2] recoverOverlays: failed for ' + JSON.stringify(dto,['pinA','type']) + ': ' + err);
+				});
+			});
+		});
+		return chain;
+	})
+	.then(function() {
+		// forget half-finished button gestures from before the standby
+		if (forceRestartReaders) self.resetButtonState();
+	})
+	.fail(function(err) {
+		self.logger.error('[ROTARYENCODER2] recoverOverlays failed: ' + err);
+	})
+	.fin(function() {
+		self.recovering = false;
+		defer.resolve();
+	});
+	return defer.promise;
+}
+
+rotaryencoder2.prototype.scheduleRecovery = function (delayMs) {
+	var self = this;
+	if (self.stopping || self.recoveryTimer) return;
+	self.recoveryTimer = setTimeout(function() {
+		self.recoveryTimer = null;
+		self.recoverOverlays(false);
+	}, delayMs);
+}
+
+rotaryencoder2.prototype.resetButtonState = function () {
+	var self = this;
+	for (let i = 0; i < maxRotaries; i++) {
+		clearTimeout(self.doublePushTimer[i]);
+		clearTimeout(self.longPushTimer[i]);
+		self.pressedCount[i] = 0;
+		self.dblElapsed[i] = true;
+		self.pressed[i] = false;
+		self.btnLastEvent[i] = -1;
+	}
+}
+
+/**
+ * Watchdog: a timer that normally ticks every 5s. If a tick arrives much later than expected, the
+ * system was suspended (standby) in between, so overlays/readers/socket are re-validated.
+ * Additionally every 30s a light health check runs.
+ */
+rotaryencoder2.prototype.startWatchdog = function () {
+	var self = this;
+	self.stopWatchdog();
+	self.lastTick = Date.now();
+	var ticks = 0;
+	self.watchdogTimer = setInterval(function() {
+		var now = Date.now();
+		var gap = now - self.lastTick;
+		self.lastTick = now;
+		ticks++;
+		if (gap > 15000) {
+			self.logger.warn('[ROTARYENCODER2] watchdog: clock jumped by ' + gap + 'ms, system probably resumed from standby. Recovering.');
+			if (self.socket && !self.socket.connected) self.socket.connect();
+			else if (self.socket) self.socket.emit('getState');
+			// give the kernel/GPIO a moment to settle after wake-up
+			setTimeout(function() { self.recoverOverlays(true); }, 2000);
+		} else if (ticks % 6 == 0) {
+			self.recoverOverlays(false);
+		}
+	}, 5000);
+}
+
+rotaryencoder2.prototype.stopWatchdog = function () {
+	var self = this;
+	if (self.watchdogTimer) { clearInterval(self.watchdogTimer); self.watchdogTimer = null; }
+	if (self.recoveryTimer) { clearTimeout(self.recoveryTimer); self.recoveryTimer = null; }
 }
 
 rotaryencoder2.prototype.addEventListeners = function (dtoConfig) {
@@ -693,7 +841,7 @@ rotaryencoder2.prototype.emitDialCommand = function(val,rotaryIndex){
 					break;
 
 				case dialActions.indexOf("SEEK"): //3
-					if (self.status.trackType != 'webradio' && self.status.status == 'play') {
+					if (self.status && self.status.trackType != 'webradio' && self.status.status == 'play') {
 						let jumpTo = Math.min(Math.floor((Date.now() + self.lastTime)/1000 + 10),Math.floor(self.status.duration));
 						if (self.debugLogging) self.logger.info('[ROTARYENCODER2] skip fwd to: ' + jumpTo);
 						self.socket.emit('seek', jumpTo);
@@ -722,7 +870,7 @@ rotaryencoder2.prototype.emitDialCommand = function(val,rotaryIndex){
 					break;
 
 				case dialActions.indexOf("SEEK"): //3
-					if (self.status.trackType != 'webradio' && self.status.status == 'play') {
+					if (self.status && self.status.trackType != 'webradio' && self.status.status == 'play') {
 						let jumpTo = Math.max(Math.floor((Date.now() + self.lastTime)/1000 - 10),0);
 						if (self.debugLogging) self.logger.info('[ROTARYENCODER2] skip back to: ' + jumpTo);
 						self.socket.emit('seek', jumpTo);
@@ -790,6 +938,7 @@ rotaryencoder2.prototype.emitPushCommand = function(type,rotaryIndex){
 			self.socket.emit('pause')
 			break;
 		case btnActions.indexOf("PLAYPAUSE"): //3
+			if (!self.status) { self.socket.emit('play'); break; }
 			switch (self.status.status) {
 				case 'pause':
 				case 'stop':
@@ -877,9 +1026,10 @@ rotaryencoder2.prototype.dtoverlayL = function () {
 	var ovlObject;
 
 	if (self.debugLogging) self.logger.info('[ROTARYENCODER2] dtoverlayL');
-	exec('/usr/bin/sudo /usr/bin/dtoverlay -l &', {uid: 1000, gid: 1000}, resolver.makeNodeResolver());
+	exec('/usr/bin/sudo /usr/bin/dtoverlay -l', {uid: 1000, gid: 1000}, resolver.makeNodeResolver());
 	resolver.promise
 	.then(stdout =>  {
+		dtoverlayRegex.lastIndex = 0;
 		while ((matchFound = dtoverlayRegex.exec(stdout))!==null) {
 			ovlObject = {
 				"no": parseInt(matchFound[1]),
